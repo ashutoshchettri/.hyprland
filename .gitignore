@@ -1,0 +1,5 @@
+# temporary bridge to the old bundle (rofi wallpaper thumbnails); removed when rofi is rebuilt
+hypr/.cache
+
+# local working notes, not part of the dotfiles
+progress.md
