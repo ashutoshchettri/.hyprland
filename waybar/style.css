@@ -1,0 +1,99 @@
+/* Waybar — Tidepool, segmented layout. Colors mirror hypr/conf/palette.lua. */
+@define-color bg       #121618;
+@define-color surface  #1a1f22;
+@define-color overlay  #252c30;
+@define-color muted    #5d6a6e;
+@define-color subtext  #9aa5a6;
+@define-color text     #d7dcd9;
+@define-color teal_ink #7fbfb2;
+@define-color sand_ink #d4b27a;
+@define-color red_ink  #e08f8a;
+
+/* segment shades: s1 outermost (darkest) → s3 next to the center logo (lightest).
+   s2/s3 are wider steps than surface/overlay so the stepping reads at a glance. */
+@define-color s1  @bg;
+@define-color s2  #1f2629;
+@define-color s3  #2c3539;
+@define-color acc @teal_ink;
+
+* {
+    font-family: "JetBrainsMono Nerd Font Propo";
+    font-size: 13px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: @text;
+}
+
+tooltip {
+    background: @surface;
+    border: 1px solid @overlay;
+    border-radius: 8px;
+}
+tooltip label { color: @text; font-size: 12px; }
+
+/* every real module: same horizontal rhythm */
+.module { padding: 0 9px; }
+
+/* --- slant glyphs: Mono variant so the triangle spans the full line height --- */
+#custom-up, #custom-down {
+    font-family: "JetBrainsMono Nerd Font Mono";
+    font-size: 26px;
+    padding: 0;
+    background: transparent;
+}
+#custom-up.s1,         #custom-down.s1         { color: @s1; }
+#custom-up.s2,         #custom-down.s2         { color: @s2; }
+#custom-up.s2_on_s1                            { color: @s2;  background: @s1; }
+#custom-up.s3_on_s2                            { color: @s3;  background: @s2; }
+#custom-down.s3_on_s2                          { color: @s3;  background: @s2; }
+#custom-down.s3_on_s1                          { color: @s3;  background: @s1; }
+#custom-up.acc_on_s3,  #custom-down.acc_on_s3  { color: @acc; background: @s3; }
+
+/* --- segment fills --- */
+#workspaces, #tray, #network, #pulseaudio, #custom-power { background: @s1; }
+#custom-notifications, #custom-mouse-battery, #backlight  { background: @s2; }
+#idle_inhibitor, #island, #battery                         { background: @s3; }
+
+/* --- left: workspaces --- */
+#workspaces { padding: 0 4px; }
+#workspaces button {
+    color: @muted;
+    padding: 0 5px;
+    background: transparent;
+    transition: color 250ms ease;
+}
+#workspaces button:not(.empty) { color: @subtext; }
+#workspaces button:hover       { color: @text; background: transparent; box-shadow: none; }
+#workspaces button.active      { color: @teal_ink; font-size: 15px; }
+#workspaces button.urgent      { color: @sand_ink; }
+#tray { padding: 0 10px 0 4px; }
+
+/* --- center: logo keystone + island --- */
+#custom-launcher {
+    background: @acc;
+    color: @bg;
+    font-size: 16px;
+    padding: 0 6px;
+}
+#island { padding: 0; }
+#custom-island { padding: 0 12px; transition: color 250ms ease; }
+#custom-island.media,
+#custom-island.level { color: @teal_ink; }
+#custom-island.notif { color: @sand_ink; }
+#privacy { padding: 0 8px 0 0; }
+#privacy-item { color: @sand_ink; }
+
+/* --- states --- */
+#pulseaudio.muted, #pulseaudio.mic.source-muted { color: @muted; }
+#battery.charging, #battery.plugged             { color: @teal_ink; }
+#battery.warning:not(.charging)                 { color: @sand_ink; }
+#battery.critical:not(.charging)                { color: @red_ink; }
+#custom-mouse-battery.unavailable               { color: @muted; }
+#network.disconnected                           { color: @muted; }
+#idle_inhibitor.activated                       { color: @sand_ink; }
+#custom-power                                   { color: @red_ink; padding: 0 8px 0 10px; }

@@ -1,0 +1,184 @@
+// Waybar — Tidepool, segmented ("mecha") layout. No bar background: segments float on the wallpaper.
+// Slanted edges are Powerline glyphs in tiny custom modules:
+//   custom/up#X   = ◢ (U+E0BA): a "/" edge, filled with the segment on its right
+//   custom/down#X = ◣ (U+E0B8): a "\" edge, filled with the segment on its left
+// The class after '#' picks the colors in style.css (e.g. s3_on_s2 = s3 glyph on s2 background).
+{
+    "layer": "top",
+    "position": "top",
+    "height": 26,
+    // 6px all around = Hyprland gaps_out, so segments line up with windows
+    "margin-top": 6,
+    "margin-left": 6,
+    "margin-right": 6,
+    "spacing": 0,
+    "reload_style_on_change": true,
+
+    "modules-left": [
+        "custom/up#s1", "hyprland/workspaces", "tray", "custom/down#s1"
+    ],
+
+    "modules-center": [
+        "custom/up#s2", "custom/notifications",
+        "custom/up#s3_on_s2", "idle_inhibitor",
+        "custom/up#acc_on_s3", "custom/launcher", "custom/down#acc_on_s3",
+        "group/island",
+        "custom/down#s3_on_s2", "custom/mouse-battery",
+        "custom/down#s2"
+    ],
+
+    "modules-right": [
+        "custom/up#s1", "network", "pulseaudio", "pulseaudio#mic",
+        "custom/up#s2_on_s1", "backlight",
+        "custom/up#s3_on_s2", "battery",
+        "custom/down#s3_on_s1", "custom/power",
+        "custom/down#s1"
+    ],
+
+    // --- slant glyphs ---
+    "custom/up#s1":         { "format": "", "tooltip": false },
+    "custom/up#s2":         { "format": "", "tooltip": false },
+    "custom/up#s2_on_s1":   { "format": "", "tooltip": false },
+    "custom/up#s3_on_s2":   { "format": "", "tooltip": false },
+    "custom/up#acc_on_s3":  { "format": "", "tooltip": false },
+    "custom/down#s1":       { "format": "", "tooltip": false },
+    "custom/down#s2":       { "format": "", "tooltip": false },
+    "custom/down#s3_on_s1": { "format": "", "tooltip": false },
+    "custom/down#s3_on_s2": { "format": "", "tooltip": false },
+    "custom/down#acc_on_s3":{ "format": "", "tooltip": false },
+
+    "group/island": {
+        "orientation": "horizontal",
+        "modules": ["custom/island", "privacy"]
+    },
+
+    // --- modules ---
+    "custom/launcher": {
+        "format": "",
+        "tooltip-format": "Left: apps · Right: yazi",
+        "on-click": "~/.config/hypr/scripts/menu.sh || pkill rofi",
+        "on-click-right": "footclient --title yazi yazi"
+    },
+
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        "format-icons": { "active": "◆", "default": "•", "empty": "•" },
+        "all-outputs": true,
+        "persistent-workspaces": { "1": [], "2": [], "3": [], "4": [], "5": [] }
+    },
+
+    "tray": {
+        "icon-size": 14,
+        "spacing": 8
+    },
+
+    "custom/island": {
+        "exec": "~/.config/waybar/scripts/island.sh",
+        "return-type": "json",
+        "escape": false,
+        "on-click": "playerctl play-pause",
+        "on-scroll-up": "playerctl previous",
+        "on-scroll-down": "playerctl next",
+        "smooth-scrolling-threshold": 2
+    },
+
+    "privacy": {
+        "icon-size": 12,
+        "icon-spacing": 4,
+        "transition-duration": 250,
+        "modules": [
+            { "type": "screenshare" },
+            { "type": "audio-in" }
+        ]
+    },
+
+    "custom/notifications": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "escape": true,
+        "format": "{icon}",
+        "format-icons": {
+            "none": "󰂚",
+            "notification": "󰂚<span foreground='#d4b27a'><sup>●</sup></span>",
+            "dnd-none": "󰂛",
+            "dnd-notification": "󰂛<span foreground='#d4b27a'><sup>●</sup></span>",
+            "inhibited-none": "󰂚",
+            "inhibited-notification": "󰂚<span foreground='#d4b27a'><sup>●</sup></span>",
+            "dnd-inhibited-none": "󰂛",
+            "dnd-inhibited-notification": "󰂛<span foreground='#d4b27a'><sup>●</sup></span>"
+        },
+        "tooltip": false,
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw"
+    },
+
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+        "tooltip-format-activated": "Auto-lock off",
+        "tooltip-format-deactivated": "Auto-lock on"
+    },
+
+    "custom/mouse-battery": {
+        "exec": "~/.config/waybar/scripts/mouse-battery.sh",
+        "return-type": "json",
+        "interval": 60
+    },
+
+    "network": {
+        "format-wifi": "{icon}",
+        "format-ethernet": "󰈀",
+        "format-linked": "󰈀",
+        "format-disconnected": "󰖪",
+        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+        "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ipaddr}",
+        "tooltip-format-ethernet": "{ifname} · {ipaddr}",
+        "tooltip-format-linked": "{ifname} · no IP",
+        "tooltip-format-disconnected": "Disconnected",
+        "on-click-right": "footclient nmtui"
+    },
+
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰖁 {volume}%",
+        "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
+        "scroll-step": 5,
+        "max-volume": 150,
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "tooltip-format": "{desc}"
+    },
+
+    "pulseaudio#mic": {
+        "format": "{format_source}",
+        "format-source": "󰍬 {volume}%",
+        "format-source-muted": "󰍭 {volume}%",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+        "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
+        "tooltip-format": "{source_desc}"
+    },
+
+    "backlight": {
+        "device": "intel_backlight",
+        "format": "{icon} {percent}%",
+        "format-icons": ["󰃞", "󰃟", "󰃠"],
+        "on-scroll-up": "brightnessctl -e4 -n2 set 5%+ && ~/.config/waybar/scripts/island.sh push bright",
+        "on-scroll-down": "brightnessctl -e4 -n2 set 5%- && ~/.config/waybar/scripts/island.sh push bright"
+    },
+
+    "battery": {
+        "states": { "warning": 30, "critical": 15 },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"],
+        "tooltip-format": "{timeTo} · {power:.1f} W"
+    },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": false,
+        "on-click": "~/.config/hypr/scripts/wlogout.sh 1"
+    }
+}
