@@ -1,0 +1,4 @@
+# Stable names for the hybrid GPUs; /dev/dri/cardN numbering can change between boots.
+# Install: sudo install -m644 70-gpu-names.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger -s drm
+KERNEL=="card*", SUBSYSTEM=="drm", KERNELS=="0000:00:02.0", SYMLINK+="dri/intel-igpu"
+KERNEL=="card*", SUBSYSTEM=="drm", KERNELS=="0000:01:00.0", SYMLINK+="dri/nvidia-dgpu"
