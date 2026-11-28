@@ -1,4 +1,5 @@
-/* Tidepool base theme. Colors mirror hypr/conf/palette.lua.
+/* Tidepool base theme. Colors below are the fallback; the matugen import at the end
+   swaps in wallpaper colors (~/.config/matugen/templates/rofi.rasi).
    Window is a translucent dark tint; Hyprland blurs the wallpaper behind it (layer rule in hypr/conf/rules.lua).
    The tint keeps light text readable on light wallpapers. */
 * {
@@ -17,6 +18,7 @@
     margin:           0;
     padding:          0;
 }
+@import "~/.local/state/matugen/rofi.rasi"
 
 window {
     width:            600px;

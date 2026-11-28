@@ -1,0 +1,16 @@
+# Rendered by hypr/scripts/wallpaper.sh on every wallpaper change (matugen -m dark).
+# Output lives in ~/.local/state/matugen, outside git; each app keeps its own
+# fallback colors and loads the generated file on top.
+[config]
+
+[templates.foot]
+input_path = '~/.config/matugen/templates/foot.ini'
+output_path = '~/.local/state/matugen/foot.ini'
+
+[templates.hyprlock]
+input_path = '~/.config/matugen/templates/hyprlock.conf'
+output_path = '~/.local/state/matugen/hyprlock.conf'
+
+[templates.rofi]
+input_path = '~/.config/matugen/templates/rofi.rasi'
+output_path = '~/.local/state/matugen/rofi.rasi'

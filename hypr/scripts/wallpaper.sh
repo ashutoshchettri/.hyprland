@@ -3,7 +3,8 @@
 #   restore        re-apply last wallpaper (or a random one if none)
 #   random         pick a random wallpaper
 #   set <file>     apply a specific image (used by the Quickshell launcher)
-# Every change also regenerates the Quickshell colors with matugen.
+# Every change also regenerates colors with matugen: the Quickshell JSON plus the
+# foot, hyprlock and rofi templates in ~/.config/matugen.
 
 wall_dir="$HOME/Pictures/Wallpapers"
 current="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/current_wallpaper"
@@ -27,7 +28,7 @@ fi
 apply() {
     awww img "$1" "${params[@]}" && ln -sf "$1" "$current" || return
     # Write then rename so the shell never reads a half-written file.
-    if matugen image "$1" -m dark --prefer saturation --json hex --dry-run >"$colors.tmp"; then
+    if matugen image "$1" -m dark --prefer saturation --json hex >"$colors.tmp"; then
         mv "$colors.tmp" "$colors"
     else
         rm -f "$colors.tmp"
