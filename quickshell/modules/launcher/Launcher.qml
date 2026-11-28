@@ -1,21 +1,40 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Widgets
 import qs.services
 import qs.components
 
-// Centered popup. Tab switches between apps and wallpapers.
+// Centered popup with modes: apps, windows, clipboard, emoji, keybinds and
+// wallpapers. Tab / Shift+Tab cycle modes; each mode can also be opened
+// directly over IPC (`qs ipc call launcher <mode>`).
 Item {
     id: root
 
     property bool open: false
     readonly property Item panel: panelRect
-    readonly property bool wallpapers: Visibility.launcherMode === "wallpapers"
+    readonly property string mode: Visibility.launcherMode
+    readonly property bool wallpapers: mode === "wallpapers"
     readonly property string home: Quickshell.env("HOME")
     readonly property string query: search.text.trim().toLowerCase()
+
+    readonly property var modes: [
+        { id: "apps", icon: "󰀻", label: "Apps", hint: "Search apps" },
+        { id: "windows", icon: "󰖯", label: "Windows", hint: "Search open windows" },
+        { id: "clipboard", icon: "󰅍", label: "Clipboard", hint: "Search clipboard history" },
+        { id: "emoji", icon: "󰞅", label: "Emoji", hint: "Search emoji" },
+        { id: "keybinds", icon: "󰌌", label: "Keys", hint: "Search keybinds" },
+        { id: "wallpapers", icon: "󰸉", label: "Wallpapers", hint: "Search wallpapers" }
+    ]
+    readonly property var current: modes.find(m => m.id === mode) ?? modes[0]
+
     property list<string> wallFiles: []
+    property list<string> clipLines: []
+    property list<string> emojiLines: []
+    property var binds: []
+    property bool confirmWipe: false
 
     readonly property var apps: {
         const all = DesktopEntries.applications.values.filter(e => !e.noDisplay);
@@ -27,6 +46,49 @@ Item {
             .map(x => x.e);
     }
     readonly property var walls: wallFiles.filter(f => f.slice(f.lastIndexOf("/") + 1).toLowerCase().includes(query))
+
+    // Rows for every list mode: { image | glyph | emoji, title, subtitle, hint, run }.
+    readonly property var items: {
+        if (mode === "apps")
+            return apps.map(e => ({
+                image: Quickshell.iconPath(e.icon, "application-x-executable"),
+                title: e.name,
+                subtitle: e.comment || e.genericName,
+                run: () => launch(e)
+            }));
+        let xs = [];
+        if (mode === "windows") {
+            xs = Hyprland.toplevels.values.map(t => {
+                const cls = t.lastIpcObject?.class ?? t.wayland?.appId ?? "";
+                const entry = DesktopEntries.heuristicLookup(cls);
+                return {
+                    image: Quickshell.iconPath(entry?.icon ?? cls, "application-x-executable"),
+                    title: t.title || cls,
+                    subtitle: entry?.name ?? cls,
+                    hint: t.workspace ? `workspace ${t.workspace.id}` : "",
+                    run: () => {
+                        Visibility.closeAll();
+                        t.wayland?.activate();
+                    }
+                };
+            });
+        } else if (mode === "clipboard") {
+            xs = clipLines.map(line => ({
+                glyph: "󰅍",
+                title: line.slice(line.indexOf("\t") + 1).replace(/\s+/g, " ").slice(0, 200),
+                run: () => copyClip(line)
+            }));
+        } else if (mode === "emoji") {
+            xs = emojiLines.map(line => {
+                const sp = line.indexOf(" ");
+                const ch = line.slice(0, sp);
+                return { emoji: ch, title: line.slice(sp + 1), run: () => copyText(ch) };
+            });
+        } else if (mode === "keybinds") {
+            xs = binds.map(b => ({ glyph: "󰌌", title: b.description, hint: combo(b), run: () => Visibility.closeAll() }));
+        }
+        return query ? xs.filter(x => `${x.title} ${x.subtitle ?? ""} ${x.hint ?? ""}`.toLowerCase().includes(query)) : xs;
+    }
 
     function score(e, q) {
         const name = e.name.toLowerCase();
@@ -44,6 +106,10 @@ Item {
                 i++;
         return i === q.length ? 0.5 : 0;
     }
+    function combo(b) {
+        const mods = [[64, "SUPER"], [4, "CTRL"], [8, "ALT"], [1, "SHIFT"]].filter(([m]) => b.modmask & m).map(([, n]) => n);
+        return [...mods, b.key].join(" + ");
+    }
     function launch(e) {
         Visibility.closeAll();
         // DesktopEntry.execute() does not honour Terminal=true.
@@ -52,24 +118,47 @@ Item {
         else
             e.execute();
     }
+    function copyText(s) {
+        Visibility.closeAll();
+        Quickshell.execDetached(["wl-copy", s]);
+    }
+    // The cliphist line is passed as an argument, never spliced into the script.
+    function copyClip(line) {
+        Visibility.closeAll();
+        Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", line]);
+    }
     function setWallpaper(path) {
         Visibility.closeAll();
         Quickshell.execDetached([`${home}/.config/hypr/scripts/wallpaper.sh`, "set", path]);
+    }
+    function setMode(id) {
+        Visibility.launcherMode = id;
+    }
+    function cycle(step) {
+        const i = modes.findIndex(m => m.id === mode);
+        setMode(modes[(i + step + modes.length) % modes.length].id);
     }
     function activate() {
         if (wallpapers) {
             if (grid.currentIndex >= 0 && grid.currentIndex < walls.length)
                 setWallpaper(walls[grid.currentIndex]);
-        } else if (list.currentIndex >= 0 && list.currentIndex < apps.length) {
-            launch(apps[list.currentIndex]);
+        } else if (list.currentIndex >= 0 && list.currentIndex < items.length) {
+            items[list.currentIndex].run();
         }
     }
     function reset() {
         search.text = "";
         list.currentIndex = 0;
         grid.currentIndex = 0;
-        if (wallpapers)
+        confirmWipe = false;
+        if (mode === "wallpapers")
             wallProc.running = true;
+        else if (mode === "clipboard")
+            clipProc.running = true;
+        else if (mode === "keybinds")
+            bindProc.running = true;
+        else if (mode === "windows")
+            Hyprland.refreshToplevels();
         search.forceActiveFocus();
     }
 
@@ -78,7 +167,7 @@ Item {
 
     onOpenChanged: if (open)
         reset()
-    onWallpapersChanged: if (open)
+    onModeChanged: if (open)
         reset()
 
     Process {
@@ -88,6 +177,35 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: root.wallFiles = text.split("\n").filter(s => s).sort()
         }
+    }
+    Process {
+        id: clipProc
+        command: ["cliphist", "list"]
+        stdout: StdioCollector {
+            onStreamFinished: root.clipLines = text.split("\n").filter(s => s)
+        }
+    }
+    Process {
+        id: bindProc
+        command: ["hyprctl", "binds", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.binds = JSON.parse(text).filter(b => b.has_description && b.description);
+                } catch (e) {
+                    console.warn(`launcher: unreadable hyprctl binds output: ${e}`);
+                }
+            }
+        }
+    }
+    Process {
+        id: wipeProc
+        command: ["cliphist", "wipe"]
+        onExited: clipProc.running = true
+    }
+    FileView {
+        path: Quickshell.shellPath("data/emoji.txt")
+        onLoaded: root.emojiLines = text().split("\n").filter(s => s.includes(" "))
     }
 
     Rectangle {
@@ -125,55 +243,82 @@ Item {
                 boundsBehavior: Flickable.StopAtBounds
                 highlightMoveDuration: Style.animFast
                 model: ScriptModel {
-                    values: root.apps
+                    values: root.wallpapers ? [] : root.items
                 }
                 highlight: Rectangle {
                     radius: Style.radiusSmall
                     color: Colors.surfaceContainerHigh
                 }
                 delegate: Item {
-                    id: app
-                    required property DesktopEntry modelData
+                    id: row
+                    required property var modelData
                     required property int index
                     width: list.width
                     height: 65
                     Accessible.role: Accessible.ListItem
-                    Accessible.name: modelData.name
+                    Accessible.name: modelData.title
 
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        spacing: 12
-                        IconImage {
-                            implicitSize: 40
-                            source: Quickshell.iconPath(app.modelData.icon, "application-x-executable")
-                            asynchronous: true
+                        anchors.rightMargin: 16
+                        spacing: 14
+
+                        Item {
+                            implicitWidth: 40
+                            implicitHeight: 40
+                            IconImage {
+                                anchors.fill: parent
+                                visible: row.modelData.image !== undefined
+                                source: row.modelData.image ?? ""
+                                asynchronous: true
+                            }
+                            Icon {
+                                anchors.centerIn: parent
+                                visible: row.modelData.glyph !== undefined
+                                text: row.modelData.glyph ?? ""
+                                color: Colors.primary
+                                font.pixelSize: 22
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                visible: row.modelData.emoji !== undefined
+                                text: row.modelData.emoji ?? ""
+                                font.pixelSize: 28
+                            }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
                             StyledText {
                                 Layout.fillWidth: true
-                                text: app.modelData.name
+                                text: row.modelData.title
                                 elide: Text.ElideRight
+                                textFormat: Text.PlainText
                             }
                             StyledText {
                                 Layout.fillWidth: true
                                 visible: text !== ""
-                                text: app.modelData.comment || app.modelData.genericName
+                                text: row.modelData.subtitle ?? ""
                                 color: Colors.textVariant
                                 font.pixelSize: 14
                                 elide: Text.ElideRight
+                                textFormat: Text.PlainText
                             }
+                        }
+                        StyledText {
+                            visible: text !== ""
+                            text: row.modelData.hint ?? ""
+                            color: Colors.textVariant
+                            font.pixelSize: 14
                         }
                     }
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onEntered: list.currentIndex = app.index
-                        onClicked: root.launch(app.modelData)
+                        onEntered: list.currentIndex = row.index
+                        onClicked: row.modelData.run()
                     }
                 }
             }
@@ -189,7 +334,7 @@ Item {
                 cellWidth: width / columns
                 cellHeight: Math.round(cellWidth * 0.66)
                 model: ScriptModel {
-                    values: root.walls
+                    values: root.wallpapers ? root.walls : []
                 }
                 delegate: Item {
                     id: wall
@@ -235,9 +380,98 @@ Item {
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 8
+                Layout.bottomMargin: 8
                 visible: root.wallpapers ? grid.count === 0 : list.count === 0
-                text: root.wallpapers && root.wallFiles.length === 0 ? "No images in ~/Pictures/Wallpapers" : "No results"
+                text: root.wallpapers && root.wallFiles.length === 0 ? "No images in ~/Pictures/Wallpapers"
+                    : root.mode === "clipboard" && root.clipLines.length === 0 ? "Clipboard history is empty"
+                    : "No results"
                 color: Colors.textVariant
+            }
+
+            // Mode tabs
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+
+                Repeater {
+                    model: root.modes
+                    delegate: Rectangle {
+                        id: tab
+                        required property var modelData
+                        readonly property bool active: root.mode === modelData.id
+
+                        implicitHeight: 36
+                        implicitWidth: tabRow.implicitWidth + 24
+                        radius: height / 2
+                        color: active ? Colors.primary : tabMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHigh, Style.cardAlpha) : "transparent"
+                        Behavior on color { CAnim {} }
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: modelData.label
+                        Accessible.selected: active
+
+                        RowLayout {
+                            id: tabRow
+                            anchors.centerIn: parent
+                            spacing: 6
+                            Icon {
+                                text: tab.modelData.icon
+                                font.pixelSize: 15
+                                color: tab.active ? Colors.textOnPrimary : Colors.textVariant
+                            }
+                            StyledText {
+                                text: tab.modelData.label
+                                font.pixelSize: 13
+                                color: tab.active ? Colors.textOnPrimary : Colors.textVariant
+                            }
+                        }
+                        MouseArea {
+                            id: tabMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.setMode(tab.modelData.id)
+                        }
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                // Clear clipboard history: second click within 3 s confirms.
+                Rectangle {
+                    visible: root.mode === "clipboard" && root.clipLines.length > 0
+                    implicitHeight: 36
+                    implicitWidth: wipeLabel.implicitWidth + 24
+                    radius: height / 2
+                    color: root.confirmWipe ? Colors.error : wipeMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHigh, Style.cardAlpha) : "transparent"
+                    Behavior on color { CAnim {} }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Clear clipboard history"
+                    StyledText {
+                        id: wipeLabel
+                        anchors.centerIn: parent
+                        text: root.confirmWipe ? "Click again to clear" : "Clear history"
+                        font.pixelSize: 13
+                        color: root.confirmWipe ? Colors.textOnError : Colors.textVariant
+                    }
+                    MouseArea {
+                        id: wipeMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (!root.confirmWipe) {
+                                root.confirmWipe = true;
+                                disarm.restart();
+                                return;
+                            }
+                            root.confirmWipe = false;
+                            wipeProc.running = true;
+                        }
+                    }
+                    Timer {
+                        id: disarm
+                        interval: 3000
+                        onTriggered: root.confirmWipe = false
+                    }
+                }
             }
 
             Rectangle {
@@ -248,12 +482,12 @@ Item {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 8
+                    anchors.leftMargin: 18
+                    anchors.rightMargin: 18
                     spacing: 12
 
                     Icon {
-                        text: root.wallpapers ? "󰸉" : "󰍉"
+                        text: root.current.icon
                         color: Colors.primary
                     }
                     TextInput {
@@ -266,7 +500,7 @@ Item {
                         font.pixelSize: 18
                         clip: true
                         Accessible.role: Accessible.EditableText
-                        Accessible.name: root.wallpapers ? "Search wallpapers" : "Search apps"
+                        Accessible.name: root.current.hint
 
                         onTextChanged: {
                             list.currentIndex = 0;
@@ -278,8 +512,10 @@ Item {
                                 Visibility.closeAll();
                                 break;
                             case Qt.Key_Tab:
+                                root.cycle(1);
+                                break;
                             case Qt.Key_Backtab:
-                                Visibility.launcherMode = root.wallpapers ? "apps" : "wallpapers";
+                                root.cycle(-1);
                                 break;
                             case Qt.Key_Return:
                             case Qt.Key_Enter:
@@ -306,28 +542,15 @@ Item {
                         StyledText {
                             anchors.fill: parent
                             visible: search.text === ""
-                            text: root.wallpapers ? "Search wallpapers" : "Search apps"
+                            text: root.current.hint
                             color: Colors.outline
                             font.pixelSize: 18
                         }
                     }
-                    Rectangle {
-                        implicitHeight: 38
-                        implicitWidth: modeLabel.implicitWidth + 20
-                        radius: 19
-                        color: Colors.secondaryContainer
-                        StyledText {
-                            id: modeLabel
-                            anchors.centerIn: parent
-                            text: root.wallpapers ? "Tab · Apps" : "Tab · Wallpapers"
-                            font.pixelSize: 14
-                            color: Colors.textOnSecondaryContainer
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: Visibility.launcherMode = root.wallpapers ? "apps" : "wallpapers"
-                        }
+                    StyledText {
+                        text: "Tab ⇆"
+                        color: Colors.outline
+                        font.pixelSize: 13
                     }
                 }
             }
