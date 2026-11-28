@@ -25,6 +25,10 @@ Item {
     readonly property color tealInk: Colors.primary
     readonly property color sandInk: Colors.tertiary
     readonly property color redInk: Colors.error
+    readonly property color paleTeal: Colors.secondary
+
+    // Both bar-end buttons use the same glyph size, so the pills match.
+    readonly property int endGlyphSize: 16
 
     // network
     readonly property var devices: Networking.devices.values
@@ -90,15 +94,14 @@ Item {
         Seg {
             tooltip: "System monitor  ·  right-click: yazi"
             round: true
-            color: root.acc
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "System monitor"
             onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["footclient", "--title", "yazi", "yazi"]) : Visibility.toggle("sysmon", root.screen)
             BarText {
                 text: ""
-                font.pixelSize: 16
-                color: root.ink
+                font.pixelSize: root.endGlyphSize
+                color: root.tealInk
             }
         }
         Seg {
@@ -137,7 +140,7 @@ Item {
             onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
             BarText {
                 text: Notifs.dnd ? "󰂛" : "󰂚"
-                color: bell.unread ? Colors.textOnError : Colors.text
+                color: bell.unread ? Colors.textOnError : root.sandInk
             }
         }
         Seg {
@@ -149,6 +152,7 @@ Item {
             onClicked: Visibility.toggle("calendar", root.screen)
             BarText {
                 text: "󰃭"
+                color: root.paleTeal
             }
         }
         Island {
@@ -168,7 +172,7 @@ Item {
             onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["footclient", "nmtui"]) : Visibility.toggle("network", root.screen)
             BarText {
                 text: root.wired ? "󰈀" : !root.wifi ? "󰖪" : ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(root.signal * 5))]
-                color: root.wired || root.wifi ? Colors.text : root.muted
+                color: root.wired || root.wifi ? root.tealInk : root.muted
             }
         }
         Seg {
@@ -183,7 +187,7 @@ Item {
             onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
             BarText {
                 text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
-                color: root.btConnected > 0 ? root.ink : root.btOn ? Colors.text : root.muted
+                color: root.btConnected > 0 ? root.ink : root.btOn ? root.paleTeal : root.muted
             }
         }
     }
@@ -194,8 +198,13 @@ Item {
         spacing: Style.barGap
         Seg {
             tooltip: root.mouseTip
+            spacing: 5
             BarText {
-                text: root.mouseText
+                text: "󰍽"
+                color: root.mouseOk ? root.paleTeal : root.muted
+            }
+            BarText {
+                text: root.mouseText.slice(root.mouseText.lastIndexOf(" ") + 1)
                 color: root.mouseOk ? Colors.text : root.muted
             }
         }
@@ -204,8 +213,13 @@ Item {
             interactive: true
             onClicked: e => e.button === Qt.RightButton ? Audio.toggleMute() : Quickshell.execDetached(["pavucontrol"])
             onWheel: e => Audio.setVolume(Audio.volume + root.step(e))
+            spacing: 5
             BarText {
-                text: `${Audio.muted ? "󰖁" : Audio.headphones ? "󰋋" : ["󰕿", "󰖀", "󰕾"][Math.min(2, Math.floor(Audio.volume * 3))]} ${Math.round(Audio.volume * 100)}%`
+                text: Audio.muted ? "󰖁" : Audio.headphones ? "󰋋" : ["󰕿", "󰖀", "󰕾"][Math.min(2, Math.floor(Audio.volume * 3))]
+                color: Audio.muted ? root.muted : root.tealInk
+            }
+            BarText {
+                text: `${Math.round(Audio.volume * 100)}%`
                 color: Audio.muted ? root.muted : Colors.text
             }
         }
@@ -214,8 +228,13 @@ Item {
             interactive: true
             onClicked: Audio.toggleMic()
             onWheel: e => Audio.setMicVolume(Audio.micVolume + root.step(e))
+            spacing: 5
             BarText {
-                text: `${Audio.micMuted ? "󰍭" : "󰍬"} ${Math.round(Audio.micVolume * 100)}%`
+                text: Audio.micMuted ? "󰍭" : "󰍬"
+                color: Audio.micMuted ? root.muted : root.sandInk
+            }
+            BarText {
+                text: `${Math.round(Audio.micVolume * 100)}%`
                 color: Audio.micMuted ? root.muted : Colors.text
             }
         }
@@ -226,16 +245,26 @@ Item {
                 Brightness.set(Brightness.value + root.step(e));
                 Brightness.adjusted();
             }
+            spacing: 5
             BarText {
-                text: `${["󰃞", "󰃟", "󰃠"][Math.min(2, Math.floor(Brightness.raw * 3))]} ${Math.round(Brightness.raw * 100)}%`
+                text: ["󰃞", "󰃟", "󰃠"][Math.min(2, Math.floor(Brightness.raw * 3))]
+                color: root.paleTeal
+            }
+            BarText {
+                text: `${Math.round(Brightness.raw * 100)}%`
             }
         }
         Seg {
             tooltip: root.batteryTip
             visible: root.battery?.isLaptopBattery ?? false
+            spacing: 5
             BarText {
-                text: `${root.charging ? "󰂄" : root.plugged ? "󰚥" : ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"][Math.min(5, Math.floor(root.level * 6))]} ${Math.round(root.level * 100)}%`
-                color: root.charging || root.plugged ? root.tealInk : root.level <= 0.15 ? root.redInk : root.level <= 0.30 ? root.sandInk : Colors.text
+                text: root.charging ? "󰂄" : root.plugged ? "󰚥" : ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"][Math.min(5, Math.floor(root.level * 6))]
+                color: root.charging || root.plugged ? root.tealInk : root.level <= 0.15 ? root.redInk : root.level <= 0.30 ? root.sandInk : root.paleTeal
+            }
+            BarText {
+                text: `${Math.round(root.level * 100)}%`
+                color: root.level <= 0.15 ? root.redInk : Colors.text
             }
         }
         Seg {
@@ -250,23 +279,20 @@ Item {
             onClicked: Visibility.toggle("control", root.screen)
             BarText {
                 text: "󰒓"
-                color: Recorder.recording ? Colors.textOnError : Colors.text
+                color: Recorder.recording ? Colors.textOnError : root.paleTeal
             }
         }
         Seg {
             tooltip: "Power"
             round: true
-            color: root.acc
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Power"
             onClicked: Visibility.toggle("power", root.screen)
             BarText {
                 text: "󰐥"
-                font.pixelSize: 18 // matches the Arch logo's visual size
-                // The glyph's ink sits 1 px left inside its advance width; nudge it to the optical center.
-                transform: Translate { x: 1 }
-                color: root.ink
+                font.pixelSize: root.endGlyphSize
+                color: root.redInk
             }
         }
     }

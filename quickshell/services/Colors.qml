@@ -29,6 +29,7 @@ Singleton {
     readonly property color textVariant: role("on_surface_variant", "#9aa5a6")
     readonly property color outline: role("outline", "#5d6a6e")
     readonly property color primary: role("primary", "#8fc7bb")
+    readonly property color secondary: role("secondary", "#a6c8c0")
     readonly property color textOnPrimary: role("on_primary", "#1f3d38")
     readonly property color primaryContainer: role("primary_container", "#1f3d38")
     readonly property color textOnPrimaryContainer: role("on_primary_container", "#8fc7bb")

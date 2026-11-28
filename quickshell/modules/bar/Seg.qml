@@ -15,14 +15,20 @@ Rectangle {
     property int rightPad: 12
     property alias spacing: row.spacing
     property bool interactive: false
-    property bool round: false // icon-only: a circle with the glyph centered
+    property bool round: false // icon-only: a fixed-width pill with the glyph centered
+    property int iconPillExtra: 12 // extra width that makes icon-only pills capsules, not circles
     property string tooltip: "" // shown under the pill after a short hover
     signal clicked(var mouse)
     signal wheel(var wheel)
 
+    // Every pill gets the same height and fully rounded ends. Icon-only pills
+    // are wider than they are tall (a capsule, never a circle), and all of them
+    // share that width so they match side by side.
+    readonly property int pillSize: Style.barHeight
+
     // Whole pixels, so pill edges stay crisp.
-    implicitWidth: round ? implicitHeight : Math.ceil(row.implicitWidth) + leftPad + rightPad
-    implicitHeight: Style.barHeight
+    implicitWidth: round ? root.pillSize + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
+    implicitHeight: root.pillSize
     radius: height / 2
     color: Colors.alpha(Colors.surface, Style.panelAlpha)
 
