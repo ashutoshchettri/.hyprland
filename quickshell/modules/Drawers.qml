@@ -66,14 +66,12 @@ Scope {
         id: calendarWin
         screen: root.modelData
         name: "calendar"
-        alignLeft: true
         CalendarPanel {}
     }
     DrawerWindow {
         id: notifWin
         screen: root.modelData
         name: "notifications"
-        alignLeft: true
         NotificationCenter {}
     }
     DrawerWindow {
@@ -87,14 +85,12 @@ Scope {
         id: networkWin
         screen: root.modelData
         name: "network"
-        alignRight: true
         NetworkPanel {}
     }
     DrawerWindow {
         id: bluetoothWin
         screen: root.modelData
         name: "bluetooth"
-        alignRight: true
         BluetoothPanel {}
     }
     DrawerWindow {

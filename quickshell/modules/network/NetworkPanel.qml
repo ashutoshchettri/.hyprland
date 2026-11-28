@@ -11,7 +11,6 @@ import qs.components
 DropPanel {
     id: root
 
-    origin: Item.TopRight
 
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property bool wired: Networking.devices.values.some(d => d.type === DeviceType.Wired && d.connected)

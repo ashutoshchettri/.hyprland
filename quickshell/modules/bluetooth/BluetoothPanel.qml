@@ -38,7 +38,6 @@ DropPanel {
         }
     }
 
-    origin: Item.TopRight
 
     Binding {
         target: root.adapter

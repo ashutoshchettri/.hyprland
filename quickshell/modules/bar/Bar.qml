@@ -71,11 +71,10 @@ Item {
         onTriggered: mouseProc.running = true
     }
 
-    // ---------- left: logo, workspaces, notifications, calendar, tray ----------
+    // ---------- left: logo, workspaces, tray ----------
     Row {
         anchors.left: parent.left
         spacing: Style.barGap
-
         Seg {
             color: root.acc
             leftPad: 12
@@ -102,6 +101,16 @@ Item {
             }
         }
         Seg {
+            visible: SystemTray.items.values.length > 0
+            Tray {}
+        }
+    }
+
+    // ---------- center: notifications, calendar, island, network, bluetooth ----------
+    Row {
+        x: Math.round((parent.width - width) / 2)
+        spacing: Style.barGap
+        Seg {
             spacing: 0
             interactive: true
             Accessible.role: Accessible.Button
@@ -127,28 +136,11 @@ Item {
                 text: "󰃭"
             }
         }
-        Seg {
-            visible: SystemTray.items.values.length > 0
-            Tray {}
-        }
-    }
-
-    // ---------- center: island ----------
-    Row {
-        x: Math.round((parent.width - width) / 2)
-        spacing: Style.barGap
         Island {
             screen: root.screen
             color: root.isl
             ink: root.ink
         }
-    }
-
-    // ---------- right: network, bluetooth, mouse, volume, mic, backlight, battery, controls, power ----------
-    Row {
-        anchors.right: parent.right
-        spacing: Style.barGap
-
         Seg {
             interactive: true
             Accessible.role: Accessible.Button
@@ -169,6 +161,12 @@ Item {
                 color: root.btOn ? Colors.text : root.muted
             }
         }
+    }
+
+    // ---------- right: mouse, volume, mic, backlight, battery, controls, power ----------
+    Row {
+        anchors.right: parent.right
+        spacing: Style.barGap
         Seg {
             BarText {
                 text: root.mouseText

@@ -1,9 +1,8 @@
 import QtQuick
 import qs.components
 
-// Opened from the calendar pill on the left.
+// Opened from the calendar pill beside the island.
 DropPanel {
-    origin: Item.TopLeft
 
     CalendarCard {}
 }
