@@ -1,0 +1,72 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+
+// Which drawer is open (at most one), and on which screen.
+// Driven by the bar and by `qs ipc call <drawer> toggle`.
+Singleton {
+    id: root
+
+    property string current: "" // "" | "launcher" | "dashboard" | "power" | "sysmon"
+    readonly property bool launcher: current === "launcher"
+    readonly property bool dashboard: current === "dashboard"
+    readonly property bool power: current === "power"
+    readonly property bool sysmon: current === "sysmon"
+
+    property string launcherMode: "apps" // "apps" | "wallpapers"
+    property ShellScreen screen: focusedScreen
+    readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+
+    // Closes `name` if it is open on that screen, otherwise opens it there.
+    function toggle(name, target) {
+        const s = target ?? focusedScreen;
+        if (current === name && screen === s) {
+            current = "";
+            return;
+        }
+        screen = s;
+        current = name;
+    }
+    function toggleLauncher(mode) {
+        if (launcher && launcherMode === mode) {
+            current = "";
+            return;
+        }
+        launcherMode = mode;
+        if (!launcher)
+            toggle("launcher");
+    }
+    function closeAll() {
+        current = "";
+    }
+
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void {
+            root.toggleLauncher("apps");
+        }
+        function wallpapers(): void {
+            root.toggleLauncher("wallpapers");
+        }
+    }
+    IpcHandler {
+        target: "dashboard"
+        function toggle(): void {
+            root.toggle("dashboard");
+        }
+    }
+    IpcHandler {
+        target: "power"
+        function toggle(): void {
+            root.toggle("power");
+        }
+    }
+    IpcHandler {
+        target: "sysmon"
+        function toggle(): void {
+            root.toggle("sysmon");
+        }
+    }
+}

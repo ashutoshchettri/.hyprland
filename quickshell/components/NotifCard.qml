@@ -1,0 +1,145 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
+import Quickshell.Services.Notifications
+import qs.services
+
+// One notification. Used by the popups and the dashboard history.
+// The notification object can be destroyed while a remove transition still
+// runs, so every read goes through `?.`.
+Rectangle {
+    id: root
+
+    required property Notification modelData
+    readonly property Notification n: modelData
+    readonly property bool critical: n?.urgency === NotificationUrgency.Critical
+    property bool hovered: hover.hovered
+    property color fill: Colors.surfaceContainer
+    signal activated
+
+    readonly property string iconSource: {
+        const img = n?.image ?? "";
+        if (img)
+            return img;
+        const ic = n?.appIcon ?? "";
+        if (ic.startsWith("/") || ic.startsWith("file://"))
+            return ic;
+        return ic ? Quickshell.iconPath(ic, true) : "";
+    }
+
+    implicitHeight: body.implicitHeight + Style.padding * 2
+    radius: Style.radius
+    color: fill
+    border.width: critical ? 1 : 0
+    border.color: Colors.error
+
+    HoverHandler { id: hover }
+    TapHandler {
+        onTapped: {
+            const def = [...(root.n?.actions ?? [])].find(a => a.identifier === "default");
+            if (def)
+                def.invoke();
+            root.activated();
+        }
+    }
+
+    RowLayout {
+        id: body
+        anchors.fill: parent
+        anchors.margins: Style.padding
+        spacing: 12
+
+        Rectangle {
+            Layout.alignment: Qt.AlignTop
+            implicitWidth: 40
+            implicitHeight: 40
+            radius: 12
+            color: Colors.primaryContainer
+
+            IconImage {
+                anchors.fill: parent
+                anchors.margins: root.n?.image ? 0 : 6
+                source: root.iconSource
+                visible: root.iconSource !== ""
+            }
+            Icon {
+                anchors.centerIn: parent
+                visible: root.iconSource === ""
+                text: "󰂚"
+                color: Colors.textOnPrimaryContainer
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+
+            RowLayout {
+                Layout.fillWidth: true
+                StyledText {
+                    Layout.fillWidth: true
+                    text: root.n?.appName ?? ""
+                    color: Colors.textVariant
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                }
+                IconButton {
+                    size: 22
+                    icon: "󰅖"
+                    label: "Dismiss"
+                    onClicked: root.n?.dismiss()
+                }
+            }
+            StyledText {
+                Layout.fillWidth: true
+                text: root.n?.summary ?? ""
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+            }
+            StyledText {
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: root.n?.body ?? ""
+                textFormat: Text.PlainText
+                color: Colors.textVariant
+                wrapMode: Text.Wrap
+                maximumLineCount: 4
+                elide: Text.ElideRight
+            }
+            RowLayout {
+                Layout.topMargin: 6
+                visible: actionRepeater.count > 0
+                spacing: 6
+                Repeater {
+                    id: actionRepeater
+                    model: [...(root.n?.actions ?? [])].filter(a => a.identifier !== "default")
+                    delegate: Rectangle {
+                        required property NotificationAction modelData
+                        implicitHeight: 28
+                        implicitWidth: actionLabel.implicitWidth + 24
+                        radius: 14
+                        color: actionMouse.containsMouse ? Colors.primary : Colors.secondaryContainer
+                        Behavior on color { CAnim {} }
+                        StyledText {
+                            id: actionLabel
+                            anchors.centerIn: parent
+                            text: parent.modelData.text
+                            font.pixelSize: 12
+                            color: actionMouse.containsMouse ? Colors.textOnPrimary : Colors.textOnSecondaryContainer
+                        }
+                        MouseArea {
+                            id: actionMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: parent.modelData.invoke()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

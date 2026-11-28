@@ -1,0 +1,66 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Pipewire
+
+Singleton {
+    id: root
+
+    readonly property PwNode sink: Pipewire.defaultAudioSink
+    readonly property PwNode source: Pipewire.defaultAudioSource
+    readonly property bool ready: sink?.ready ?? false
+    readonly property real volume: sink?.audio?.volume ?? 0
+    readonly property bool muted: sink?.audio?.muted ?? false
+    readonly property bool micMuted: source?.audio?.muted ?? false
+    readonly property real micVolume: source?.audio?.volume ?? 0
+
+    // Pipewire nodes don't expose the active port, so ask pactl; refreshed on card/server events.
+    property bool headphones: false
+
+    readonly property string icon: muted ? "󰝟" : volume >= 0.66 ? "󰕾" : volume >= 0.33 ? "󰖀" : volume > 0 ? "󰕿" : "󰝟"
+
+    // 1.5 matches the `wpctl set-volume -l 1.5` limit used by the volume keys.
+    function setVolume(v) {
+        if (!sink?.audio)
+            return;
+        sink.audio.muted = false;
+        sink.audio.volume = Math.max(0, Math.min(1.5, v));
+    }
+    function toggleMute() {
+        if (sink?.audio)
+            sink.audio.muted = !sink.audio.muted;
+    }
+    function setMicVolume(v) {
+        if (source?.audio)
+            source.audio.volume = Math.max(0, Math.min(1, v));
+    }
+    function toggleMic() {
+        if (source?.audio)
+            source.audio.muted = !source.audio.muted;
+    }
+
+    onSinkChanged: portProc.running = true
+
+    PwObjectTracker {
+        objects: [root.sink, root.source]
+    }
+    Process {
+        id: portProc
+        running: true
+        command: ["sh", "-c", "pactl list sinks | awk -v s=\"$(pactl get-default-sink)\" '$0 ~ (\"Name: \" s \"$\") {f=1} f && /Active Port:/ {print $3; exit}'"]
+        stdout: StdioCollector {
+            onStreamFinished: root.headphones = /headphone/i.test(text)
+        }
+    }
+    Process {
+        running: true
+        command: ["pactl", "subscribe"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (/ on (card|server)/.test(line))
+                    portProc.running = true;
+            }
+        }
+    }
+}
