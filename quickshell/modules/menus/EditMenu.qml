@@ -1,0 +1,20 @@
+import Quickshell
+
+// SUPER+CTRL+E: open a config in the editor (via hypr/scripts/edit-dotfiles.sh).
+ActionMenu {
+    readonly property string script: Quickshell.env("HOME") + "/.config/hypr/scripts/edit-dotfiles.sh"
+
+    function edit(what) {
+        Quickshell.execDetached([script, what]);
+    }
+
+    title: "Edit dotfiles"
+    icon: "󰏫"
+    actions: [
+        { icon: "󰕰", label: "Hyprland", subtitle: "Settings, keybinds, rules", run: () => edit("hypr") },
+        { icon: "󰯂", label: "Scripts", subtitle: "Helper scripts", run: () => edit("scripts") },
+        { icon: "󰆍", label: "Foot", subtitle: "Terminal", run: () => edit("foot") },
+        { icon: "󰕮", label: "Quickshell", subtitle: "Bar, launcher, panels", run: () => edit("quickshell") },
+        { icon: "󰏘", label: "Matugen", subtitle: "Wallpaper color templates", run: () => edit("matugen") }
+    ]
+}

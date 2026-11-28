@@ -9,7 +9,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    property string current: "" // "" or a drawer name: launcher, dashboard, calendar, notifications, control, network, bluetooth, power, sysmon
+    property string current: "" // "" or a drawer name: launcher, dashboard, calendar, notifications, control, network, bluetooth, power, sysmon, screenshot, edit
     readonly property bool launcher: current === "launcher"
     readonly property bool dashboard: current === "dashboard"
     readonly property bool calendar: current === "calendar"
@@ -114,6 +114,18 @@ Singleton {
         target: "bluetooth"
         function toggle(): void {
             root.toggle("bluetooth");
+        }
+    }
+    IpcHandler {
+        target: "screenshot"
+        function toggle(): void {
+            root.toggle("screenshot");
+        }
+    }
+    IpcHandler {
+        target: "edit"
+        function toggle(): void {
+            root.toggle("edit");
         }
     }
 }

@@ -1,67 +1,27 @@
 #!/bin/bash
-# Rofi menu for Quick Edit / View of Settings (SUPER E)
+# edit-dotfiles.sh hypr|scripts|foot|quickshell|matugen
+# Opens that config in VS Code, else Neovim, else nano (the last two in a terminal).
+# Picked from the Quickshell edit menu (SUPER+CTRL+E).
 
-hypr_dir="$HOME/.config/hypr"
-hypr_configs="$hypr_dir/configs"
-scripts="$hypr_dir/scripts"
-rofi="$HOME/.config/rofi"
-quickshell="$HOME/.config/quickshell"
-matugen="$HOME/.config/matugen"
-foot="$HOME/.config/foot"
+case "$1" in
+    hypr)       dir="$HOME/.config/hypr";         what="Hyprland (settings, keybinds and all)" ;;
+    scripts)    dir="$HOME/.config/hypr/scripts"; what="Scripts" ;;
+    foot)       dir="$HOME/.config/foot";         what="Foot (terminal)" ;;
+    quickshell) dir="$HOME/.config/quickshell";   what="Quickshell (bar, launcher, panels)" ;;
+    matugen)    dir="$HOME/.config/matugen";      what="Matugen (wallpaper color templates)" ;;
+    *)
+        echo "usage: edit-dotfiles.sh hypr|scripts|foot|quickshell|matugen" >&2
+        exit 2
+        ;;
+esac
 
-menu(){
-  printf "Hyprland\n"
-  printf "Scripts\n"
-  printf "Foot\n"
-  printf "Quickshell\n"
-  printf "Rofi\n"
-  printf "Matugen\n"
-}
-
-notify() {
-    if [ -n "$(command -v code)" ]; then
-        notify-send "Opening with VS Code" "$1"
-        editor="code"
-    elif [ -n "$(command -v nvim)" ]; then
-        notify-send "Opening with Neovim" "$1"
-        editor="nvim"
-    else
-        notify-send "Opening with Nano" "$1"
-        editor="nano"  # Default to nano if neither VS Code nor Neovim is found
-    fi
-}
-
-main() {
-    choice=$(menu | rofi -dmenu -no-show-icons -p "Edit" -theme-str "window {width: 320px;}")
-
-    case $choice in
-        "Hyprland")
-            notify "Hyprland (settings, keybinds and all)"
-            $editor $hypr_configs
-            ;;
-        "Scripts")
-            notify "Scripts (necessary scripts)"
-            $editor $scripts
-            ;;
-        "Foot")
-            notify "Foot (terminal)"
-            $editor $foot
-            ;;
-        "Quickshell")
-            notify "Quickshell (bar, launcher, panels)"
-            $editor $quickshell
-            ;;
-        "Rofi")
-            notify "Rofi (the app launcher)"
-            $editor $rofi
-            ;;
-        "Matugen")
-            notify "Matugen (wallpaper color templates)"
-            $editor $matugen
-            ;;
-        *)
-            ;;
-    esac
-}
-
-main
+if command -v code >/dev/null; then
+    notify-send "Opening with VS Code" "$what"
+    code "$dir"
+elif command -v nvim >/dev/null; then
+    notify-send "Opening with Neovim" "$what"
+    footclient -D "$dir" nvim "$dir"
+else
+    notify-send "Opening with nano" "$what"
+    footclient -D "$dir" sh -c 'exec nano "$1"/*' sh "$dir"
+fi

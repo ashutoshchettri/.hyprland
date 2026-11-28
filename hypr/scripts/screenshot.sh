@@ -5,7 +5,7 @@ if [ -z "$XDG_PICTURES_DIR" ] ; then
 fi
 
 sound_file="/usr/share/sounds/freedesktop/stereo/screen-capture.oga"
-save_dir="${2:-$XDG_PICTURES_DIR/Screenshots}"
+save_dir="$XDG_PICTURES_DIR/Screenshots"
 save_file=$(date +'hyprland_screenshot_%y%m%d_%H%M%S.png')
 temp_screenshot="/tmp/screenshot.png" # Satty can also read from stdin, but using a temp file fits your current script structure
 
@@ -15,23 +15,19 @@ ss_sound() {
     paplay "$sound_file"
 }
 
-option1="Fullscreen"
-option2="Selected Area"
-
-options="$option1\n$option2"
-
-choice=$(echo -e "$options" | rofi -dmenu -replace -i -no-show-icons -p "Screenshot" -theme-str 'window {width: 360px;} listview {lines: 2;}')
-
-case $choice in
-    $option1)  # Fullscreen
-        sleep 0.5
+# screenshot.sh full|area — picked from the Quickshell screenshot menu (Print).
+case "$1" in
+    full)
         grimblast copysave screen "$temp_screenshot" && ss_sound && \
         satty --filename "$temp_screenshot" --output-filename "$save_dir/$save_file" --early-exit
         ;;
-    $option2)  # drag to manually snip an area / click on a window to print it
-        sleep 0.5 && killall rofi
+    area)  # drag to snip an area, or click a window
         grimblast --freeze copysave area "$temp_screenshot" && ss_sound && \
         satty --filename "$temp_screenshot" --output-filename "$save_dir/$save_file" --early-exit
+        ;;
+    *)
+        echo "usage: screenshot.sh full|area" >&2
+        exit 2
         ;;
 esac
 

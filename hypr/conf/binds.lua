@@ -30,8 +30,8 @@ bind(mod .. " + SHIFT + D", exec("qs ipc call launcher emoji"),     "Emoji picke
 bind(mod .. " + Tab",       exec("qs ipc call launcher windows"),   "Window switcher")
 bind(mod .. " + ALT + C",   exec("qs ipc call launcher clipboard"), "Clipboard history (clear it from there)")
 bind(mod .. " + SHIFT + H", exec("qs ipc call launcher keybinds"),  "Keybind help")
-bind(mod .. " + CTRL + E",  sh("edit-dotfiles.sh"),       "Edit dotfiles")
-bind("Print",               sh("screenshot.sh"),          "Screenshot")
+bind(mod .. " + CTRL + E",  exec("qs ipc call edit toggle"),       "Edit dotfiles")
+bind("Print",               exec("qs ipc call screenshot toggle"), "Screenshot")
 
 -- Wallpaper
 bind(mod .. " + W",                sh("wallpaper.sh random"), "Random wallpaper")

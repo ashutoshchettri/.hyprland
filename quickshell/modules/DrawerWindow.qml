@@ -14,17 +14,19 @@ PanelWindow {
     required property string name
     property bool alignLeft: false
     property bool alignRight: false
+    property bool centered: false // middle of the screen, not under the bar
     default property DropPanel panel
 
     readonly property bool open: Visibility.current === name && Visibility.screen === screen
 
-    anchors.top: true
+    anchors.top: !centered
     anchors.left: alignLeft
     anchors.right: alignRight
     margins.top: Style.barMargin
     margins.left: Style.barMargin
     margins.right: Style.barMargin
-    exclusionMode: ExclusionMode.Normal // Auto would reserve its height and push windows down
+    // Auto would reserve its height and push windows down; centered menus sit over everything.
+    exclusionMode: centered ? ExclusionMode.Ignore : ExclusionMode.Normal
     implicitWidth: panel.implicitWidth
     implicitHeight: panel.implicitHeight
     visible: open || panel.panel.visible
