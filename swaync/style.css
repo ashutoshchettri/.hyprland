@@ -1,0 +1,89 @@
+/* swaync — Tidepool, matched to waybar. swaync loads its default theme first; this file restyles the notification
+   center only (popups are muted in config.json: the waybar island shows incoming notifications instead).
+   s1/s2 = bar segment shades, acc = Arch logo / power block, isl = clock island. */
+@define-color s1   #121618;
+@define-color s2   #1f2629;
+@define-color s2hi #252c30;
+@define-color muted   #5d6a6e;
+@define-color subtext #9aa5a6;
+@define-color text    #d7dcd9;
+@define-color acc  #7fbfb2;
+@define-color isl  #a3c585;
+@define-color warn #d4b27a;
+@define-color red  #e08f8a;
+
+:root {
+  --cc-bg: @s1;
+  --noti-bg: 31, 38, 41;          /* s2 as r, g, b: the default theme builds card colors from this */
+  --noti-bg-alpha: 1;
+  --noti-bg-darker: @s1;
+  --noti-bg-hover: @s2hi;
+  --noti-bg-focus: @s2hi;
+  --noti-close-bg: @s2hi;
+  --noti-close-bg-hover: @red;
+  --noti-border-color: transparent;
+  --text-color: @text;
+  --text-color-disabled: @muted;
+  --bg-selected: @acc;
+  --border-radius: 10px;
+  --notification-shadow: none;
+  --font-size-body: 13px;
+  --font-size-summary: 14px;
+}
+
+* { font-family: "JetBrainsMono Nerd Font Propo"; }
+
+.control-center { padding: 10px; }
+/* the default theme gives each widget 8px margin + 8px padding; reset first, widgets below add their own */
+.widget { margin: 0 0 8px 0; padding: 0; }
+
+/* header: teal title block + sage clear button, like the bar's logo and island */
+.widget-title > label {
+  background: @acc;
+  color: @s1;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.widget-title > button {
+  background: @isl;
+  color: @s1;
+  border: none;
+  box-shadow: none;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+.widget-title > button:hover { background: shade(@isl, 1.1); }
+
+/* do not disturb row */
+.widget-dnd {
+  background: @s2;
+  border-radius: 8px;
+  padding: 6px 12px;
+  margin: 0 0 8px 0;
+}
+.widget-dnd label { color: @subtext; font-size: 13px; }
+.widget-dnd switch { background: @s2hi; border: none; }
+.widget-dnd switch:checked { background: @acc; }
+.widget-dnd switch slider { background: @text; }
+.widget-dnd switch:checked slider { background: @s1; }
+
+/* media player card */
+.widget-mpris .widget-mpris-player { border-radius: 10px; box-shadow: none; }
+
+/* notification cards */
+.control-center .control-center-list .notification { box-shadow: none; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary { color: @text; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time  { color: @muted; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body  { color: @subtext; }
+.notification-row .notification-background .notification.critical { box-shadow: inset 3px 0 0 @warn; }
+.notification-group .notification-group-headers .notification-group-header { color: @subtext; }
+.control-center .control-center-list-placeholder { color: @muted; }
+
+/* line every block up with the header and DND row */
+.widget-mpris, .widget-mpris .widget-mpris-player { margin: 0; padding: 0; }
+.widget-mpris { margin-bottom: 8px; }
+.notification-group { margin: 0 0 6px 0; padding: 0; }
+.notification-row, .notification-row .notification-background { margin: 0; padding: 0; }
+.notification-row:focus, .notification-group:focus { background: transparent; }
