@@ -19,7 +19,7 @@ Item {
         anchors.right: parent.right
         anchors.topMargin: 8
         anchors.rightMargin: 8
-        width: 380
+        width: 475
         height: contentHeight
         visible: root.active
         interactive: false

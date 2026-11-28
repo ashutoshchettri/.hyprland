@@ -19,7 +19,7 @@ DropPanel {
             StyledText {
                 readonly property int hour: clock.date.getHours()
                 text: `${hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, ${Quickshell.env("USER")}`
-                font.pixelSize: 22
+                font.pixelSize: 28
                 font.weight: Font.Bold
             }
             StyledText {
@@ -31,6 +31,6 @@ DropPanel {
 
     MediaCard {
         Layout.fillWidth: true
-        Layout.preferredWidth: 360
+        Layout.preferredWidth: 450
     }
 }

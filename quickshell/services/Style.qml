@@ -11,12 +11,12 @@ Singleton {
     readonly property int barHeight: 32
     readonly property int barGap: 6
     readonly property int barMargin: 6
-    readonly property int radius: 20
-    readonly property int radiusSmall: 12
+    readonly property int radius: 24
+    readonly property int radiusSmall: 15
     readonly property int spacing: 8
-    readonly property int padding: 16
-    readonly property int textSize: 13
-    readonly property int iconSize: 16
+    readonly property int padding: 20
+    readonly property int textSize: 16
+    readonly property int iconSize: 20
 
     // Translucency; Hyprland blurs what is behind (layer rule in hypr/conf/rules.lua).
     // Pills and panels get translucent backgrounds so their text stays solid.

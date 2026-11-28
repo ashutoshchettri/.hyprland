@@ -7,7 +7,7 @@ Rectangle {
     property string icon
     property string label
     property bool active: false
-    property int size: 32
+    property int size: 40
     property color fg: active ? Colors.textOnPrimary : Colors.text
     signal clicked
 

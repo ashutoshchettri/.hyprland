@@ -32,8 +32,8 @@ DropPanel {
             }
 
             Layout.fillWidth: true
-            implicitWidth: 200
-            implicitHeight: 40
+            implicitWidth: 250
+            implicitHeight: 50
             radius: Style.radiusSmall
             color: armed ? Colors.error : mouse.containsMouse ? Colors.surfaceContainerHigh : "transparent"
             Behavior on color { CAnim {} }

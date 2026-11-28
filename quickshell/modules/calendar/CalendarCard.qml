@@ -16,7 +16,7 @@ Card {
         month = ((m % 12) + 12) % 12;
     }
 
-    implicitWidth: 250
+    implicitWidth: 312
 
     Connections {
         target: Visibility
@@ -34,7 +34,7 @@ Card {
         IconButton {
             icon: "󰅁"
             label: "Previous month"
-            size: 26
+            size: 32
             onClicked: root.shift(-1)
         }
         StyledText {
@@ -46,7 +46,7 @@ Card {
         IconButton {
             icon: "󰅂"
             label: "Next month"
-            size: 26
+            size: 32
             onClicked: root.shift(1)
         }
     }
@@ -59,7 +59,7 @@ Card {
             text: shortName.slice(0, 2)
             horizontalAlignment: Text.AlignHCenter
             color: Colors.textVariant
-            font.pixelSize: 11
+            font.pixelSize: 14
         }
     }
 
@@ -73,20 +73,20 @@ Card {
 
         delegate: Item {
             required property var model
-            implicitWidth: 30
-            implicitHeight: 28
+            implicitWidth: 38
+            implicitHeight: 35
 
             Rectangle {
                 anchors.centerIn: parent
-                width: 26
-                height: 26
-                radius: 13
+                width: 32
+                height: 32
+                radius: 16
                 color: parent.model.today ? Colors.primary : "transparent"
             }
             StyledText {
                 anchors.centerIn: parent
                 text: parent.model.day
-                font.pixelSize: 12
+                font.pixelSize: 15
                 font.weight: parent.model.today ? Font.Bold : Font.Normal
                 color: parent.model.today ? Colors.textOnPrimary : parent.model.month === grid.month ? Colors.text : Colors.outline
             }

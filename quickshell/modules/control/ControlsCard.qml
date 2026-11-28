@@ -16,7 +16,7 @@ Card {
         signal clicked
 
         Layout.fillWidth: true
-        implicitHeight: 44
+        implicitHeight: 55
         radius: Style.radiusSmall
         color: on ? Colors.primaryContainer : mouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
         Behavior on color { CAnim {} }
@@ -51,7 +51,7 @@ Card {
 
     readonly property var adapter: Bluetooth.defaultAdapter
 
-    implicitWidth: 280
+    implicitWidth: 350
 
     GridLayout {
         Layout.fillWidth: true

@@ -42,17 +42,17 @@ DropPanel {
             StyledText {
                 text: stat.value
                 color: Colors.textVariant
-                font.pixelSize: 12
+                font.pixelSize: 15
             }
         }
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 6
-            radius: 3
+            radius: 4
             color: Colors.surfaceContainerHighest
             Rectangle {
                 height: parent.height
-                radius: 3
+                radius: 4
                 width: parent.width * Math.max(0, Math.min(1, stat.fraction))
                 color: stat.fraction > 0.85 ? Colors.error : Colors.primary
                 Behavior on width { Anim {} }
@@ -68,20 +68,20 @@ DropPanel {
         spacing: 12
         Icon {
             text: ""
-            font.pixelSize: 26
+            font.pixelSize: 32
             color: Colors.primary
         }
         ColumnLayout {
             spacing: 0
             StyledText {
                 text: "System"
-                font.pixelSize: 16
+                font.pixelSize: 20
                 font.weight: Font.Bold
             }
             StyledText {
                 text: `Up ${root.since(SysStats.uptime)}`
                 color: Colors.textVariant
-                font.pixelSize: 11
+                font.pixelSize: 14
             }
         }
         Item { Layout.fillWidth: true }
@@ -96,7 +96,7 @@ DropPanel {
     }
 
     Stat {
-        Layout.preferredWidth: 320
+        Layout.preferredWidth: 400
         icon: "󰻠"
         label: "CPU"
         value: `${Math.round(SysStats.cpu * 100)}%  ·  ${Math.round(SysStats.temp)}°C`
@@ -136,7 +136,7 @@ DropPanel {
         StyledText {
             text: `󰇚 ${root.rate(SysStats.rxRate)}   󰕒 ${root.rate(SysStats.txRate)}`
             color: Colors.textVariant
-            font.pixelSize: 12
+            font.pixelSize: 15
         }
     }
 
@@ -157,21 +157,21 @@ DropPanel {
                 StyledText {
                     Layout.fillWidth: true
                     text: "Top processes"
-                    font.pixelSize: 11
+                    font.pixelSize: 14
                     color: Colors.textVariant
                 }
                 StyledText {
-                    Layout.preferredWidth: 50
+                    Layout.preferredWidth: 62
                     horizontalAlignment: Text.AlignRight
                     text: "CPU"
-                    font.pixelSize: 11
+                    font.pixelSize: 14
                     color: Colors.textVariant
                 }
                 StyledText {
-                    Layout.preferredWidth: 50
+                    Layout.preferredWidth: 62
                     horizontalAlignment: Text.AlignRight
                     text: "MEM"
-                    font.pixelSize: 11
+                    font.pixelSize: 14
                     color: Colors.textVariant
                 }
             }
@@ -184,19 +184,19 @@ DropPanel {
                         Layout.fillWidth: true
                         text: parent.modelData.name
                         elide: Text.ElideRight
-                        font.pixelSize: 12
+                        font.pixelSize: 15
                     }
                     StyledText {
-                        Layout.preferredWidth: 50
+                        Layout.preferredWidth: 62
                         horizontalAlignment: Text.AlignRight
                         text: parent.modelData.cpu.toFixed(1) + "%"
-                        font.pixelSize: 12
+                        font.pixelSize: 15
                     }
                     StyledText {
-                        Layout.preferredWidth: 50
+                        Layout.preferredWidth: 62
                         horizontalAlignment: Text.AlignRight
                         text: parent.modelData.mem.toFixed(1) + "%"
-                        font.pixelSize: 12
+                        font.pixelSize: 15
                     }
                 }
             }

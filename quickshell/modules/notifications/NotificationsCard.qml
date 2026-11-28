@@ -19,9 +19,9 @@ Card {
         Item { Layout.fillWidth: true }
         Rectangle {
             visible: Notifs.history.length > 0
-            implicitHeight: 28
+            implicitHeight: 35
             implicitWidth: clearLabel.implicitWidth + 24
-            radius: 14
+            radius: 18
             color: clearMouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
@@ -30,7 +30,7 @@ Card {
                 id: clearLabel
                 anchors.centerIn: parent
                 text: "Clear all"
-                font.pixelSize: 12
+                font.pixelSize: 15
             }
             MouseArea {
                 id: clearMouse
@@ -51,7 +51,7 @@ Card {
         Icon {
             text: "󰂚"
             color: Colors.outline
-            font.pixelSize: 20
+            font.pixelSize: 25
         }
         StyledText {
             text: "All caught up"

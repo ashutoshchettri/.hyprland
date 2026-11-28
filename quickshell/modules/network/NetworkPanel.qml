@@ -48,39 +48,41 @@ DropPanel {
     onOpenChanged: {
         asking = null;
         failure = "";
+        if (open)
+            list.positionViewAtBeginning(); // the drawer is reused, so start at the connected network
     }
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.preferredWidth: 340
+        Layout.preferredWidth: 425
         spacing: 10
         Icon {
             text: Networking.wifiEnabled ? "󰤨" : "󰤭"
             color: Colors.primary
-            font.pixelSize: 18
+            font.pixelSize: 22
         }
         StyledText {
             Layout.fillWidth: true
             text: "Wi-Fi"
-            font.pixelSize: 16
+            font.pixelSize: 20
             font.weight: Font.Bold
         }
         // On/off switch
         Rectangle {
-            implicitWidth: 44
-            implicitHeight: 24
-            radius: 12
+            implicitWidth: 55
+            implicitHeight: 30
+            radius: 15
             color: Networking.wifiEnabled ? Colors.primary : Colors.surfaceContainerHighest
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.CheckBox
             Accessible.name: "Wi-Fi"
             Accessible.checked: Networking.wifiEnabled
             Rectangle {
-                width: 18
-                height: 18
-                radius: 9
-                y: 3
-                x: Networking.wifiEnabled ? parent.width - width - 3 : 3
+                width: 22
+                height: 22
+                radius: 11
+                y: 4
+                x: Networking.wifiEnabled ? parent.width - width - 4 : 4
                 color: Networking.wifiEnabled ? Colors.textOnPrimary : Colors.textVariant
                 Behavior on x { Anim { duration: Style.animFast } }
             }
@@ -182,19 +184,19 @@ DropPanel {
                         StyledText {
                             visible: text !== ""
                             text: row.busy ? "Connecting…" : row.modelData.connected ? "Connected" : row.modelData.known ? "Saved" : ""
-                            font.pixelSize: 11
+                            font.pixelSize: 14
                             color: Colors.textVariant
                         }
                     }
                     Icon {
                         visible: row.modelData.security !== WifiSecurityType.Open
                         text: "󰌾"
-                        font.pixelSize: 12
+                        font.pixelSize: 15
                         color: Colors.textVariant
                     }
                     IconButton {
                         visible: row.modelData.connected
-                        size: 26
+                        size: 32
                         icon: "󰅖"
                         label: "Disconnect"
                         onClicked: row.modelData.disconnect()
@@ -209,8 +211,8 @@ DropPanel {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 34
-                        radius: 17
+                        implicitHeight: 42
+                        radius: 21
                         color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
                         border.width: 1
                         border.color: root.failure ? Colors.error : Colors.outline
@@ -224,7 +226,7 @@ DropPanel {
                             echoMode: TextInput.Password
                             color: Colors.text
                             font.family: Style.font
-                            font.pixelSize: 13
+                            font.pixelSize: 16
                             clip: true
                             Accessible.role: Accessible.EditableText
                             Accessible.name: `Password for ${row.modelData.name}`
@@ -245,7 +247,7 @@ DropPanel {
                         }
                     }
                     IconButton {
-                        size: 30
+                        size: 38
                         icon: "󰁔"
                         label: "Connect"
                         active: true
@@ -266,8 +268,8 @@ DropPanel {
     // Footer
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 34
-        radius: 17
+        implicitHeight: 42
+        radius: 21
         color: settingsMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHigh, Style.cardAlpha) : "transparent"
         Behavior on color { CAnim {} }
         Accessible.role: Accessible.Button
@@ -277,7 +279,7 @@ DropPanel {
             spacing: 8
             Icon {
                 text: "󰒓"
-                font.pixelSize: 13
+                font.pixelSize: 16
                 color: Colors.textVariant
             }
             StyledText {

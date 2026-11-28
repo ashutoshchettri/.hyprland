@@ -14,7 +14,7 @@ Item {
         return Math.max(0, Math.min(1, v));
     }
 
-    implicitHeight: 36
+    implicitHeight: 45
     Accessible.role: Accessible.Slider
     Accessible.name: label
 

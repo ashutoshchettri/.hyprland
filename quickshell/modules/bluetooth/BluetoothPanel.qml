@@ -39,6 +39,9 @@ DropPanel {
     }
 
 
+    onOpenChanged: if (open)
+        list.positionViewAtBeginning() // the drawer is reused, so start at the connected devices
+
     Binding {
         target: root.adapter
         property: "discovering"
@@ -48,35 +51,35 @@ DropPanel {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.preferredWidth: 340
+        Layout.preferredWidth: 425
         spacing: 10
         Icon {
             text: root.on ? "󰂯" : "󰂲"
             color: Colors.primary
-            font.pixelSize: 18
+            font.pixelSize: 22
         }
         StyledText {
             Layout.fillWidth: true
             text: "Bluetooth"
-            font.pixelSize: 16
+            font.pixelSize: 20
             font.weight: Font.Bold
         }
         Rectangle {
             visible: root.adapter !== null
-            implicitWidth: 44
-            implicitHeight: 24
-            radius: 12
+            implicitWidth: 55
+            implicitHeight: 30
+            radius: 15
             color: root.on ? Colors.primary : Colors.surfaceContainerHighest
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.CheckBox
             Accessible.name: "Bluetooth"
             Accessible.checked: root.on
             Rectangle {
-                width: 18
-                height: 18
-                radius: 9
-                y: 3
-                x: root.on ? parent.width - width - 3 : 3
+                width: 22
+                height: 22
+                radius: 11
+                y: 4
+                x: root.on ? parent.width - width - 4 : 4
                 color: root.on ? Colors.textOnPrimary : Colors.textVariant
                 Behavior on x { Anim { duration: Style.animFast } }
             }
@@ -114,7 +117,7 @@ DropPanel {
             readonly property bool busy: modelData.pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting
 
             width: list.width
-            implicitHeight: 52
+            implicitHeight: 65
             radius: Style.radiusSmall
             color: modelData.connected ? Colors.alpha(Colors.primaryContainer, 0.7) : hover.hovered ? Colors.alpha(Colors.surfaceContainerHigh, Style.cardAlpha) : "transparent"
             Behavior on color { CAnim {} }
@@ -161,13 +164,13 @@ DropPanel {
                             : row.modelData.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
                             : row.modelData.connected ? (row.modelData.batteryAvailable ? `Connected · ${Math.round(row.modelData.battery * 100)}%` : "Connected")
                             : row.modelData.paired ? "Paired" : ""
-                        font.pixelSize: 11
+                        font.pixelSize: 14
                         color: Colors.textVariant
                     }
                 }
                 IconButton {
                     visible: row.modelData.connected
-                    size: 26
+                    size: 32
                     icon: "󰅖"
                     label: "Disconnect"
                     onClicked: row.modelData.disconnect()
@@ -178,8 +181,8 @@ DropPanel {
 
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 34
-        radius: 17
+        implicitHeight: 42
+        radius: 21
         color: settingsMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHigh, Style.cardAlpha) : "transparent"
         Behavior on color { CAnim {} }
         Accessible.role: Accessible.Button
@@ -189,7 +192,7 @@ DropPanel {
             spacing: 8
             Icon {
                 text: "󰒓"
-                font.pixelSize: 13
+                font.pixelSize: 16
                 color: Colors.textVariant
             }
             StyledText {

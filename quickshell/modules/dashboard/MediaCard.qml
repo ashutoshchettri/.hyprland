@@ -14,7 +14,7 @@ Card {
         return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     }
 
-    implicitWidth: 320
+    implicitWidth: 400
 
     // MPRIS doesn't push position updates; poll while visible.
     Timer {
@@ -32,7 +32,7 @@ Card {
         Icon {
             Layout.alignment: Qt.AlignHCenter
             text: "󰝛"
-            font.pixelSize: 36
+            font.pixelSize: 45
             color: Colors.outline
         }
         StyledText {
@@ -62,7 +62,7 @@ Card {
             anchors.centerIn: parent
             visible: art.status !== Image.Ready
             text: "󰝚"
-            font.pixelSize: 40
+            font.pixelSize: 50
             color: Colors.textVariant
         }
     }
@@ -74,7 +74,7 @@ Card {
         StyledText {
             Layout.fillWidth: true
             text: root.player?.trackTitle || "Unknown title"
-            font.pixelSize: 15
+            font.pixelSize: 19
             font.weight: Font.DemiBold
             elide: Text.ElideRight
         }
@@ -106,13 +106,13 @@ Card {
             Layout.fillWidth: true
             StyledText {
                 text: root.fmt(root.player?.position ?? 0)
-                font.pixelSize: 11
+                font.pixelSize: 14
                 color: Colors.textVariant
             }
             Item { Layout.fillWidth: true }
             StyledText {
                 text: root.fmt(root.player?.length ?? 0)
-                font.pixelSize: 11
+                font.pixelSize: 14
                 color: Colors.textVariant
             }
         }
@@ -131,7 +131,7 @@ Card {
         IconButton {
             icon: root.player?.isPlaying ? "󰏤" : "󰐊"
             label: "Play or pause"
-            size: 44
+            size: 55
             active: true
             onClicked: root.player.togglePlaying()
         }

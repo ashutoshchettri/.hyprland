@@ -6,6 +6,6 @@ import qs.components
 DropPanel {
 
     NotificationsCard {
-        Layout.preferredWidth: 400
+        Layout.preferredWidth: 500
     }
 }

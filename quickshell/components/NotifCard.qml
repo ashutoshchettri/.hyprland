@@ -52,9 +52,9 @@ Rectangle {
 
         Rectangle {
             Layout.alignment: Qt.AlignTop
-            implicitWidth: 40
-            implicitHeight: 40
-            radius: 12
+            implicitWidth: 50
+            implicitHeight: 50
+            radius: 15
             color: Colors.primaryContainer
 
             IconImage {
@@ -81,11 +81,11 @@ Rectangle {
                     Layout.fillWidth: true
                     text: root.n?.appName ?? ""
                     color: Colors.textVariant
-                    font.pixelSize: 11
+                    font.pixelSize: 14
                     elide: Text.ElideRight
                 }
                 IconButton {
-                    size: 22
+                    size: 28
                     icon: "󰅖"
                     label: "Dismiss"
                     onClicked: root.n?.dismiss()
@@ -118,16 +118,16 @@ Rectangle {
                     model: [...(root.n?.actions ?? [])].filter(a => a.identifier !== "default")
                     delegate: Rectangle {
                         required property NotificationAction modelData
-                        implicitHeight: 28
+                        implicitHeight: 35
                         implicitWidth: actionLabel.implicitWidth + 24
-                        radius: 14
+                        radius: 18
                         color: actionMouse.containsMouse ? Colors.primary : Colors.secondaryContainer
                         Behavior on color { CAnim {} }
                         StyledText {
                             id: actionLabel
                             anchors.centerIn: parent
                             text: parent.modelData.text
-                            font.pixelSize: 12
+                            font.pixelSize: 15
                             color: actionMouse.containsMouse ? Colors.textOnPrimary : Colors.textOnSecondaryContainer
                         }
                         MouseArea {
