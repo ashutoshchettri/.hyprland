@@ -5,7 +5,8 @@ import Quickshell.Hyprland
 import qs.services
 import qs.components
 
-// ◆ active, • others; brighter when occupied. Always shows 1-5.
+// Active workspace is an accent capsule, the others round dots (brighter when
+// occupied, urgent in the warning color). Always shows 1-5.
 RowLayout {
     id: root
 
@@ -30,17 +31,21 @@ RowLayout {
             readonly property HyprlandWorkspace ws: Hyprland.workspaces.values.find(w => w.id === wsId) ?? null
             readonly property bool isActive: wsId === root.activeId
 
-            implicitWidth: 26
+            // Full bar height so the small dots stay easy to click.
+            implicitWidth: mark.width + 10
             implicitHeight: Style.barHeight
             Accessible.role: Accessible.Button
             Accessible.name: `Workspace ${wsId}`
 
-            BarText {
-                id: glyph
+            Rectangle {
+                id: mark
                 anchors.centerIn: parent
-                text: cell.isActive ? "◆" : "•"
-                font.pixelSize: cell.isActive ? 15 : 13
-                color: cell.isActive ? root.active : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? Colors.text : root.muted)
+                width: cell.isActive ? 24 : 8
+                height: 8
+                radius: height / 2
+                color: cell.isActive ? root.active : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? Colors.text : Colors.alpha(root.muted, 0.6))
+                Behavior on width { Anim { duration: Style.animFast } }
+                Behavior on color { CAnim {} }
             }
             HoverHandler {
                 id: hover
