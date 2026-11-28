@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.SystemTray
@@ -29,6 +30,9 @@ Item {
     readonly property var wifi: devices.find(d => d.type === DeviceType.Wifi && d.connected) ?? null
     readonly property bool wired: devices.some(d => d.type === DeviceType.Wired && d.connected)
     readonly property real signal: wifi?.networks.values.find(n => n.connected)?.signalStrength ?? 0
+    // bluetooth
+    readonly property bool btOn: Bluetooth.defaultAdapter?.enabled ?? false
+    readonly property int btConnected: Bluetooth.devices.values.filter(d => d.connected).length
     // battery
     readonly property var battery: UPower.displayDevice
     readonly property real level: battery?.percentage ?? 0
@@ -67,7 +71,7 @@ Item {
         onTriggered: mouseProc.running = true
     }
 
-    // ---------- left: logo, workspaces, tray ----------
+    // ---------- left: logo, workspaces, notifications, calendar, tray ----------
     Row {
         anchors.left: parent.left
         spacing: Style.barGap
@@ -98,16 +102,6 @@ Item {
             }
         }
         Seg {
-            visible: SystemTray.items.values.length > 0
-            Tray {}
-        }
-    }
-
-    // ---------- center: notifications, island, calendar, network ----------
-    Row {
-        x: Math.round((parent.width - width) / 2)
-        spacing: Style.barGap
-        Seg {
             spacing: 0
             interactive: true
             Accessible.role: Accessible.Button
@@ -124,11 +118,6 @@ Item {
                 color: root.sandInk
             }
         }
-        Island {
-            screen: root.screen
-            color: root.isl
-            ink: root.ink
-        }
         Seg {
             interactive: true
             Accessible.role: Accessible.Button
@@ -139,6 +128,28 @@ Item {
             }
         }
         Seg {
+            visible: SystemTray.items.values.length > 0
+            Tray {}
+        }
+    }
+
+    // ---------- center: island ----------
+    Row {
+        x: Math.round((parent.width - width) / 2)
+        spacing: Style.barGap
+        Island {
+            screen: root.screen
+            color: root.isl
+            ink: root.ink
+        }
+    }
+
+    // ---------- right: network, bluetooth, mouse, volume, mic, backlight, battery, controls, power ----------
+    Row {
+        anchors.right: parent.right
+        spacing: Style.barGap
+
+        Seg {
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Networks"
@@ -148,12 +159,16 @@ Item {
                 color: root.wired || root.wifi ? Colors.text : root.muted
             }
         }
-    }
-
-    // ---------- right: mouse, volume, mic, backlight, battery, controls, power ----------
-    Row {
-        anchors.right: parent.right
-        spacing: Style.barGap
+        Seg {
+            interactive: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Bluetooth"
+            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
+            BarText {
+                text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
+                color: root.btOn ? Colors.text : root.muted
+            }
+        }
         Seg {
             BarText {
                 text: root.mouseText
