@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import qs.services
 
-// Center "dynamic island", ported from waybar/scripts/island.sh: clock or the
+// Center "dynamic island", ported from the old waybar island.sh: clock or the
 // playing track; flashes volume, brightness and notifications for a moment;
 // privacy icons while the mic is recorded or a video stream is captured.
 Seg {

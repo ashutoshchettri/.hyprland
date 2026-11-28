@@ -1,6 +1,0 @@
-/* Power menu: small dropdown under the waybar power button. Offsets start below the bar's reserved space, so 6px = gaps_out. */
-@import "~/.config/rofi/tidepool.rasi"
-
-window   { location: north east; anchor: north east; x-offset: -6px; y-offset: 6px; width: 200px; padding: 10px; }
-mainbox  { children: [ listview ]; }
-listview { lines: 4; }

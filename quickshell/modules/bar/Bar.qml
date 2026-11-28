@@ -7,8 +7,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import qs.services
 
-// Floating segmented bar, a port of the Tidepool waybar (waybar/config.jsonc
-// + style.css): no background, alternating segments joined by slanted edges,
+// Floating segmented bar, a port of the old Tidepool waybar (see git history): no background, alternating segments joined by slanted edges,
 // accent caps at both ends. Palette slots map onto the matugen roles.
 Item {
     id: root

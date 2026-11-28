@@ -1,8 +1,0 @@
-/* App launcher: bigger than the other menus. */
-@import "~/.config/rofi/tidepool.rasi"
-
-* { font: "JetBrainsMono Nerd Font Propo 13"; }
-window       { width: 820px; padding: 44px; }
-listview     { lines: 10; }
-element      { padding: 8px 14px; }
-element-icon { size: 32px; }

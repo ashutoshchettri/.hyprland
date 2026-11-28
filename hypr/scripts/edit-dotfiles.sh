@@ -5,17 +5,17 @@ hypr_dir="$HOME/.config/hypr"
 hypr_configs="$hypr_dir/configs"
 scripts="$hypr_dir/scripts"
 rofi="$HOME/.config/rofi"
-swaync="$HOME/.config/swaync"
-waybar="$HOME/.config/waybar"
+quickshell="$HOME/.config/quickshell"
+matugen="$HOME/.config/matugen"
 foot="$HOME/.config/foot"
 
 menu(){
   printf "Hyprland\n"
   printf "Scripts\n"
   printf "Foot\n"
-  printf "Waybar\n"
+  printf "Quickshell\n"
   printf "Rofi\n"
-  printf "Swaync\n"
+  printf "Matugen\n"
 }
 
 notify() {
@@ -47,17 +47,17 @@ main() {
             notify "Foot (terminal)"
             $editor $foot
             ;;
-        "Waybar")
-            notify "Waybar (the top bar)"
-            $editor $waybar
+        "Quickshell")
+            notify "Quickshell (bar, launcher, panels)"
+            $editor $quickshell
             ;;
         "Rofi")
             notify "Rofi (the app launcher)"
             $editor $rofi
             ;;
-        "Swaync")
-            notify "Swaync (sway notification center)"
-            $editor $swaync
+        "Matugen")
+            notify "Matugen (wallpaper color templates)"
+            $editor $matugen
             ;;
         *)
             ;;
