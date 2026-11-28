@@ -1,0 +1,8 @@
+/* Thumbnail grid (wallpaper picker). */
+@import "~/.config/rofi/tidepool.rasi"
+
+window       { width: 900px; }
+listview     { columns: 4; lines: 2; spacing: 10px; flow: horizontal; }
+element      { orientation: vertical; padding: 8px; spacing: 6px; }
+element-icon { size: 190px; }
+element-text { horizontal-align: 0.5; }

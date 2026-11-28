@@ -1,0 +1,13 @@
+// Rofi — Tidepool. Every menu uses tidepool.rasi unless a script passes a variant with -theme.
+configuration {
+    modi:                "drun,window";
+    show-icons:          true;
+    icon-theme:          "Tela-circle-dracula";
+    drun-display-format: "{name}";
+    window-format:       "{c}  ·  {t}";
+    display-drun:        "Apps";
+    display-window:      "Windows";
+    hover-select:        false;
+}
+
+@theme "~/.config/rofi/tidepool.rasi"
