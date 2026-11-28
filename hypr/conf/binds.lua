@@ -26,11 +26,10 @@ bind(mod .. " + A",              exec("pypr toggle term"),          "Dropdown te
 
 -- Menus
 bind(mod .. " + D",         exec("qs ipc call launcher toggle"), "App launcher")
-bind(mod .. " + SHIFT + D", sh("rofi-emoji.sh"),          "Emoji picker")
-bind(mod .. " + Tab",       exec("rofi -show window"), "Window switcher")
-bind(mod .. " + ALT + C",   sh("cliphist.sh c"),          "Clipboard history")
-bind(mod .. " + ALT + W",   sh("cliphist.sh w"),          "Wipe clipboard history")
-bind(mod .. " + SHIFT + H", sh("keybinds.sh"),            "Keybind help")
+bind(mod .. " + SHIFT + D", exec("qs ipc call launcher emoji"),     "Emoji picker")
+bind(mod .. " + Tab",       exec("qs ipc call launcher windows"),   "Window switcher")
+bind(mod .. " + ALT + C",   exec("qs ipc call launcher clipboard"), "Clipboard history (clear it from there)")
+bind(mod .. " + SHIFT + H", exec("qs ipc call launcher keybinds"),  "Keybind help")
 bind(mod .. " + CTRL + E",  sh("edit-dotfiles.sh"),       "Edit dotfiles")
 bind("Print",               sh("screenshot.sh"),          "Screenshot")
 
