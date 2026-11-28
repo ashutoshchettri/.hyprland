@@ -5,7 +5,7 @@ import Quickshell.Hyprland
 import qs.services
 import qs.components
 
-// Workspace numbers: the active one in an accent circle, the rest bright when
+// Workspace numbers: the active one in an accent pill, the rest bright when
 // occupied, dim when empty, warning color when urgent. Always shows 1-5.
 RowLayout {
     id: root
@@ -31,14 +31,15 @@ RowLayout {
             readonly property HyprlandWorkspace ws: Hyprland.workspaces.values.find(w => w.id === wsId) ?? null
             readonly property bool isActive: wsId === root.activeId
 
-            implicitWidth: 26
+            implicitWidth: cell.isActive ? 42 : 26
             implicitHeight: Style.barHeight
+            Behavior on implicitWidth { Anim { duration: Style.animFast } }
             Accessible.role: Accessible.Button
             Accessible.name: `Workspace ${wsId}`
 
             Rectangle {
                 anchors.centerIn: parent
-                width: 22
+                width: parent.width - 4
                 height: 22
                 radius: height / 2
                 color: cell.isActive ? root.active : "transparent"
