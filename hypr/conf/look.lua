@@ -1,4 +1,4 @@
--- Minimal and fast: no borders, no blur, no shadows, short animations.
+-- Minimal and fast: no borders, no shadows, short animations. Blur is on but only rofi is translucent (see rules.lua).
 hl.config({
     general = {
         gaps_in     = 3,
@@ -11,7 +11,7 @@ hl.config({
     decoration = {
         rounding = 8,
         shadow   = { enabled = false },
-        blur     = { enabled = false },
+        blur     = { enabled = true, size = 8, passes = 3 },
     },
     dwindle = {
         preserve_split = true,
