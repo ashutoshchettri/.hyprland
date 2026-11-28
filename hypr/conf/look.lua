@@ -1,4 +1,5 @@
--- Minimal and fast: no borders, no shadows, short animations. Blur is on but only rofi is translucent (see rules.lua).
+-- Minimal and fast: no borders, no shadows, short animations.
+-- Light frosted blur behind translucent surfaces: foot, rofi and the Quickshell layers (see rules.lua).
 hl.config({
     general = {
         gaps_in     = 3,
@@ -11,7 +12,15 @@ hl.config({
     decoration = {
         rounding = 8,
         shadow   = { enabled = false },
-        blur     = { enabled = true, size = 8, passes = 3 },
+        blur     = {
+            enabled    = true,
+            size       = 4,     -- small radius x 3 passes: smooth but not smeared
+            passes     = 3,
+            noise      = 0.02,  -- slight grain keeps it from looking like plastic
+            contrast   = 1.0,
+            brightness = 0.9,
+            vibrancy   = 0.2,   -- keeps wallpaper colors alive under the blur
+        },
     },
     dwindle = {
         preserve_split = true,

@@ -20,3 +20,7 @@ hl.window_rule({ match = { class = "^(com.obsproject.Studio)$" }, workspace = "3
 
 -- rofi: blur the wallpaper behind it (xray skips windows); ignore_alpha (just under the 0.65 tint) blurs only the solid area, so the anti-aliased corner ring never shows blur
 hl.layer_rule({ match = { namespace = "^rofi$" }, blur = true, xray = true, ignore_alpha = 0.6 })
+
+-- Quickshell bar and panels are slightly translucent; blur what is behind them.
+-- ignore_alpha skips the transparent gaps and anti-aliased edges around each shape.
+hl.layer_rule({ match = { namespace = "^qs-(bar|dashboard|launcher|power|sysmon|notifications|osd)$" }, blur = true, ignore_alpha = 0.5 })
