@@ -2,6 +2,7 @@
 import QtQuick
 import Quickshell
 import qs.modules
+import qs.modules.lock
 
 ShellRoot {
     Variants {
@@ -10,4 +11,5 @@ ShellRoot {
             Drawers {}
         }
     }
+    SessionLock {}
 }
