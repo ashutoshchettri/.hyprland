@@ -23,6 +23,8 @@ Item {
         height: contentHeight
         visible: root.active
         interactive: false
+        layer.enabled: true
+        opacity: Style.panelOpacity
         spacing: 8
         model: ScriptModel {
             values: Notifs.popups

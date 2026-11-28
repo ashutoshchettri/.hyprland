@@ -18,6 +18,10 @@ Singleton {
     readonly property int textSize: 13
     readonly property int iconSize: 16
 
+    // Bar and panels are drawn as one flat layer at this opacity; Hyprland blurs
+    // what is behind them (layer rule in hypr/conf/rules.lua).
+    readonly property real panelOpacity: 0.85
+
     readonly property int animFast: 160
     readonly property int anim: 320
     readonly property int animSlow: 480

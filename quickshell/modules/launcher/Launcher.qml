@@ -97,8 +97,10 @@ Item {
         width: 660
         height: content.implicitHeight + Style.padding * 2
         visible: opacity > 0
-        opacity: root.open ? 1 : 0
+        opacity: root.open ? Style.panelOpacity : 0
         scale: root.open ? 1 : 0.92
+        layer.enabled: true
+        layer.smooth: true
         clip: true
         color: Colors.surface
         radius: Style.radius

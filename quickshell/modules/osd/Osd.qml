@@ -23,6 +23,8 @@ Item {
     }
 
     implicitWidth: panelRect.width
+    layer.enabled: true
+    opacity: Style.panelOpacity
     implicitHeight: panelRect.height + Style.radius * 2
 
     // Ignore the volume "change" from the sink binding at startup.

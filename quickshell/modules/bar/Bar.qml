@@ -44,6 +44,9 @@ Item {
     }
 
     implicitHeight: Style.barHeight
+    // One layer, so overlapping slant pieces don't double-blend when translucent.
+    layer.enabled: true
+    opacity: Style.panelOpacity
 
     Process {
         id: mouseProc
