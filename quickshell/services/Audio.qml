@@ -7,15 +7,20 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
 
-    readonly property PwNode sink: Pipewire.defaultAudioSink
-    readonly property PwNode source: Pipewire.defaultAudioSource
+    // Quickshell can miss a default-device change (e.g. a Bluetooth output going
+    // away), leaving defaultAudioSink empty; fall back to the node pactl reports.
+    property string defaultSinkName: ""
+    property string defaultSourceName: ""
+    readonly property PwNode sink: Pipewire.defaultAudioSink ?? Pipewire.nodes.values.find(n => !n.isStream && n.name === defaultSinkName) ?? null
+    readonly property PwNode source: Pipewire.defaultAudioSource ?? Pipewire.nodes.values.find(n => !n.isStream && n.name === defaultSourceName) ?? null
     readonly property bool ready: sink?.ready ?? false
     readonly property real volume: sink?.audio?.volume ?? 0
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
     readonly property real micVolume: source?.audio?.volume ?? 0
 
-    // Pipewire nodes don't expose the active port, so ask pactl; refreshed on card/server events.
+    // Pipewire nodes don't expose the active port, so ask pactl (with the default
+    // device names above); refreshed on card/server events.
     property bool headphones: false
 
     readonly property string icon: muted ? "󰝟" : volume >= 0.66 ? "󰕾" : volume >= 0.33 ? "󰖀" : volume > 0 ? "󰕿" : "󰝟"
@@ -48,9 +53,14 @@ Singleton {
     Process {
         id: portProc
         running: true
-        command: ["sh", "-c", "pactl list sinks | awk -v s=\"$(pactl get-default-sink)\" '$0 ~ (\"Name: \" s \"$\") {f=1} f && /Active Port:/ {print $3; exit}'"]
+        command: ["sh", "-c", "s=$(pactl get-default-sink); echo \"sink $s\"; echo \"source $(pactl get-default-source)\"; pactl list sinks | awk -v s=\"$s\" '$0 ~ (\"Name: \" s \"$\") {f=1} f && /Active Port:/ {print \"port \" $3; exit}'"]
         stdout: StdioCollector {
-            onStreamFinished: root.headphones = /headphone/i.test(text)
+            onStreamFinished: {
+                const get = k => (text.match(new RegExp(`^${k} (.*)$`, "m")) ?? [])[1] ?? "";
+                root.defaultSinkName = get("sink");
+                root.defaultSourceName = get("source");
+                root.headphones = /headphone/i.test(get("port"));
+            }
         }
     }
     Process {
