@@ -7,6 +7,7 @@ import Quickshell.Networking
 import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import qs.services
+import qs.components
 
 // Floating bar of pills: one translucent pill per item, accent pills for the
 // logo and power ends, the island in its own color. Ported from the old
@@ -124,21 +125,19 @@ Item {
         spacing: Style.barGap
         Seg {
             tooltip: `${Notifs.history.length || "No"} notification${Notifs.history.length === 1 ? "" : "s"}${Notifs.dnd ? "  ·  silent" : ""}  ·  right-click: silent`
+            id: bell
+            readonly property bool unread: Notifs.history.length > 0
             round: true
-            spacing: 0
             interactive: true
+            // Light red while there are notifications, the normal pill otherwise.
+            color: unread ? root.redInk : Colors.alpha(Colors.surface, Style.panelAlpha)
+            Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Notifications"
             onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
             BarText {
                 text: Notifs.dnd ? "󰂛" : "󰂚"
-            }
-            BarText {
-                Layout.alignment: Qt.AlignTop
-                visible: Notifs.history.length > 0
-                text: "●"
-                font.pixelSize: 7
-                color: root.sandInk
+                color: bell.unread ? Colors.textOnError : Colors.text
             }
         }
         Seg {
