@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
+import Quickshell.Widgets
 import qs.services
 
 // Center "dynamic island", ported from the old waybar island.sh: clock or the
@@ -20,7 +21,9 @@ Seg {
     readonly property string track: [player?.trackTitle, player?.trackArtist].filter(s => s).join(" — ")
     // Same node classes as waybar's privacy module (audio-in / screenshare).
     readonly property var streams: Pipewire.nodes.values.filter(n => n.isStream)
-    readonly property bool micInUse: streams.some(n => n.properties["media.class"] === "Stream/Input/Audio")
+    // Input streams that capture the speaker output (cava, other visualizers) are not the mic.
+    readonly property bool micInUse: streams.some(n => n.properties["media.class"] === "Stream/Input/Audio"
+        && !["true", true].includes(n.properties["stream.capture.sink"]))
     readonly property bool sharing: streams.some(n => n.properties["media.class"] === "Stream/Input/Video")
 
     function trunc(s, n) {
@@ -50,6 +53,32 @@ Seg {
     onWheel: e => e.angleDelta.y > 0 ? player?.previous() : player?.next()
     Accessible.role: Accessible.Button
     Accessible.name: "Dashboard"
+
+    // Faint spectrum behind the text while music plays, clipped to the pill.
+    background: ClippingRectangle {
+        anchors.fill: parent
+        radius: root.radius
+        color: "transparent"
+        visible: Cava.values.length > 0
+
+        Row {
+            anchors.fill: parent
+            anchors.leftMargin: root.height / 2
+            anchors.rightMargin: root.height / 2
+            spacing: 2
+            Repeater {
+                model: Cava.values.length
+                delegate: Rectangle {
+                    required property int index
+                    width: (parent.width - (Cava.values.length - 1) * 2) / Cava.values.length
+                    height: Math.max(2, root.height * (Cava.values[index] ?? 0) / 100)
+                    anchors.bottom: parent.bottom
+                    radius: 2
+                    color: Colors.alpha(root.ink, 0.18)
+                }
+            }
+        }
+    }
 
     SystemClock {
         id: clock

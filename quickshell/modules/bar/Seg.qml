@@ -10,6 +10,7 @@ Rectangle {
     id: root
 
     default property alias content: row.data
+    property alias background: backdrop.data // drawn under the content, e.g. the island visualizer
     property int leftPad: 12
     property int rightPad: 12
     property alias spacing: row.spacing
@@ -31,6 +32,10 @@ Rectangle {
         color: Colors.text
         opacity: root.interactive && mouse.containsMouse ? 0.08 : 0
         Behavior on opacity { Anim { duration: Style.animFast } }
+    }
+    Item {
+        id: backdrop
+        anchors.fill: parent
     }
     RowLayout {
         id: row
