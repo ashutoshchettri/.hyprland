@@ -172,12 +172,15 @@ Item {
             tooltip: !root.btOn ? "Bluetooth off" : root.btConnected > 0 ? Bluetooth.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : "Bluetooth on  ·  no devices"
             round: true
             interactive: true
+            // Accent while a device is connected, the normal pill otherwise.
+            color: root.btConnected > 0 ? root.acc : Colors.alpha(Colors.surface, Style.panelAlpha)
+            Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Bluetooth"
             onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
             BarText {
                 text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
-                color: root.btOn ? Colors.text : root.muted
+                color: root.btConnected > 0 ? root.ink : root.btOn ? Colors.text : root.muted
             }
         }
     }
