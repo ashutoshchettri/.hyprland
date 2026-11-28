@@ -8,7 +8,8 @@ import qs.services
 import qs.components
 
 // Centered popup with modes: apps, windows, clipboard, emoji, keybinds and
-// wallpapers. Tab / Shift+Tab cycle modes; each mode can also be opened
+// wallpapers (plus a hidden avatar picker opened from the dashboard).
+// Tab / Shift+Tab cycle the visible modes; each mode can also be opened
 // directly over IPC (`qs ipc call launcher <mode>`).
 Item {
     id: root
@@ -16,7 +17,7 @@ Item {
     property bool open: false
     readonly property Item panel: panelRect
     readonly property string mode: Visibility.launcherMode
-    readonly property bool wallpapers: mode === "wallpapers"
+    readonly property bool imageGrid: mode === "wallpapers" || mode === "avatar"
     readonly property string home: Quickshell.env("HOME")
     readonly property string query: search.text.trim().toLowerCase()
 
@@ -26,7 +27,8 @@ Item {
         { id: "clipboard", icon: "󰅍", label: "Clipboard", hint: "Search clipboard history" },
         { id: "emoji", icon: "󰞅", label: "Emoji", hint: "Search emoji" },
         { id: "keybinds", icon: "󰌌", label: "Keys", hint: "Search keybinds" },
-        { id: "wallpapers", icon: "󰸉", label: "Wallpapers", hint: "Search wallpapers" }
+        { id: "wallpapers", icon: "󰸉", label: "Wallpapers", hint: "Search wallpapers" },
+        { id: "avatar", icon: "󰀄", label: "Avatar", hint: "Pick a profile picture from ~/Pictures", hidden: true }
     ]
     readonly property var current: modes.find(m => m.id === mode) ?? modes[0]
 
@@ -135,13 +137,22 @@ Item {
         Visibility.launcherMode = id;
     }
     function cycle(step) {
-        const i = modes.findIndex(m => m.id === mode);
-        setMode(modes[(i + step + modes.length) % modes.length].id);
+        const shown = modes.filter(m => !m.hidden);
+        const i = shown.findIndex(m => m.id === mode);
+        setMode(shown[(i + step + shown.length) % shown.length].id);
+    }
+    function pickImage(path) {
+        if (mode === "avatar") {
+            Visibility.closeAll();
+            Profile.setAvatar(path);
+        } else {
+            setWallpaper(path);
+        }
     }
     function activate() {
-        if (wallpapers) {
+        if (imageGrid) {
             if (grid.currentIndex >= 0 && grid.currentIndex < walls.length)
-                setWallpaper(walls[grid.currentIndex]);
+                pickImage(walls[grid.currentIndex]);
         } else if (list.currentIndex >= 0 && list.currentIndex < items.length) {
             items[list.currentIndex].run();
         }
@@ -151,7 +162,7 @@ Item {
         list.currentIndex = 0;
         grid.currentIndex = 0;
         confirmWipe = false;
-        if (mode === "wallpapers")
+        if (imageGrid)
             wallProc.running = true;
         else if (mode === "clipboard")
             clipProc.running = true;
@@ -172,7 +183,10 @@ Item {
 
     Process {
         id: wallProc
-        command: ["find", `${root.home}/Pictures/Wallpapers`, "-maxdepth", "1", "-type", "f",
+        // Wallpapers: the wallpaper folder; avatar: ~/Pictures, 3 levels deep, minus screenshots.
+        command: ["find", root.mode === "avatar" ? `${root.home}/Pictures` : `${root.home}/Pictures/Wallpapers`,
+            "-maxdepth", root.mode === "avatar" ? "3" : "1", "-type", "f",
+            "-not", "-path", "*/Screenshots/*", // screenshots aren't avatar material
             "(", "-iname", "*.jpg", "-o", "-iname", "*.jpeg", "-o", "-iname", "*.png", "-o", "-iname", "*.webp", "-o", "-iname", "*.gif", ")"]
         stdout: StdioCollector {
             onStreamFinished: root.wallFiles = text.split("\n").filter(s => s).sort()
@@ -238,12 +252,12 @@ Item {
                 id: list
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(count, 8) * 65
-                visible: !root.wallpapers && count > 0
+                visible: !root.imageGrid && count > 0
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 highlightMoveDuration: Style.animFast
                 model: ScriptModel {
-                    values: root.wallpapers ? [] : root.items
+                    values: root.imageGrid ? [] : root.items
                 }
                 highlight: Rectangle {
                     radius: Style.radiusSmall
@@ -328,13 +342,13 @@ Item {
                 readonly property int columns: 4
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(3, Math.ceil(count / columns)) * cellHeight
-                visible: root.wallpapers && count > 0
+                visible: root.imageGrid && count > 0
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 cellWidth: width / columns
                 cellHeight: Math.round(cellWidth * 0.66)
                 model: ScriptModel {
-                    values: root.wallpapers ? root.walls : []
+                    values: root.imageGrid ? root.walls : []
                 }
                 delegate: Item {
                     id: wall
@@ -372,7 +386,7 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onEntered: grid.currentIndex = wall.index
-                        onClicked: root.setWallpaper(wall.modelData)
+                        onClicked: root.pickImage(wall.modelData)
                     }
                 }
             }
@@ -381,8 +395,8 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 8
                 Layout.bottomMargin: 8
-                visible: root.wallpapers ? grid.count === 0 : list.count === 0
-                text: root.wallpapers && root.wallFiles.length === 0 ? "No images in ~/Pictures/Wallpapers"
+                visible: root.imageGrid ? grid.count === 0 : list.count === 0
+                text: root.imageGrid && root.wallFiles.length === 0 ? (root.mode === "avatar" ? "No images in ~/Pictures" : "No images in ~/Pictures/Wallpapers")
                     : root.mode === "clipboard" && root.clipLines.length === 0 ? "Clipboard history is empty"
                     : "No results"
                 color: Colors.textVariant
@@ -394,7 +408,7 @@ Item {
                 spacing: 6
 
                 Repeater {
-                    model: root.modes
+                    model: root.modes.filter(m => !m.hidden)
                     delegate: Rectangle {
                         id: tab
                         required property var modelData
@@ -522,14 +536,14 @@ Item {
                                 root.activate();
                                 break;
                             case Qt.Key_Down:
-                                root.wallpapers ? grid.moveCurrentIndexDown() : list.incrementCurrentIndex();
+                                root.imageGrid ? grid.moveCurrentIndexDown() : list.incrementCurrentIndex();
                                 break;
                             case Qt.Key_Up:
-                                root.wallpapers ? grid.moveCurrentIndexUp() : list.decrementCurrentIndex();
+                                root.imageGrid ? grid.moveCurrentIndexUp() : list.decrementCurrentIndex();
                                 break;
                             case Qt.Key_Left:
                             case Qt.Key_Right:
-                                if (!root.wallpapers)
+                                if (!root.imageGrid)
                                     return;
                                 e.key === Qt.Key_Left ? grid.moveCurrentIndexLeft() : grid.moveCurrentIndexRight();
                                 break;

@@ -20,7 +20,7 @@ Singleton {
     readonly property bool power: current === "power"
     readonly property bool sysmon: current === "sysmon"
 
-    property string launcherMode: "apps" // apps | windows | clipboard | emoji | keybinds | wallpapers
+    property string launcherMode: "apps" // apps | windows | clipboard | emoji | keybinds | wallpapers | avatar
     property ShellScreen screen: focusedScreen
     readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
 
@@ -66,6 +66,9 @@ Singleton {
         }
         function keybinds(): void {
             root.toggleLauncher("keybinds");
+        }
+        function avatar(): void {
+            root.toggleLauncher("avatar");
         }
     }
     IpcHandler {
