@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import qs.modules
 import qs.modules.lock
+import qs.services
 
 ShellRoot {
     Variants {
@@ -12,4 +13,6 @@ ShellRoot {
         }
     }
     SessionLock {}
+    // Low-battery notifications run from startup, not on first use.
+    Component.onCompleted: BatteryWatch.check()
 }
