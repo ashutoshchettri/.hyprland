@@ -166,15 +166,40 @@ WlSessionLockSurface {
     }
 
     // Bottom corners: now playing, battery
-    StyledText {
+    // Now playing with controls (shown while any player exists, paused included).
+    RowLayout {
         anchors.left: parent.left
         anchors.bottom: parent.bottom
-        anchors.margins: 40
-        visible: Players.active?.isPlaying ?? false
-        text: `󰝚  ${[Players.active?.trackTitle, Players.active?.trackArtist].filter(s => s).join(" — ")}`
-        color: Colors.textVariant
-        elide: Text.ElideRight
-        width: Math.min(implicitWidth, root.width / 2 - 60)
+        anchors.margins: 32
+        visible: Players.active !== null
+        spacing: 6
+        IconButton {
+            icon: "󰒮"
+            label: "Previous track"
+            fg: Colors.text
+            enabled: Players.active?.canGoPrevious ?? false
+            onClicked: Players.active.previous()
+        }
+        IconButton {
+            icon: Players.active?.isPlaying ? "󰏤" : "󰐊"
+            label: "Play or pause"
+            active: true
+            onClicked: Players.active.togglePlaying()
+        }
+        IconButton {
+            icon: "󰒭"
+            label: "Next track"
+            fg: Colors.text
+            enabled: Players.active?.canGoNext ?? false
+            onClicked: Players.active.next()
+        }
+        StyledText {
+            Layout.leftMargin: 8
+            Layout.maximumWidth: root.width / 2 - 200
+            text: [Players.active?.trackTitle, Players.active?.trackArtist].filter(s => s).join(" — ")
+            color: Colors.textVariant
+            elide: Text.ElideRight
+        }
     }
     StyledText {
         readonly property var bat: UPower.displayDevice
