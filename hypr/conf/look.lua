@@ -10,7 +10,7 @@ hl.config({
         layout           = "dwindle",
     },
     decoration = {
-        rounding = 8,
+        rounding = 16, -- same radius as the bar pills (32 px tall)
         -- Whole-window opacity also fades text, so keep it subtle; fullscreen stays solid (fullscreen_opacity = 1).
         active_opacity   = 0.92,
         inactive_opacity = 0.85,
