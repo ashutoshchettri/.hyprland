@@ -229,7 +229,10 @@ Item {
             Accessible.name: "Power"
             onClicked: Visibility.toggle("power", root.screen)
             BarText {
-                text: "⏻"
+                text: "󰐥"
+                font.pixelSize: 18 // matches the Arch logo's visual size
+                // The glyph's ink sits 1 px left inside its advance width; nudge it to the optical center.
+                transform: Translate { x: 1 }
                 color: root.ink
             }
         }
