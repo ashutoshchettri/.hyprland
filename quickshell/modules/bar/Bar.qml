@@ -159,8 +159,8 @@ Item {
             color: root.s2
             interactive: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Control center"
-            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["footclient", "nmtui"]) : Visibility.toggle("control", root.screen)
+            Accessible.name: "Networks"
+            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["footclient", "nmtui"]) : Visibility.toggle("network", root.screen)
             BarText {
                 text: root.wired ? "󰈀" : !root.wifi ? "󰖪" : ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(root.signal * 5))]
                 color: root.wired || root.wifi ? Colors.text : root.muted

@@ -1,7 +1,7 @@
 import QtQuick
 import qs.components
 
-// Opened from the control button or the network icon: toggles and sliders.
+// Opened from the gear button: toggles and sliders.
 DropPanel {
     origin: Item.TopRight
 
