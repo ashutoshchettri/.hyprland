@@ -20,7 +20,7 @@ option2="Selected Area"
 
 options="$option1\n$option2"
 
-choice=$(echo -e "$options" | rofi -dmenu -replace -config ~/.config/rofi/themes/rofi-screenshots.rasi -i -no-show-icons -l 2 -width 30 -p)
+choice=$(echo -e "$options" | rofi -dmenu -replace -i -no-show-icons -p "Screenshot" -theme-str 'window {width: 360px;} listview {lines: 2;}')
 
 case $choice in
     $option1)  # Fullscreen

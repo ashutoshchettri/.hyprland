@@ -32,7 +32,7 @@ notify() {
 }
 
 main() {
-    choice=$(menu | rofi -dmenu -config ~/.config/rofi/themes/rofi-edit-dots.rasi)
+    choice=$(menu | rofi -dmenu -p "Edit" -theme-str "window {width: 320px;}")
 
     case $choice in
         "Hyprland")

@@ -2,7 +2,7 @@
 # wallpaper.sh — set wallpaper with awww.
 #   restore        re-apply last wallpaper (or a random one if none)
 #   random         pick a random wallpaper
-#   pick [1|2]     choose via rofi (theme 1 or 2)
+#   pick           choose via rofi (thumbnail grid)
 
 wall_dir="$HOME/Pictures/Wallpapers"
 current="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/current_wallpaper"
@@ -35,11 +35,9 @@ case "${1:-restore}" in
         apply "${pics[RANDOM % ${#pics[@]}]}"
         ;;
     pick)
-        theme="$HOME/.config/rofi/themes/rofi-wall.rasi"
-        [[ "$2" == 2 ]] && theme="$HOME/.config/rofi/themes/rofi-wall-2.rasi"
         choice=$(for p in "${pics[@]}"; do
                      n=$(basename "$p"); printf '%s\0icon\x1f%s\n' "${n%.*}" "$p"
-                 done | rofi -dmenu -config "$theme")
+                 done | rofi -dmenu -i -p "Wallpaper" -theme ~/.config/rofi/grid.rasi)
         [[ -z "$choice" ]] && exit 0
         for p in "${pics[@]}"; do
             n=$(basename "$p")
@@ -49,7 +47,7 @@ case "${1:-restore}" in
         exit 1
         ;;
     *)
-        echo "usage: wallpaper.sh [restore|random|pick [1|2]]" >&2
+        echo "usage: wallpaper.sh [restore|random|pick]" >&2
         exit 2
         ;;
 esac

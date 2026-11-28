@@ -1,7 +1,7 @@
 #!/bin/bash
 
 sed '1,/^### DATA ###$/d' $0 | 
-rofi -dmenu -config ~/.config/rofi/themes/rofi-emoji.rasi| 
+rofi -dmenu -i -p "Emoji" -theme-str 'window {width: 700px;} listview {columns: 2; lines: 10;}' | 
 cut -d ' ' -f 1 | tr -d '\n' | wl-copy
 
 exit

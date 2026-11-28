@@ -27,7 +27,7 @@ bind(mod .. " + A",              exec("pypr toggle term"),          "Dropdown te
 -- Menus
 bind(mod .. " + D",         sh("menu.sh || pkill rofi"),  "App launcher")
 bind(mod .. " + SHIFT + D", sh("rofi-emoji.sh"),          "Emoji picker")
-bind(mod .. " + Tab",       exec("rofi -show window -theme ~/.config/rofi/themes/rofi-window.rasi"), "Window switcher")
+bind(mod .. " + Tab",       exec("rofi -show window"), "Window switcher")
 bind(mod .. " + ALT + C",   sh("cliphist.sh c"),          "Clipboard history")
 bind(mod .. " + ALT + W",   sh("cliphist.sh w"),          "Wipe clipboard history")
 bind(mod .. " + SHIFT + H", sh("keybinds.sh"),            "Keybind help")
@@ -36,8 +36,7 @@ bind("Print",               sh("screenshot.sh"),          "Screenshot")
 
 -- Wallpaper
 bind(mod .. " + W",                sh("wallpaper.sh random"), "Random wallpaper")
-bind(mod .. " + SHIFT + W",        sh("wallpaper.sh pick 1"), "Pick wallpaper")
-bind(mod .. " + CTRL + SHIFT + W", sh("wallpaper.sh pick 2"), "Pick wallpaper (alt view)")
+bind(mod .. " + SHIFT + W",        sh("wallpaper.sh pick"),   "Pick wallpaper")
 
 -- Session
 bind(mod .. " + X",         sh("wlogout.sh 2"),            "Power menu")
