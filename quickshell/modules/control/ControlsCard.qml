@@ -84,6 +84,13 @@ Card {
             on: !Audio.micMuted
             onClicked: Audio.toggleMic()
         }
+        Toggle {
+            Layout.columnSpan: 2
+            icon: "󰅶"
+            label: Idle.awake ? "Keeping awake" : "Keep awake"
+            on: Idle.awake
+            onClicked: Idle.awake = !Idle.awake
+        }
     }
 
     Slider {

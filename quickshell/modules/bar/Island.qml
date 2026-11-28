@@ -42,7 +42,7 @@ Seg {
     }
 
     leftPad: 12
-    rightPad: micInUse || sharing ? 8 : 12
+    rightPad: micInUse || sharing || Idle.awake ? 8 : 12
     interactive: true
     // Left: dashboard. Middle: play/pause. Scroll: previous/next track.
     onClicked: e => e.button === Qt.MiddleButton ? player?.togglePlaying() : Visibility.toggle("dashboard", screen)
@@ -95,6 +95,12 @@ Seg {
         text: root.flash || (root.playing && root.track
             ? `󰝚  ${root.trunc(root.track, 40)}  ·  ${Qt.formatDateTime(clock.date, "hh:mm AP")}`
             : Qt.formatDateTime(clock.date, "ddd dd · hh:mm AP"))
+    }
+    BarText {
+        visible: Idle.awake
+        text: "󰅶"
+        font.pixelSize: 12
+        color: root.ink
     }
     BarText {
         visible: root.sharing

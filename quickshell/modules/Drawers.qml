@@ -46,6 +46,11 @@ Scope {
         color: "transparent"
         WlrLayershell.namespace: "qs-bar"
 
+        IdleInhibitor {
+            window: barWin
+            enabled: Idle.awake
+        }
+
         Bar {
             screen: root.modelData
             anchors.top: parent.top
