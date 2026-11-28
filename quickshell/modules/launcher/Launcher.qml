@@ -97,12 +97,10 @@ Item {
         width: 660
         height: content.implicitHeight + Style.padding * 2
         visible: opacity > 0
-        opacity: root.open ? Style.panelOpacity : 0
+        opacity: root.open ? 1 : 0
         scale: root.open ? 1 : 0.92
-        layer.enabled: true
-        layer.smooth: true
         clip: true
-        color: Colors.surface
+        color: Colors.alpha(Colors.surface, Style.panelAlpha)
         radius: Style.radius
         border.width: 1
         border.color: Colors.surfaceContainerHighest
@@ -246,7 +244,7 @@ Item {
                 Layout.fillWidth: true
                 implicitHeight: 46
                 radius: height / 2
-                color: Colors.surfaceContainer
+                color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
 
                 RowLayout {
                     anchors.fill: parent

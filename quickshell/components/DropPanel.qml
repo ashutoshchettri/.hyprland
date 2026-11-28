@@ -25,13 +25,10 @@ Item {
         width: column.implicitWidth + Style.padding * 2
         height: column.implicitHeight + Style.padding * 2
         visible: opacity > 0
-        opacity: root.open ? Style.panelOpacity : 0
+        opacity: root.open ? 1 : 0
         scale: root.open ? 1 : 0.95
-        // Flatten cards onto the panel first so the translucency is uniform.
-        layer.enabled: true
-        layer.smooth: true
         transformOrigin: root.origin
-        color: Colors.surface
+        color: Colors.alpha(Colors.surface, Style.panelAlpha)
         radius: Style.radius
         border.width: 1
         border.color: Colors.surfaceContainerHighest

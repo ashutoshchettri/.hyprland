@@ -23,8 +23,6 @@ Item {
         height: contentHeight
         visible: root.active
         interactive: false
-        layer.enabled: true
-        opacity: Style.panelOpacity
         spacing: 8
         model: ScriptModel {
             values: Notifs.popups
@@ -32,7 +30,7 @@ Item {
         delegate: NotifCard {
             id: card
             width: list.width
-            fill: Colors.surface
+            fill: Colors.alpha(Colors.surface, Style.panelAlpha)
             border.width: 1
             border.color: critical ? Colors.error : Colors.surfaceContainerHighest
             onActivated: Notifs.hidePopup(n)

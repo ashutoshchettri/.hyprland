@@ -18,9 +18,12 @@ Singleton {
     readonly property int textSize: 13
     readonly property int iconSize: 16
 
-    // Bar and panels are drawn as one flat layer at this opacity; Hyprland blurs
-    // what is behind them (layer rule in hypr/conf/rules.lua).
-    readonly property real panelOpacity: 0.85
+    // Translucency; Hyprland blurs what is behind (layer rule in hypr/conf/rules.lua).
+    // Panels get translucent backgrounds so their text stays solid. The bar is
+    // faded as one layer instead: its slant pieces overlap and would double-blend.
+    readonly property real panelAlpha: 0.72 // panel background
+    readonly property real cardAlpha: 0.55 // cards and fields on top of a panel
+    readonly property real barOpacity: 0.8
 
     readonly property int animFast: 160
     readonly property int anim: 320

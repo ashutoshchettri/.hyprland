@@ -23,8 +23,6 @@ Item {
     }
 
     implicitWidth: panelRect.width
-    layer.enabled: true
-    opacity: Style.panelOpacity
     implicitHeight: panelRect.height + Style.radius * 2
 
     // Ignore the volume "change" from the sink binding at startup.
@@ -59,12 +57,14 @@ Item {
         anchors.right: parent.right
         rotation: 180
         size: Math.min(Style.radius, panelRect.width)
+        color: panelRect.color
     }
     InvertedCorner {
         anchors.top: panelRect.bottom
         anchors.right: parent.right
         rotation: 90
         size: Math.min(Style.radius, panelRect.width)
+        color: panelRect.color
     }
 
     Rectangle {
@@ -75,7 +75,7 @@ Item {
         height: 220
         visible: width > 0
         clip: true
-        color: Colors.surface
+        color: Colors.alpha(Colors.surface, Style.panelAlpha)
         topLeftRadius: Style.radius
         bottomLeftRadius: Style.radius
         Behavior on width { Anim {} }

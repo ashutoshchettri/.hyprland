@@ -9,7 +9,7 @@ Rectangle {
     implicitWidth: column.implicitWidth + Style.padding * 2
     implicitHeight: column.implicitHeight + Style.padding * 2
     radius: Style.radius
-    color: Colors.surfaceContainer
+    color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
 
     ColumnLayout {
         id: column
