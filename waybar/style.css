@@ -9,12 +9,11 @@
 @define-color sand_ink #d4b27a;
 @define-color red_ink  #e08f8a;
 
-/* segment shades: s1 outermost (darkest) → s3 next to the center logo (lightest).
-   s2/s3 are wider steps than surface/overlay so the stepping reads at a glance. */
+/* segment shades, alternating so neighbours never match; outer ends use the teal accent. */
 @define-color s1  @bg;
 @define-color s2  #1f2629;
-@define-color s3  #2c3539;
 @define-color acc @teal_ink;
+@define-color isl #a3c585;  /* island: sage green, its own hue apart from the grey segments and teal logo */
 
 * {
     font-family: "JetBrainsMono Nerd Font Propo";
@@ -46,21 +45,21 @@ tooltip label { color: @text; font-size: 12px; }
     padding: 0;
     background: transparent;
 }
-#custom-up.s1,         #custom-down.s1         { color: @s1; }
+#custom-up.s1                                  { color: @s1; }
 #custom-up.s2,         #custom-down.s2         { color: @s2; }
 #custom-up.s2_on_s1                            { color: @s2;  background: @s1; }
-#custom-up.s3_on_s2                            { color: @s3;  background: @s2; }
-#custom-down.s3_on_s2                          { color: @s3;  background: @s2; }
-#custom-down.s3_on_s1                          { color: @s3;  background: @s1; }
-#custom-up.acc_on_s3,  #custom-down.acc_on_s3  { color: @acc; background: @s3; }
+#custom-up.s1_on_s2                            { color: @s1;  background: @s2; }
+#custom-down.s1_on_s2                          { color: @s1;  background: @s2; }
+#custom-up.isl_on_s2,  #custom-down.isl_on_s2  { color: @isl; background: @s2; }
+#custom-up.acc_on_s1,  #custom-down.acc_on_s1  { color: @acc; background: @s1; }
 
 /* --- segment fills --- */
-#workspaces, #tray, #network, #pulseaudio, #custom-power { background: @s1; }
-#custom-notifications, #custom-mouse-battery, #backlight  { background: @s2; }
-#idle_inhibitor, #island, #battery                         { background: @s3; }
+#workspaces, #custom-mouse-battery, #pulseaudio.mic, #battery { background: @s1; }
+#tray, #pulseaudio:not(.mic), #custom-notifications, #network, #backlight { background: @s2; }
+#island                                                   { background: @isl; color: @bg; }
 
 /* --- left: workspaces --- */
-#workspaces { padding: 0 4px; }
+#workspaces   { padding: 0 4px; }
 #workspaces button {
     color: @muted;
     padding: 0 5px;
@@ -71,22 +70,20 @@ tooltip label { color: @text; font-size: 12px; }
 #workspaces button:hover       { color: @text; background: transparent; box-shadow: none; }
 #workspaces button.active      { color: @teal_ink; font-size: 15px; }
 #workspaces button.urgent      { color: @sand_ink; }
-#tray { padding: 0 10px 0 4px; }
+#tray { padding: 0 9px; }
 
-/* --- center: logo keystone + island --- */
+/* --- logo (far left) + island (center) --- */
 #custom-launcher {
     background: @acc;
     color: @bg;
     font-size: 16px;
-    padding: 0 6px;
+    padding: 0 6px 0 12px;
+    border-radius: 10px 0 0 10px;
 }
 #island { padding: 0; }
-#custom-island { padding: 0 12px; transition: color 250ms ease; }
-#custom-island.media,
-#custom-island.level { color: @teal_ink; }
-#custom-island.notif { color: @sand_ink; }
+#custom-island { padding: 0 12px; color: @bg; }
 #privacy { padding: 0 8px 0 0; }
-#privacy-item { color: @sand_ink; }
+#privacy-item { color: @bg; }
 
 /* --- states --- */
 #pulseaudio.muted, #pulseaudio.mic.source-muted { color: @muted; }
@@ -95,5 +92,5 @@ tooltip label { color: @text; font-size: 12px; }
 #battery.critical:not(.charging)                { color: @red_ink; }
 #custom-mouse-battery.unavailable               { color: @muted; }
 #network.disconnected                           { color: @muted; }
-#idle_inhibitor.activated                       { color: @sand_ink; }
-#custom-power                                   { color: @red_ink; padding: 0 8px 0 10px; }
+/* right end block, mirrors #custom-launcher on the left */
+#custom-power { background: @acc; color: @bg; padding: 0 12px 0 6px; border-radius: 0 10px 10px 0; }

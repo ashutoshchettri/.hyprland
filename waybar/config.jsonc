@@ -2,7 +2,7 @@
 // Slanted edges are Powerline glyphs in tiny custom modules:
 //   custom/up#X   = ◢ (U+E0BA): a "/" edge, filled with the segment on its right
 //   custom/down#X = ◣ (U+E0B8): a "\" edge, filled with the segment on its left
-// The class after '#' picks the colors in style.css (e.g. s3_on_s2 = s3 glyph on s2 background).
+// The class after '#' picks the colors in style.css (e.g. s1_on_s2 = s1 glyph on s2 background).
 {
     "layer": "top",
     "position": "top",
@@ -15,37 +15,39 @@
     "reload_style_on_change": true,
 
     "modules-left": [
-        "custom/up#s1", "hyprland/workspaces", "tray", "custom/down#s1"
+        "custom/launcher", "custom/down#acc_on_s1",
+        "hyprland/workspaces", "custom/down#s1_on_s2",
+        "tray", "custom/down#s2"
     ],
 
     "modules-center": [
         "custom/up#s2", "custom/notifications",
-        "custom/up#s3_on_s2", "idle_inhibitor",
-        "custom/up#acc_on_s3", "custom/launcher", "custom/down#acc_on_s3",
+        "custom/up#isl_on_s2",
         "group/island",
-        "custom/down#s3_on_s2", "custom/mouse-battery",
+        "custom/down#isl_on_s2", "network",
         "custom/down#s2"
     ],
 
     "modules-right": [
-        "custom/up#s1", "network", "pulseaudio", "pulseaudio#mic",
+        "custom/up#s1", "custom/mouse-battery",
+        "custom/up#s2_on_s1", "pulseaudio",
+        "custom/up#s1_on_s2", "pulseaudio#mic",
         "custom/up#s2_on_s1", "backlight",
-        "custom/up#s3_on_s2", "battery",
-        "custom/down#s3_on_s1", "custom/power",
-        "custom/down#s1"
+        "custom/up#s1_on_s2", "battery",
+        "custom/up#acc_on_s1", "custom/power"
     ],
 
     // --- slant glyphs ---
     "custom/up#s1":         { "format": "", "tooltip": false },
     "custom/up#s2":         { "format": "", "tooltip": false },
     "custom/up#s2_on_s1":   { "format": "", "tooltip": false },
-    "custom/up#s3_on_s2":   { "format": "", "tooltip": false },
-    "custom/up#acc_on_s3":  { "format": "", "tooltip": false },
-    "custom/down#s1":       { "format": "", "tooltip": false },
+    "custom/up#s1_on_s2":   { "format": "", "tooltip": false },
+    "custom/up#acc_on_s1":  { "format": "", "tooltip": false },
+    "custom/up#isl_on_s2":  { "format": "", "tooltip": false },
+    "custom/down#s1_on_s2": { "format": "", "tooltip": false },
     "custom/down#s2":       { "format": "", "tooltip": false },
-    "custom/down#s3_on_s1": { "format": "", "tooltip": false },
-    "custom/down#s3_on_s2": { "format": "", "tooltip": false },
-    "custom/down#acc_on_s3":{ "format": "", "tooltip": false },
+    "custom/down#isl_on_s2":{ "format": "", "tooltip": false },
+    "custom/down#acc_on_s1":{ "format": "", "tooltip": false },
 
     "group/island": {
         "orientation": "horizontal",
@@ -110,13 +112,6 @@
         "tooltip": false,
         "on-click": "swaync-client -t -sw",
         "on-click-right": "swaync-client -d -sw"
-    },
-
-    "idle_inhibitor": {
-        "format": "{icon}",
-        "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
-        "tooltip-format-activated": "Auto-lock off",
-        "tooltip-format-deactivated": "Auto-lock on"
     },
 
     "custom/mouse-battery": {
