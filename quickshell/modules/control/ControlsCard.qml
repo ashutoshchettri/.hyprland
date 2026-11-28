@@ -99,6 +99,62 @@ Card {
         }
     }
 
+    // Power profile: three segments, shown once tlp-pd (or power-profiles-daemon) runs.
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        visible: PowerProfile.available
+        spacing: 6
+        Repeater {
+            model: [
+                { id: "power-saver", icon: "󰌪", label: "Saver" },
+                { id: "balanced", icon: "󰾅", label: "Balanced" },
+                { id: "performance", icon: "󰓅", label: "Boost" }
+            ]
+            delegate: Rectangle {
+                id: seg
+                required property var modelData
+                readonly property bool active: PowerProfile.profile === modelData.id
+                Layout.fillWidth: true
+                implicitHeight: 44
+                radius: height / 2
+                color: active ? Colors.primary : segMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHighest, 0.8) : Colors.alpha(Colors.surfaceContainerHigh, 0.8)
+                Behavior on color { CAnim {} }
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: `Power profile: ${modelData.label}`
+                Accessible.checked: active
+                RowLayout {
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Icon {
+                        text: seg.modelData.icon
+                        font.pixelSize: 15
+                        color: seg.active ? Colors.textOnPrimary : Colors.textVariant
+                    }
+                    StyledText {
+                        text: seg.modelData.label
+                        font.pixelSize: 13
+                        color: seg.active ? Colors.textOnPrimary : Colors.text
+                    }
+                }
+                MouseArea {
+                    id: segMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: PowerProfile.set(seg.modelData.id)
+                }
+            }
+        }
+    }
+    Connections {
+        target: Visibility
+        function onControlChanged() {
+            if (Visibility.control)
+                PowerProfile.refresh();
+        }
+    }
+
     Slider {
         Layout.fillWidth: true
         Layout.topMargin: 4
