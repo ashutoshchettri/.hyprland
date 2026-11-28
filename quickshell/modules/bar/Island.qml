@@ -1,0 +1,111 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Services.Pipewire
+import qs.services
+
+// Center "dynamic island", ported from waybar/scripts/island.sh: clock or the
+// playing track; flashes volume, brightness and notifications for a moment;
+// privacy icons while the mic is recorded or a video stream is captured.
+Seg {
+    id: root
+
+    required property ShellScreen screen
+    required property color ink
+    property string flash: ""
+    property bool armed: false
+
+    readonly property var player: Players.active
+    readonly property bool playing: player?.isPlaying ?? false
+    readonly property string track: [player?.trackTitle, player?.trackArtist].filter(s => s).join(" — ")
+    // Same node classes as waybar's privacy module (audio-in / screenshare).
+    readonly property var streams: Pipewire.nodes.values.filter(n => n.isStream)
+    readonly property bool micInUse: streams.some(n => n.properties["media.class"] === "Stream/Input/Audio")
+    readonly property bool sharing: streams.some(n => n.properties["media.class"] === "Stream/Input/Video")
+
+    function trunc(s, n) {
+        return s.length > n ? s.slice(0, n - 1) + "…" : s;
+    }
+    function level(v) {
+        const n = Math.max(0, Math.min(10, Math.floor((Math.round(v * 100) + 5) / 10)));
+        return "▰".repeat(n) + "▱".repeat(10 - n);
+    }
+    function show(text, ms) {
+        if (!armed)
+            return;
+        flash = text;
+        flashTimer.interval = ms;
+        flashTimer.restart();
+    }
+    function showVolume() {
+        show(Audio.muted ? `󰖁  ${level(0)}  muted` : `󰕾  ${level(Audio.volume)}  ${Math.round(Audio.volume * 100)}%`, 1500);
+    }
+
+    leftPad: 12
+    rightPad: micInUse || sharing ? 8 : 12
+    interactive: true
+    // Left: dashboard. Middle: play/pause. Scroll: previous/next track.
+    onClicked: e => e.button === Qt.MiddleButton ? player?.togglePlaying() : Visibility.toggle("dashboard", screen)
+    onWheel: e => e.angleDelta.y > 0 ? player?.previous() : player?.next()
+    Accessible.role: Accessible.Button
+    Accessible.name: "Dashboard"
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+    PwObjectTracker {
+        objects: root.streams
+    }
+    // Skip the "changes" from services settling at startup.
+    Timer {
+        running: true
+        interval: 1500
+        onTriggered: root.armed = true
+    }
+    Timer {
+        id: flashTimer
+        onTriggered: root.flash = ""
+    }
+    Connections {
+        target: Audio
+        function onVolumeChanged() {
+            root.showVolume();
+        }
+        function onMutedChanged() {
+            root.showVolume();
+        }
+    }
+    Connections {
+        target: Brightness
+        function onAdjusted() {
+            root.show(`󰃠  ${root.level(Brightness.raw)}  ${Math.round(Brightness.raw * 100)}%`, 1500);
+        }
+    }
+    Connections {
+        target: Notifs
+        function onReceived(n) {
+            if (!Notifs.dnd)
+                root.show("󰂚  " + root.trunc([n.summary, n.body].filter(s => s).join(" · ").replace(/\s+/g, " "), 45), 3000);
+        }
+    }
+
+    BarText {
+        color: root.ink
+        text: root.flash || (root.playing && root.track
+            ? `󰝚  ${root.trunc(root.track, 40)}  ·  ${Qt.formatDateTime(clock.date, "hh:mm AP")}`
+            : Qt.formatDateTime(clock.date, "ddd dd · hh:mm AP"))
+    }
+    BarText {
+        visible: root.sharing
+        text: "󰍹"
+        font.pixelSize: 12
+        color: root.ink
+    }
+    BarText {
+        visible: root.micInUse
+        text: "󰍬"
+        font.pixelSize: 12
+        color: root.ink
+    }
+}
