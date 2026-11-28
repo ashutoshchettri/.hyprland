@@ -25,7 +25,7 @@ bind(mod .. " + C",              exec("code"),                      "VS Code")
 bind(mod .. " + A",              exec("pypr toggle term"),          "Dropdown terminal")
 
 -- Menus
-bind(mod .. " + D",         sh("menu.sh || pkill rofi"),  "App launcher")
+bind(mod .. " + D",         exec("qs ipc call launcher toggle"), "App launcher")
 bind(mod .. " + SHIFT + D", sh("rofi-emoji.sh"),          "Emoji picker")
 bind(mod .. " + Tab",       exec("rofi -show window"), "Window switcher")
 bind(mod .. " + ALT + C",   sh("cliphist.sh c"),          "Clipboard history")
@@ -36,14 +36,13 @@ bind("Print",               sh("screenshot.sh"),          "Screenshot")
 
 -- Wallpaper
 bind(mod .. " + W",                sh("wallpaper.sh random"), "Random wallpaper")
-bind(mod .. " + SHIFT + W",        sh("wallpaper.sh pick"),   "Pick wallpaper")
+bind(mod .. " + SHIFT + W",        exec("qs ipc call launcher wallpapers"), "Pick wallpaper")
 
 -- Session
-bind(mod .. " + X",         sh("power-menu.sh"),           "Power menu")
+bind(mod .. " + X",         exec("qs ipc call power toggle"),     "Power menu")
 bind(mod .. " + SHIFT + L", exec("loginctl lock-session"), "Lock screen")
 bind(mod .. " + CTRL + R",  exec("hyprctl reload && notify-send 'Hyprland' 'Config reloaded'"), "Reload Hyprland")
-bind("CTRL + Escape",       sh("waybar-reload.sh --reload"), "Restart waybar + swaync")
-bind("CTRL + ALT + Escape", sh("waybar-reload.sh --toggle"), "Toggle waybar")
+bind("CTRL + Escape",       exec("qs kill; qs -d"), "Restart shell")
 
 -- Windows
 bind(mod .. " + Q",         hl.dsp.window.close(),                     "Close window")
@@ -83,14 +82,14 @@ bind(mod .. " + mouse:272",  hl.dsp.window.drag(),   "Drag window",   { mouse = 
 bind(mod .. " + mouse:273",  hl.dsp.window.resize(), "Resize window", { mouse = true })
 
 -- Media / brightness (also work on the lockscreen).
--- The waybar island shows volume changes on its own (PipeWire events); brightness needs a push.
+-- The shell OSD sees volume changes on its own (PipeWire events); brightness needs a push.
 local sink = "@DEFAULT_AUDIO_SINK@"
 local vol_up   = exec("wpctl set-mute " .. sink .. " 0 && wpctl set-volume -l 1.5 " .. sink .. " 5%+")
 local vol_down = exec("wpctl set-mute " .. sink .. " 0 && wpctl set-volume " .. sink .. " 5%-")
 local vol_mute = exec("wpctl set-mute " .. sink .. " toggle")
-local island = " && ~/.config/waybar/scripts/island.sh push bright"
-local br_up    = exec("brightnessctl -e4 -n2 set 5%+" .. island)
-local br_down  = exec("brightnessctl -e4 -n2 set 5%-" .. island)
+local osd = " && qs ipc call brightness refresh"
+local br_up    = exec("brightnessctl -e4 -n2 set 5%+" .. osd)
+local br_down  = exec("brightnessctl -e4 -n2 set 5%-" .. osd)
 
 bind("XF86AudioMute",         vol_mute, "Mute",            media)
 bind("XF86AudioLowerVolume",  vol_down, "Volume down",     media_rep)
