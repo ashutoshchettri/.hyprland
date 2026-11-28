@@ -4,6 +4,8 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.services
 import qs.modules.bar
+import qs.modules.calendar
+import qs.modules.control
 import qs.modules.dashboard
 import qs.modules.launcher
 import qs.modules.notifications
@@ -26,7 +28,7 @@ Scope {
 
     // Clicks on the bar or an open drawer keep it open; anything else closes it.
     HyprlandFocusGrab {
-        windows: [barWin, dashWin, launcherWin, powerWin, sysmonWin]
+        windows: [barWin, dashWin, calendarWin, notifWin, controlWin, powerWin, sysmonWin, launcherWin]
         active: root.drawerOpen
         onCleared: Visibility.closeAll()
     }
@@ -51,70 +53,45 @@ Scope {
         }
     }
 
-    // Drawers take keyboard focus OnDemand: Exclusive makes Hyprland clear the
-    // focus grab the moment it activates.
-    PanelWindow {
+    // Drop-down drawers, one window each (see DrawerWindow.qml).
+    DrawerWindow {
         id: dashWin
         screen: root.modelData
-        anchors.top: true
-        margins.top: Style.barMargin
-        implicitWidth: dashboard.implicitWidth
-        implicitHeight: dashboard.implicitHeight
-        visible: dashboard.open || dashboard.panel.visible
-        color: "transparent"
-        WlrLayershell.namespace: "qs-dashboard"
-        exclusionMode: ExclusionMode.Normal // Auto would reserve its own height and push windows down
-        WlrLayershell.keyboardFocus: dashboard.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-
-        Dashboard {
-            id: dashboard
-            anchors.fill: parent
-            open: Visibility.dashboard && root.here
-        }
+        name: "dashboard"
+        Dashboard {}
     }
-
-    PanelWindow {
-        id: sysmonWin
+    DrawerWindow {
+        id: calendarWin
         screen: root.modelData
-        anchors.top: true
-        anchors.left: true
-        margins.top: Style.barMargin
-        margins.left: Style.barMargin
-        implicitWidth: sysmon.implicitWidth
-        implicitHeight: sysmon.implicitHeight
-        visible: sysmon.open || sysmon.panel.visible
-        color: "transparent"
-        WlrLayershell.namespace: "qs-sysmon"
-        exclusionMode: ExclusionMode.Normal // Auto would reserve its own height and push windows down
-        WlrLayershell.keyboardFocus: sysmon.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-
-        SysMonitor {
-            id: sysmon
-            anchors.fill: parent
-            open: Visibility.sysmon && root.here
-        }
+        name: "calendar"
+        CalendarPanel {}
     }
-
-    PanelWindow {
+    DrawerWindow {
+        id: notifWin
+        screen: root.modelData
+        name: "notifications"
+        NotificationCenter {}
+    }
+    DrawerWindow {
+        id: controlWin
+        screen: root.modelData
+        name: "control"
+        alignRight: true
+        ControlCenter {}
+    }
+    DrawerWindow {
         id: powerWin
         screen: root.modelData
-        anchors.top: true
-        anchors.right: true
-        margins.top: Style.barMargin
-        margins.right: Style.barMargin
-        implicitWidth: power.implicitWidth
-        implicitHeight: power.implicitHeight
-        visible: power.open || power.panel.visible
-        color: "transparent"
-        WlrLayershell.namespace: "qs-power"
-        exclusionMode: ExclusionMode.Normal // Auto would reserve its own height and push windows down
-        WlrLayershell.keyboardFocus: power.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-
-        PowerMenu {
-            id: power
-            anchors.fill: parent
-            open: Visibility.power && root.here
-        }
+        name: "power"
+        alignRight: true
+        PowerMenu {}
+    }
+    DrawerWindow {
+        id: sysmonWin
+        screen: root.modelData
+        name: "sysmon"
+        alignLeft: true
+        SysMonitor {}
     }
 
     PanelWindow {
@@ -146,13 +123,13 @@ Scope {
         visible: popups.active && Notifs.popups.length > 0
         color: "transparent"
         mask: Region { item: popups.panel }
-        WlrLayershell.namespace: "qs-notifications"
+        WlrLayershell.namespace: "qs-popups"
         exclusionMode: ExclusionMode.Normal // Auto would reserve its own height and push windows down
 
         Popups {
             id: popups
             anchors.fill: parent
-            active: root.focused && !Visibility.dashboard
+            active: root.focused && !Visibility.notifications // the center lists them already
         }
     }
 

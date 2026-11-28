@@ -4,7 +4,7 @@ import Quickshell
 import qs.services
 import qs.components
 
-// Opened from the clock: calendar, media, quick controls, notifications.
+// Opened from the island: greeting and the media player.
 DropPanel {
     RowLayout {
         Layout.fillWidth: true
@@ -29,12 +29,8 @@ DropPanel {
         }
     }
 
-    RowLayout {
-        spacing: 12
-        CalendarCard { Layout.fillHeight: true }
-        MediaCard { Layout.fillHeight: true }
-        ControlsCard { Layout.fillHeight: true }
+    MediaCard {
+        Layout.fillWidth: true
+        Layout.preferredWidth: 360
     }
-
-    NotificationsCard { Layout.fillWidth: true }
 }

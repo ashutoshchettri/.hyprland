@@ -9,9 +9,12 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    property string current: "" // "" | "launcher" | "dashboard" | "power" | "sysmon"
+    property string current: "" // "" or a drawer name: launcher, dashboard, calendar, notifications, control, power, sysmon
     readonly property bool launcher: current === "launcher"
     readonly property bool dashboard: current === "dashboard"
+    readonly property bool calendar: current === "calendar"
+    readonly property bool notifications: current === "notifications"
+    readonly property bool control: current === "control"
     readonly property bool power: current === "power"
     readonly property bool sysmon: current === "sysmon"
 
@@ -67,6 +70,24 @@ Singleton {
         target: "sysmon"
         function toggle(): void {
             root.toggle("sysmon");
+        }
+    }
+    IpcHandler {
+        target: "calendar"
+        function toggle(): void {
+            root.toggle("calendar");
+        }
+    }
+    IpcHandler {
+        target: "notifications"
+        function toggle(): void {
+            root.toggle("notifications");
+        }
+    }
+    IpcHandler {
+        target: "control"
+        function toggle(): void {
+            root.toggle("control");
         }
     }
 }

@@ -20,8 +20,8 @@ Card {
 
     Connections {
         target: Visibility
-        function onDashboardChanged() {
-            if (!Visibility.dashboard)
+        function onCalendarChanged() {
+            if (!Visibility.calendar)
                 return;
             const now = new Date();
             root.month = now.getMonth();

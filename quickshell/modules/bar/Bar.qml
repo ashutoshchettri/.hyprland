@@ -114,7 +114,7 @@ Item {
         Slant { down: true; fromColor: root.s2 }
     }
 
-    // ---------- center: notifications, island, network ----------
+    // ---------- center: notifications, island, calendar, network ----------
     Row {
         x: Math.round((parent.width - width) / 2)
 
@@ -125,7 +125,7 @@ Item {
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Notifications"
-            onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("dashboard", root.screen)
+            onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
             BarText {
                 text: Notifs.dnd ? "󰂛" : "󰂚"
             }
@@ -143,14 +143,24 @@ Item {
             color: root.isl
             ink: root.ink
         }
-        Slant { down: true; fromColor: root.isl; toColor: root.s2 }
+        Slant { down: true; fromColor: root.isl; toColor: root.s1 }
+        Seg {
+            color: root.s1
+            interactive: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Calendar"
+            onClicked: Visibility.toggle("calendar", root.screen)
+            BarText {
+                text: "󰃭"
+            }
+        }
+        Slant { down: true; fromColor: root.s1; toColor: root.s2 }
         Seg {
             color: root.s2
             interactive: true
-            onClicked: e => {
-                if (e.button === Qt.RightButton)
-                    Quickshell.execDetached(["footclient", "nmtui"]);
-            }
+            Accessible.role: Accessible.Button
+            Accessible.name: "Control center"
+            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["footclient", "nmtui"]) : Visibility.toggle("control", root.screen)
             BarText {
                 text: root.wired ? "󰈀" : !root.wifi ? "󰖪" : ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(root.signal * 5))]
                 color: root.wired || root.wifi ? Colors.text : root.muted
@@ -159,7 +169,7 @@ Item {
         Slant { down: true; fromColor: root.s2 }
     }
 
-    // ---------- right: mouse, volume, mic, backlight, battery, power ----------
+    // ---------- right: mouse, volume, mic, backlight, battery, controls, power ----------
     Row {
         anchors.right: parent.right
 
@@ -214,7 +224,18 @@ Item {
                 color: root.charging || root.plugged ? root.tealInk : root.level <= 0.15 ? root.redInk : root.level <= 0.30 ? root.sandInk : Colors.text
             }
         }
-        Slant { down: false; fromColor: root.s1; toColor: root.acc }
+        Slant { down: false; fromColor: root.s1; toColor: root.s2 }
+        Seg {
+            color: root.s2
+            interactive: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Control center"
+            onClicked: Visibility.toggle("control", root.screen)
+            BarText {
+                text: "󰒓"
+            }
+        }
+        Slant { down: false; fromColor: root.s2; toColor: root.acc }
         Seg {
             color: root.acc
             topRightRadius: 10
