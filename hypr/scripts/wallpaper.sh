@@ -3,12 +3,15 @@
 #   restore        re-apply last wallpaper (or a random one if none)
 #   random         pick a random wallpaper
 #   pick           choose via rofi (thumbnail grid)
+#   set <file>     apply a specific image (used by the Quickshell launcher)
+# Every change also regenerates the Quickshell colors with matugen.
 
 wall_dir="$HOME/Pictures/Wallpapers"
 current="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/current_wallpaper"
+colors="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/colors.json"
 params=(--transition-fps 120 --transition-type any --transition-duration 1 --transition-bezier .28,.58,.99,.37)
 
-mkdir -p "$(dirname "$current")"
+mkdir -p "$(dirname "$current")" "$(dirname "$colors")"
 
 if ! pgrep -x awww-daemon >/dev/null; then
     awww-daemon &>/dev/null & disown
@@ -23,7 +26,14 @@ if (( ${#pics[@]} == 0 )); then
 fi
 
 apply() {
-    awww img "$1" "${params[@]}" && ln -sf "$1" "$current"
+    awww img "$1" "${params[@]}" && ln -sf "$1" "$current" || return
+    # Write then rename so the shell never reads a half-written file.
+    if matugen image "$1" -m dark --prefer saturation --json hex --dry-run >"$colors.tmp"; then
+        mv "$colors.tmp" "$colors"
+    else
+        rm -f "$colors.tmp"
+        notify-send "Wallpaper" "matugen could not read colors from $(basename "$1")"
+    fi
 }
 
 case "${1:-restore}" in
@@ -46,8 +56,15 @@ case "${1:-restore}" in
         notify-send "Wallpaper" "Not found: $choice"
         exit 1
         ;;
+    set)
+        if [[ ! -f "$2" ]]; then
+            echo "wallpaper.sh: no such file: $2" >&2
+            exit 1
+        fi
+        apply "$2"
+        ;;
     *)
-        echo "usage: wallpaper.sh [restore|random|pick]" >&2
+        echo "usage: wallpaper.sh [restore|random|pick|set <file>]" >&2
         exit 2
         ;;
 esac
