@@ -16,6 +16,7 @@ Singleton {
     property string error: ""
     property int attempts: 0
     property string pending: "" // password waiting for PAM's prompt
+    property bool capsLock: false // any keyboard, polled while locked
 
     function lock() {
         error = "";
@@ -29,6 +30,28 @@ Singleton {
         pending = password;
         busy = true;
         pam.start();
+    }
+
+    // Hyprland reports Caps Lock per keyboard; poll only while locked.
+    Timer {
+        running: root.locked
+        interval: 500
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: capsProc.running = true
+    }
+    Process {
+        id: capsProc
+        command: ["hyprctl", "devices", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.capsLock = JSON.parse(text).keyboards.some(k => k.capsLock);
+                } catch (e) {
+                    root.capsLock = false;
+                }
+            }
+        }
     }
 
     PamContext {

@@ -110,7 +110,7 @@ WlSessionLockSurface {
             radius: height / 2
             color: Colors.alpha(Colors.surfaceContainer, 0.75)
             border.width: 2
-            border.color: Lock.error !== "" ? Colors.error : input.activeFocus ? Colors.primary : Colors.alpha(Colors.outline, 0.6)
+            border.color: Lock.error !== "" ? Colors.error : Lock.capsLock ? Colors.tertiary : input.activeFocus ? Colors.primary : Colors.alpha(Colors.outline, 0.6)
             Behavior on border.color { CAnim {} }
 
             RowLayout {
@@ -152,6 +152,16 @@ WlSessionLockSurface {
                     }
                 }
             }
+        }
+
+        // Caps Lock warning; keeps its space so the layout doesn't jump.
+        StyledText {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 10
+            opacity: Lock.capsLock ? 1 : 0
+            text: "󰘲  Caps Lock is on"
+            color: Colors.tertiary
+            font.pixelSize: 14
         }
     }
 
