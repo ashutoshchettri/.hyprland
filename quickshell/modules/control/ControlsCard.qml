@@ -51,7 +51,7 @@ Card {
 
     readonly property var adapter: Bluetooth.defaultAdapter
 
-    implicitWidth: 350
+    implicitWidth: 390
 
     GridLayout {
         Layout.fillWidth: true
@@ -85,6 +85,12 @@ Card {
             onClicked: Audio.toggleMic()
         }
         Toggle {
+            icon: "󰖔"
+            label: "Night light"
+            on: NightLight.on
+            onClicked: NightLight.on = !NightLight.on
+        }
+        Toggle {
             Layout.columnSpan: 2
             icon: "󰅶"
             label: Idle.awake ? "Keeping awake" : "Keep awake"
@@ -108,5 +114,13 @@ Card {
         icon: "󰃠"
         value: Brightness.value
         onMoved: v => Brightness.set(v)
+    }
+    Slider {
+        Layout.fillWidth: true
+        visible: NightLight.on
+        label: "Night light warmth"
+        icon: "󰖔"
+        value: (NightLight.maxTemp - NightLight.temperature) / (NightLight.maxTemp - NightLight.minTemp)
+        onMoved: v => NightLight.setFraction(v)
     }
 }
