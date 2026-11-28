@@ -61,20 +61,21 @@ Seg {
         color: "transparent"
         visible: Cava.values.length > 0
 
+        // Thin sticks spread edge to edge; the pill's rounding trims the ends.
         Row {
+            id: sticks
+            readonly property int stick: 3
             anchors.fill: parent
-            anchors.leftMargin: root.height / 2
-            anchors.rightMargin: root.height / 2
-            spacing: 2
+            spacing: Cava.values.length > 1 ? (width - Cava.values.length * stick) / (Cava.values.length - 1) : 0
             Repeater {
                 model: Cava.values.length
                 delegate: Rectangle {
                     required property int index
-                    width: (parent.width - (Cava.values.length - 1) * 2) / Cava.values.length
+                    width: sticks.stick
                     height: Math.max(2, root.height * (Cava.values[index] ?? 0) / 100)
                     anchors.bottom: parent.bottom
-                    radius: 2
-                    color: Colors.alpha(root.ink, 0.18)
+                    radius: width / 2
+                    color: Colors.alpha(root.ink, 0.22)
                 }
             }
         }
