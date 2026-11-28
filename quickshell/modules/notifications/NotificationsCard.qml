@@ -61,25 +61,112 @@ Card {
 
     ListView {
         id: list
+
+        // One entry per app, newest group first; Notifs.history is newest first.
+        readonly property var groups: {
+            const order = [];
+            const byApp = {};
+            for (const n of Notifs.history) {
+                const app = n?.appName || "Other";
+                if (!byApp[app]) {
+                    byApp[app] = [];
+                    order.push(app);
+                }
+                byApp[app].push(n);
+            }
+            return order.map(app => ({ app, items: byApp[app] }));
+        }
+        property var expanded: ({}) // app -> bool
+
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(contentHeight, 300)
+        Layout.preferredHeight: Math.min(contentHeight, 420)
         visible: count > 0
         clip: true
-        spacing: 8
+        spacing: 12
         boundsBehavior: Flickable.StopAtBounds
         model: ScriptModel {
-            values: Notifs.history
+            values: list.groups
+            objectProp: "app" // keep each group's delegate (and its expanded state) across updates
         }
-        delegate: NotifCard {
+        delegate: ColumnLayout {
+            id: group
+            required property var modelData
+            readonly property int count: modelData.items.length
+            readonly property bool open: list.expanded[modelData.app] ?? false
+
             width: list.width
-            fill: Colors.surfaceContainerHigh
+            spacing: 6
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 4
+                spacing: 8
+                StyledText {
+                    text: group.modelData.app
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                    color: Colors.textVariant
+                }
+                Rectangle {
+                    visible: group.count > 1
+                    implicitHeight: 20
+                    implicitWidth: countLabel.implicitWidth + 14
+                    radius: 10
+                    color: Colors.alpha(Colors.primaryContainer, 0.8)
+                    StyledText {
+                        id: countLabel
+                        anchors.centerIn: parent
+                        text: group.count
+                        font.pixelSize: 12
+                        color: Colors.textOnPrimaryContainer
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                IconButton {
+                    visible: group.count > 1
+                    size: 28
+                    icon: group.open ? "󰅃" : "󰅀"
+                    label: group.open ? "Collapse" : `Show all ${group.count}`
+                    onClicked: {
+                        const e = Object.assign({}, list.expanded);
+                        e[group.modelData.app] = !group.open;
+                        list.expanded = e;
+                    }
+                }
+                IconButton {
+                    size: 28
+                    icon: "󰅖"
+                    label: `Dismiss all from ${group.modelData.app}`
+                    onClicked: [...group.modelData.items].forEach(n => n?.dismiss())
+                }
+            }
+            Repeater {
+                model: group.open ? group.modelData.items : group.modelData.items.slice(0, 1)
+                delegate: NotifCard {
+                    Layout.fillWidth: true
+                    fill: Colors.surfaceContainerHigh
+                    showApp: false
+                }
+            }
+            StyledText {
+                Layout.leftMargin: 4
+                visible: !group.open && group.count > 1
+                text: `+${group.count - 1} more`
+                font.pixelSize: 13
+                color: Colors.outline
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        const e = Object.assign({}, list.expanded);
+                        e[group.modelData.app] = true;
+                        list.expanded = e;
+                    }
+                }
+            }
         }
         add: Transition {
             Anim { property: "opacity"; from: 0; to: 1 }
-        }
-        remove: Transition {
-            Anim { property: "x"; to: list.width }
-            Anim { property: "opacity"; to: 0 }
         }
         displaced: Transition {
             Anim { property: "y" }

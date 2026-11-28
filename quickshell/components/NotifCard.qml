@@ -16,6 +16,7 @@ Rectangle {
     readonly property bool critical: n?.urgency === NotificationUrgency.Critical
     property bool hovered: hover.hovered
     property color fill: Colors.surfaceContainer
+    property bool showApp: true // off inside app groups, whose header already names the app
     signal activated
 
     readonly property string iconSource: {
@@ -77,6 +78,7 @@ Rectangle {
 
             RowLayout {
                 Layout.fillWidth: true
+                visible: root.showApp
                 StyledText {
                     Layout.fillWidth: true
                     text: root.n?.appName ?? ""
@@ -93,6 +95,7 @@ Rectangle {
             }
             StyledText {
                 Layout.fillWidth: true
+                Layout.rightMargin: root.showApp ? 0 : 32 // clear of the corner dismiss button
                 text: root.n?.summary ?? ""
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
@@ -141,5 +144,16 @@ Rectangle {
                 }
             }
         }
+    }
+
+    IconButton {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 10
+        visible: !root.showApp
+        size: 28
+        icon: "󰅖"
+        label: "Dismiss"
+        onClicked: root.n?.dismiss()
     }
 }
