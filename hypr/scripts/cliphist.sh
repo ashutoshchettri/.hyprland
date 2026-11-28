@@ -3,9 +3,9 @@
 
 
 case $1 in
-    c) cliphist list | rofi -dmenu -i -p "Clipboard" -theme-str 'window {width: 600px;}' | cliphist decode | wl-copy
+    c) cliphist list | rofi -dmenu -i -no-show-icons -p "Clipboard" -theme-str 'window {width: 600px;}' | cliphist decode | wl-copy
         ;;
-    w)  if [ "$(echo -e "Yes\nNo" | rofi -dmenu -p "Clear clipboard history?" -theme-str 'listview {lines: 2;}')" == "Yes" ] ; then
+    w)  if [ "$(echo -e "Yes\nNo" | rofi -dmenu -no-show-icons -p "Clear clipboard history?" -theme-str 'listview {lines: 2;}')" == "Yes" ] ; then
             cliphist wipe
         fi
         ;;

@@ -10,4 +10,4 @@ hyprctl binds -j | jq -r '
       | ((.modmask | mods) as $m | (if $m == "" then "" else $m + " + " end) + .key)
         + "\t" + .description' \
   | column -t -s $'\t' \
-  | rofi -dmenu -i -p "Keybinds" -theme-str 'window {width: 800px;}'
+  | rofi -dmenu -i -no-show-icons -p "Keybinds" -theme-str 'window {width: 800px;}'

@@ -32,7 +32,7 @@ notify() {
 }
 
 main() {
-    choice=$(menu | rofi -dmenu -p "Edit" -theme-str "window {width: 320px;}")
+    choice=$(menu | rofi -dmenu -no-show-icons -p "Edit" -theme-str "window {width: 320px;}")
 
     case $choice in
         "Hyprland")
