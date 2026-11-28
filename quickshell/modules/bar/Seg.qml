@@ -13,11 +13,12 @@ Rectangle {
     property int rightPad: 12
     property alias spacing: row.spacing
     property bool interactive: false
+    property bool round: false // icon-only: a circle with the glyph centered
     signal clicked(var mouse)
     signal wheel(var wheel)
 
     // Whole pixels, so pill edges stay crisp.
-    implicitWidth: Math.ceil(row.implicitWidth) + leftPad + rightPad
+    implicitWidth: round ? implicitHeight : Math.ceil(row.implicitWidth) + leftPad + rightPad
     implicitHeight: Style.barHeight
     radius: height / 2
     color: Colors.alpha(Colors.surface, Style.panelAlpha)
@@ -31,7 +32,7 @@ Rectangle {
     }
     RowLayout {
         id: row
-        x: root.leftPad
+        x: root.round ? Math.round((root.width - width) / 2) : root.leftPad
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
     }

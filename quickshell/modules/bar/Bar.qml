@@ -76,9 +76,8 @@ Item {
         anchors.left: parent.left
         spacing: Style.barGap
         Seg {
+            round: true
             color: root.acc
-            leftPad: 12
-            rightPad: 13
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "System monitor"
@@ -111,6 +110,7 @@ Item {
         x: Math.round((parent.width - width) / 2)
         spacing: Style.barGap
         Seg {
+            round: true
             spacing: 0
             interactive: true
             Accessible.role: Accessible.Button
@@ -128,6 +128,7 @@ Item {
             }
         }
         Seg {
+            round: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Calendar"
@@ -142,6 +143,7 @@ Item {
             ink: root.ink
         }
         Seg {
+            round: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Networks"
@@ -152,6 +154,7 @@ Item {
             }
         }
         Seg {
+            round: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Bluetooth"
@@ -209,6 +212,7 @@ Item {
             }
         }
         Seg {
+            round: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Control center"
@@ -218,9 +222,8 @@ Item {
             }
         }
         Seg {
+            round: true
             color: root.acc
-            leftPad: 12
-            rightPad: 12
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Power"
