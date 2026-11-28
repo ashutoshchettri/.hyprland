@@ -174,6 +174,78 @@ Card {
         value: Audio.volume
         onMoved: v => Audio.setVolume(v)
     }
+    // Output devices: shown when there is more than one.
+    Flow {
+        Layout.fillWidth: true
+        visible: Audio.sinks.length > 1
+        spacing: 6
+        Repeater {
+            model: Audio.sinks
+            delegate: Rectangle {
+                id: chip
+                required property var modelData
+                readonly property bool active: Audio.sink === modelData
+                implicitHeight: 34
+                implicitWidth: chipRow.implicitWidth + 24
+                radius: height / 2
+                color: active ? Colors.primary : chipMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHighest, 0.8) : Colors.alpha(Colors.surfaceContainerHigh, 0.8)
+                Behavior on color { CAnim {} }
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: `Output: ${modelData.description}`
+                Accessible.checked: active
+                RowLayout {
+                    id: chipRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Icon {
+                        text: /bluez|bluetooth/i.test(chip.modelData.name) ? "󰋋" : "󰓃"
+                        font.pixelSize: 14
+                        color: chip.active ? Colors.textOnPrimary : Colors.textVariant
+                    }
+                    StyledText {
+                        text: chip.modelData.nickname || chip.modelData.description
+                        font.pixelSize: 13
+                        color: chip.active ? Colors.textOnPrimary : Colors.text
+                    }
+                }
+                MouseArea {
+                    id: chipMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Audio.setOutput(chip.modelData)
+                }
+            }
+        }
+    }
+
+    // Per-app volume for whatever is playing.
+    Repeater {
+        model: Audio.streams
+        delegate: ColumnLayout {
+            id: app
+            required property var modelData
+            Layout.fillWidth: true
+            spacing: 4
+            StyledText {
+                Layout.leftMargin: 4
+                text: Audio.appName(app.modelData)
+                font.pixelSize: 13
+                color: Colors.textVariant
+            }
+            Slider {
+                Layout.fillWidth: true
+                label: `${Audio.appName(app.modelData)} volume`
+                icon: app.modelData.audio?.muted ? "󰖁" : "󰝚"
+                value: app.modelData.audio?.volume ?? 0
+                onMoved: v => {
+                    if (app.modelData.audio)
+                        app.modelData.audio.volume = v;
+                }
+            }
+        }
+    }
+
     Slider {
         Layout.fillWidth: true
         visible: Brightness.available

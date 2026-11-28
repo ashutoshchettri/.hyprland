@@ -19,6 +19,19 @@ Singleton {
     readonly property bool micMuted: source?.audio?.muted ?? false
     readonly property real micVolume: source?.audio?.volume ?? 0
 
+    // Output devices, and apps currently playing (for the control center).
+    readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+    readonly property var streamNodes: Pipewire.nodes.values.filter(n => n.isStream && n.audio)
+    readonly property var streams: streamNodes.filter(n => n.properties["media.class"] === "Stream/Output/Audio")
+
+    function setOutput(node) {
+        Pipewire.preferredDefaultAudioSink = node;
+    }
+    function appName(node) {
+        const p = node?.properties ?? {};
+        return p["application.name"] || p["media.name"] || node?.name || "App";
+    }
+
     // Pipewire nodes don't expose the active port, so ask pactl (with the default
     // device names above); refreshed on card/server events.
     property bool headphones: false
@@ -48,7 +61,7 @@ Singleton {
     onSinkChanged: portProc.running = true
 
     PwObjectTracker {
-        objects: [root.sink, root.source]
+        objects: [root.sink, root.source, ...root.sinks, ...root.streamNodes]
     }
     Process {
         id: portProc
