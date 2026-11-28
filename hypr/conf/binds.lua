@@ -39,8 +39,7 @@ bind(mod .. " + W",                sh("wallpaper.sh random"), "Random wallpaper"
 bind(mod .. " + SHIFT + W",        sh("wallpaper.sh pick"),   "Pick wallpaper")
 
 -- Session
-bind(mod .. " + X",         sh("wlogout.sh 2"),            "Power menu")
-bind(mod .. " + ALT + X",   sh("wlogout.sh 1"),            "Power menu (alt)")
+bind(mod .. " + X",         sh("power-menu.sh"),           "Power menu")
 bind(mod .. " + SHIFT + L", exec("loginctl lock-session"), "Lock screen")
 bind(mod .. " + CTRL + R",  exec("hyprctl reload && notify-send 'Hyprland' 'Config reloaded'"), "Reload Hyprland")
 bind("CTRL + Escape",       sh("waybar-reload.sh --reload"), "Restart waybar + swaync")
