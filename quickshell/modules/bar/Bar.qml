@@ -152,8 +152,11 @@ Item {
             }
         }
         Island {
+            id: island
             screen: root.screen
-            color: root.isl
+            // Accent (like the power pill) when idle, the island color while audio plays.
+            color: island.playing ? root.isl : root.acc
+            Behavior on color { CAnim {} }
             ink: root.ink
         }
         Seg {

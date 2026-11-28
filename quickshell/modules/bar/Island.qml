@@ -123,9 +123,8 @@ Seg {
 
     BarText {
         color: root.ink
-        text: root.flash || (root.playing && root.track
-            ? `󰝚  ${root.trunc(root.track, 40)}  ·  ${Qt.formatDateTime(clock.date, "hh:mm AP")}`
-            : Qt.formatDateTime(clock.date, "ddd dd · hh:mm AP"))
+        // Always the clock; the playing track lives in the tooltip.
+        text: root.flash || Qt.formatDateTime(clock.date, "ddd dd · hh:mm AP")
     }
     BarText {
         visible: Idle.awake
