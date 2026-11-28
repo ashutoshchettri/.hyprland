@@ -40,7 +40,7 @@ DropPanel {
 
 
     onOpenChanged: if (open)
-        list.positionViewAtBeginning() // the drawer is reused, so start at the connected devices
+        Qt.callLater(list.positionViewAtBeginning) // after layout; the drawer is reused, so start at the connected devices
 
     Binding {
         target: root.adapter

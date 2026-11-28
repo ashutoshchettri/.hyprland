@@ -49,7 +49,7 @@ DropPanel {
         asking = null;
         failure = "";
         if (open)
-            list.positionViewAtBeginning(); // the drawer is reused, so start at the connected network
+            Qt.callLater(list.positionViewAtBeginning); // after layout; the drawer is reused, so start at the connected network
     }
 
     RowLayout {
@@ -181,8 +181,9 @@ DropPanel {
                             elide: Text.ElideRight
                             color: row.modelData.connected ? Colors.textOnPrimaryContainer : Colors.text
                         }
+                        // Always laid out (even when empty) so every row has the same height;
+                        // rows that resize after layout leave the list scrolled past them.
                         StyledText {
-                            visible: text !== ""
                             text: row.busy ? "Connecting…" : row.modelData.connected ? "Connected" : row.modelData.known ? "Saved" : ""
                             font.pixelSize: 14
                             color: Colors.textVariant
