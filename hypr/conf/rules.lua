@@ -8,6 +8,10 @@ hl.window_rule({ match = { class = "^(com.gabm.satty)$" }, float = true, size = 
 hl.window_rule({ match = { class = "^(localsend)$" }, float = true, size = "monitor_w*0.4 monitor_h*0.4" })
 hl.window_rule({ match = { class = "^(org.kde.kcalc)$" }, float = true, size = "monitor_w*0.3 monitor_h*0.55" })
 
+-- foot draws its own translucent background (alpha in the matugen template) with
+-- solid text; keep the window itself opaque so the text doesn't fade too.
+hl.window_rule({ match = { class = term }, opacity = "1.0 override 1.0 override" })
+
 -- Terminals launched by title (see binds.lua)
 hl.window_rule({ match = { class = term, title = "^(floating)$" }, float = true, size = "monitor_w*0.55 monitor_h*0.75" })
 hl.window_rule({ match = { class = term, title = "^(yazi)$" }, float = true, center = true, size = "monitor_w*0.6 monitor_h*0.6" })
