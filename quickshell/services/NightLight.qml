@@ -8,8 +8,9 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    property bool on: false
-    property int temperature: 4500 // K; lower is warmer
+    property bool on: Settings.nightLight
+    property int temperature: Settings.nightTemp // K; lower is warmer
+    onOnChanged: Settings.nightLight = on
     readonly property int minTemp: 2500
     readonly property int maxTemp: 6000
 
@@ -17,8 +18,11 @@ Singleton {
         temperature = Math.round(maxTemp - f * (maxTemp - minTemp));
     }
 
-    onTemperatureChanged: if (on)
-        restart.restart()
+    onTemperatureChanged: {
+        Settings.nightTemp = temperature;
+        if (on)
+            restart.restart();
+    }
 
     Process {
         id: sunset

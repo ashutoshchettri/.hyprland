@@ -9,7 +9,8 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    property bool enabled: true // control center toggle
+    property bool enabled: Settings.visualizer // control center toggle, remembered
+    onEnabledChanged: Settings.visualizer = enabled
     property var values: []
     readonly property bool active: enabled && (Players.active?.isPlaying ?? false)
 

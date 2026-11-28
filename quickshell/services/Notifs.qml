@@ -6,7 +6,8 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    property bool dnd: false
+    property bool dnd: Settings.dnd
+    onDndChanged: Settings.dnd = dnd
     signal received(Notification n)
     // Notifications currently shown as popups. Every notification also stays
     // in `history` until dismissed.
