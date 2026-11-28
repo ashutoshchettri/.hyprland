@@ -7,9 +7,9 @@ Singleton {
     // One font for text and icons: the Nerd Font build carries the glyphs.
     readonly property string font: "JetBrainsMono Nerd Font Propo"
 
-    // Bar segments float barMargin px from the screen edge (= Hyprland gaps_out).
-    // 35 = what the old waybar actually rendered (its 26 px slant glyphs stretched the line).
-    readonly property int barHeight: 35
+    // Bar pills float barMargin px from the screen edge (= Hyprland gaps_out).
+    readonly property int barHeight: 32
+    readonly property int barGap: 6
     readonly property int barMargin: 6
     readonly property int radius: 20
     readonly property int radiusSmall: 12
@@ -19,11 +19,9 @@ Singleton {
     readonly property int iconSize: 16
 
     // Translucency; Hyprland blurs what is behind (layer rule in hypr/conf/rules.lua).
-    // Panels get translucent backgrounds so their text stays solid. The bar is
-    // faded as one layer instead: its slant pieces overlap and would double-blend.
+    // Pills and panels get translucent backgrounds so their text stays solid.
     readonly property real panelAlpha: 0.72 // panel background
     readonly property real cardAlpha: 0.55 // cards and fields on top of a panel
-    readonly property real barOpacity: 0.8
 
     readonly property int animFast: 160
     readonly property int anim: 320

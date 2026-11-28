@@ -7,15 +7,14 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import qs.services
 
-// Floating segmented bar, a port of the old Tidepool waybar (see git history): no background, alternating segments joined by slanted edges,
-// accent caps at both ends. Palette slots map onto the matugen roles.
+// Floating bar of pills: one translucent pill per item, accent pills for the
+// logo and power ends, the island in its own color. Ported from the old
+// Tidepool waybar (see git history); palette slots map onto the matugen roles.
 Item {
     id: root
 
     required property ShellScreen screen
 
-    readonly property color s1: Colors.surface
-    readonly property color s2: Colors.surfaceContainer
     readonly property color acc: Colors.primary
     readonly property color isl: Colors.tertiary
     readonly property color ink: Colors.surface // text on acc / isl
@@ -44,9 +43,6 @@ Item {
     }
 
     implicitHeight: Style.barHeight
-    // One layer, so overlapping slant pieces don't double-blend when translucent.
-    layer.enabled: true
-    opacity: Style.barOpacity
 
     Process {
         id: mouseProc
@@ -74,13 +70,12 @@ Item {
     // ---------- left: logo, workspaces, tray ----------
     Row {
         anchors.left: parent.left
+        spacing: Style.barGap
 
         Seg {
             color: root.acc
-            topLeftRadius: 10
-            bottomLeftRadius: 10
             leftPad: 12
-            rightPad: 6
+            rightPad: 13
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "System monitor"
@@ -91,11 +86,9 @@ Item {
                 color: root.ink
             }
         }
-        Slant { down: true; fromColor: root.acc; toColor: root.s1 }
         Seg {
-            color: root.s1
-            leftPad: 4
-            rightPad: 4
+            leftPad: 6
+            rightPad: 6
             Workspaces {
                 screen: root.screen
                 muted: root.muted
@@ -104,23 +97,17 @@ Item {
                 urgent: root.sandInk
             }
         }
-        Slant { down: true; fromColor: root.s1; toColor: root.s2 }
         Seg {
-            color: root.s2
-            leftPad: SystemTray.items.values.length > 0 ? 9 : 0
-            rightPad: leftPad
+            visible: SystemTray.items.values.length > 0
             Tray {}
         }
-        Slant { down: true; fromColor: root.s2 }
     }
 
     // ---------- center: notifications, island, calendar, network ----------
     Row {
         x: Math.round((parent.width - width) / 2)
-
-        Slant { down: false; toColor: root.s2 }
+        spacing: Style.barGap
         Seg {
-            color: root.s2
             spacing: 0
             interactive: true
             Accessible.role: Accessible.Button
@@ -137,15 +124,12 @@ Item {
                 color: root.sandInk
             }
         }
-        Slant { down: false; fromColor: root.s2; toColor: root.isl }
         Island {
             screen: root.screen
             color: root.isl
             ink: root.ink
         }
-        Slant { down: true; fromColor: root.isl; toColor: root.s1 }
         Seg {
-            color: root.s1
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Calendar"
@@ -154,9 +138,7 @@ Item {
                 text: "󰃭"
             }
         }
-        Slant { down: true; fromColor: root.s1; toColor: root.s2 }
         Seg {
-            color: root.s2
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Networks"
@@ -166,24 +148,19 @@ Item {
                 color: root.wired || root.wifi ? Colors.text : root.muted
             }
         }
-        Slant { down: true; fromColor: root.s2 }
     }
 
     // ---------- right: mouse, volume, mic, backlight, battery, controls, power ----------
     Row {
         anchors.right: parent.right
-
-        Slant { down: false; toColor: root.s1 }
+        spacing: Style.barGap
         Seg {
-            color: root.s1
             BarText {
                 text: root.mouseText
                 color: root.mouseOk ? Colors.text : root.muted
             }
         }
-        Slant { down: false; fromColor: root.s1; toColor: root.s2 }
         Seg {
-            color: root.s2
             interactive: true
             onClicked: e => e.button === Qt.RightButton ? Audio.toggleMute() : Quickshell.execDetached(["pavucontrol"])
             onWheel: e => Audio.setVolume(Audio.volume + root.step(e))
@@ -192,9 +169,7 @@ Item {
                 color: Audio.muted ? root.muted : Colors.text
             }
         }
-        Slant { down: false; fromColor: root.s2; toColor: root.s1 }
         Seg {
-            color: root.s1
             interactive: true
             onClicked: Audio.toggleMic()
             onWheel: e => Audio.setMicVolume(Audio.micVolume + root.step(e))
@@ -203,9 +178,7 @@ Item {
                 color: Audio.micMuted ? root.muted : Colors.text
             }
         }
-        Slant { down: false; fromColor: root.s1; toColor: root.s2 }
         Seg {
-            color: root.s2
             interactive: true
             onWheel: e => {
                 Brightness.set(Brightness.value + root.step(e));
@@ -215,18 +188,14 @@ Item {
                 text: `${["󰃞", "󰃟", "󰃠"][Math.min(2, Math.floor(Brightness.raw * 3))]} ${Math.round(Brightness.raw * 100)}%`
             }
         }
-        Slant { down: false; fromColor: root.s2; toColor: root.s1 }
         Seg {
-            color: root.s1
             visible: root.battery?.isLaptopBattery ?? false
             BarText {
                 text: `${root.charging ? "󰂄" : root.plugged ? "󰚥" : ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"][Math.min(5, Math.floor(root.level * 6))]} ${Math.round(root.level * 100)}%`
                 color: root.charging || root.plugged ? root.tealInk : root.level <= 0.15 ? root.redInk : root.level <= 0.30 ? root.sandInk : Colors.text
             }
         }
-        Slant { down: false; fromColor: root.s1; toColor: root.s2 }
         Seg {
-            color: root.s2
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Control center"
@@ -235,12 +204,9 @@ Item {
                 text: "󰒓"
             }
         }
-        Slant { down: false; fromColor: root.s2; toColor: root.acc }
         Seg {
             color: root.acc
-            topRightRadius: 10
-            bottomRightRadius: 10
-            leftPad: 6
+            leftPad: 12
             rightPad: 12
             interactive: true
             Accessible.role: Accessible.Button

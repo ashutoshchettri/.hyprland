@@ -1,23 +1,34 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.services
+import qs.components
 
-// One bar segment (a waybar "module"): flat block of color, 9 px side padding.
+// One pill on the bar. Translucent by default (Hyprland blurs behind it); text
+// stays solid. Interactive pills light up on hover.
 Rectangle {
     id: root
 
     default property alias content: row.data
-    property int leftPad: 9
-    property int rightPad: 9
+    property int leftPad: 12
+    property int rightPad: 12
     property alias spacing: row.spacing
     property bool interactive: false
     signal clicked(var mouse)
     signal wheel(var wheel)
 
-    // Whole pixels, so neighbouring segments never leave an anti-aliased seam.
+    // Whole pixels, so pill edges stay crisp.
     implicitWidth: Math.ceil(row.implicitWidth) + leftPad + rightPad
     implicitHeight: Style.barHeight
+    radius: height / 2
+    color: Colors.alpha(Colors.surface, Style.panelAlpha)
 
+    Rectangle {
+        anchors.fill: parent
+        radius: parent.radius
+        color: Colors.text
+        opacity: root.interactive && mouse.containsMouse ? 0.08 : 0
+        Behavior on opacity { Anim { duration: Style.animFast } }
+    }
     RowLayout {
         id: row
         x: root.leftPad
@@ -25,8 +36,10 @@ Rectangle {
         spacing: 6
     }
     MouseArea {
+        id: mouse
         anchors.fill: parent
         enabled: root.interactive
+        hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
         onClicked: e => root.clicked(e)
