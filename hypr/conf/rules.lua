@@ -27,4 +27,4 @@ hl.layer_rule({ match = { namespace = "^rofi$" }, blur = true, xray = true, igno
 
 -- Quickshell bar and panels are slightly translucent; blur what is behind them.
 -- ignore_alpha skips the transparent gaps and anti-aliased edges around each shape.
-hl.layer_rule({ match = { namespace = "^qs-" }, blur = true, ignore_alpha = 0.5 })
+hl.layer_rule({ match = { namespace = "^qs-.*$" }, blur = true, ignore_alpha = 0.5 })
