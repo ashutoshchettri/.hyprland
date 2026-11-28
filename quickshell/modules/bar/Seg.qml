@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.services
 import qs.components
 
@@ -14,6 +15,7 @@ Rectangle {
     property alias spacing: row.spacing
     property bool interactive: false
     property bool round: false // icon-only: a circle with the glyph centered
+    property string tooltip: "" // shown under the pill after a short hover
     signal clicked(var mouse)
     signal wheel(var wheel)
 
@@ -39,11 +41,53 @@ Rectangle {
     MouseArea {
         id: mouse
         anchors.fill: parent
-        enabled: root.interactive
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: root.interactive ? (Qt.LeftButton | Qt.RightButton | Qt.MiddleButton) : Qt.NoButton
+        cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onContainsMouseChanged: containsMouse && root.tooltip ? tipDelay.restart() : (tipDelay.stop(), tip.visible = false)
+        onPressed: tip.visible = false
         onClicked: e => root.clicked(e)
         onWheel: e => root.wheel(e)
+    }
+
+    Timer {
+        id: tipDelay
+        interval: 500
+        onTriggered: {
+            tip.visible = mouse.containsMouse;
+            tipHide.restart();
+        }
+    }
+    // Safety net: never leave a tooltip up if a hover-leave gets lost.
+    Timer {
+        id: tipHide
+        interval: 4000
+        onTriggered: tip.visible = false
+    }
+    PopupWindow {
+        id: tip
+        anchor.item: root
+        anchor.edges: Edges.Bottom
+        anchor.gravity: Edges.Bottom
+        anchor.margins.top: 8
+        implicitWidth: tipText.implicitWidth + 24
+        implicitHeight: tipText.implicitHeight + 14
+        color: "transparent"
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Style.radiusSmall
+            // Pop-ups aren't blurred by Hyprland, so keep this nearly opaque.
+            color: Colors.alpha(Colors.surfaceContainer, 0.95)
+            border.width: 1
+            border.color: Colors.surfaceContainerHighest
+            StyledText {
+                id: tipText
+                anchors.centerIn: parent
+                text: root.tooltip
+                font.pixelSize: 13
+                textFormat: Text.PlainText
+            }
+        }
     }
 }

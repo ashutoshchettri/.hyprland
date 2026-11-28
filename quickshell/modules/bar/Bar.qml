@@ -29,7 +29,9 @@ Item {
     readonly property var devices: Networking.devices.values
     readonly property var wifi: devices.find(d => d.type === DeviceType.Wifi && d.connected) ?? null
     readonly property bool wired: devices.some(d => d.type === DeviceType.Wired && d.connected)
-    readonly property real signal: wifi?.networks.values.find(n => n.connected)?.signalStrength ?? 0
+    readonly property var network: wifi?.networks.values.find(n => n.connected) ?? null
+    readonly property real signal: network?.signalStrength ?? 0
+    readonly property string networkName: network?.name ?? "Wi-Fi"
     // bluetooth
     readonly property bool btOn: Bluetooth.defaultAdapter?.enabled ?? false
     readonly property int btConnected: Bluetooth.devices.values.filter(d => d.connected).length
@@ -38,8 +40,16 @@ Item {
     readonly property real level: battery?.percentage ?? 0
     readonly property bool charging: battery?.state === UPowerDeviceState.Charging
     readonly property bool plugged: battery?.state === UPowerDeviceState.FullyCharged || battery?.state === UPowerDeviceState.PendingCharge
+    readonly property string batteryTip: {
+        const pct = `${Math.round(level * 100)}%`;
+        const t = s => s > 0 ? ` · ${Math.floor(s / 3600)}h ${Math.round(s % 3600 / 60)}m` : "";
+        return charging ? `Charging ${pct}${t(battery.timeToFull)} to full`
+            : plugged ? `Plugged in ${pct}`
+            : `On battery ${pct}${t(battery.timeToEmpty)} left`;
+    }
     // mouse battery (VXE via atkctl), polled like the waybar module
     property string mouseText: "󰍽 --"
+    property string mouseTip: "Mouse battery"
     property bool mouseOk: false
 
     function step(e) {
@@ -57,6 +67,7 @@ Item {
                     const j = JSON.parse(text);
                     root.mouseText = j.text;
                     root.mouseOk = j.class !== "unavailable";
+                    root.mouseTip = j.tooltip || "Mouse battery";
                 } catch (e) {
                     console.warn(`mouse-battery.sh: unreadable output: ${e}`);
                 }
@@ -76,6 +87,7 @@ Item {
         anchors.left: parent.left
         spacing: Style.barGap
         Seg {
+            tooltip: "System monitor  ·  right-click: yazi"
             round: true
             color: root.acc
             interactive: true
@@ -89,6 +101,7 @@ Item {
             }
         }
         Seg {
+            tooltip: "Workspaces"
             leftPad: 6
             rightPad: 6
             Workspaces {
@@ -110,6 +123,7 @@ Item {
         x: Math.round((parent.width - width) / 2)
         spacing: Style.barGap
         Seg {
+            tooltip: `${Notifs.history.length || "No"} notification${Notifs.history.length === 1 ? "" : "s"}${Notifs.dnd ? "  ·  silent" : ""}  ·  right-click: silent`
             round: true
             spacing: 0
             interactive: true
@@ -128,6 +142,7 @@ Item {
             }
         }
         Seg {
+            tooltip: "Calendar"
             round: true
             interactive: true
             Accessible.role: Accessible.Button
@@ -143,6 +158,7 @@ Item {
             ink: root.ink
         }
         Seg {
+            tooltip: root.wired ? "Wired connection" : root.wifi ? `${root.networkName}  ·  ${Math.round(root.signal * 100)}%` : "Disconnected"
             round: true
             interactive: true
             Accessible.role: Accessible.Button
@@ -154,6 +170,7 @@ Item {
             }
         }
         Seg {
+            tooltip: !root.btOn ? "Bluetooth off" : root.btConnected > 0 ? Bluetooth.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : "Bluetooth on  ·  no devices"
             round: true
             interactive: true
             Accessible.role: Accessible.Button
@@ -171,12 +188,14 @@ Item {
         anchors.right: parent.right
         spacing: Style.barGap
         Seg {
+            tooltip: root.mouseTip
             BarText {
                 text: root.mouseText
                 color: root.mouseOk ? Colors.text : root.muted
             }
         }
         Seg {
+            tooltip: `${Audio.sink?.description ?? "Output"}  ·  ${Audio.muted ? "muted" : Math.round(Audio.volume * 100) + "%"}  ·  scroll to adjust`
             interactive: true
             onClicked: e => e.button === Qt.RightButton ? Audio.toggleMute() : Quickshell.execDetached(["pavucontrol"])
             onWheel: e => Audio.setVolume(Audio.volume + root.step(e))
@@ -186,6 +205,7 @@ Item {
             }
         }
         Seg {
+            tooltip: `${Audio.source?.description ?? "Microphone"}  ·  ${Audio.micMuted ? "muted" : Math.round(Audio.micVolume * 100) + "%"}`
             interactive: true
             onClicked: Audio.toggleMic()
             onWheel: e => Audio.setMicVolume(Audio.micVolume + root.step(e))
@@ -195,6 +215,7 @@ Item {
             }
         }
         Seg {
+            tooltip: `Brightness ${Math.round(Brightness.raw * 100)}%  ·  scroll to adjust`
             interactive: true
             onWheel: e => {
                 Brightness.set(Brightness.value + root.step(e));
@@ -205,6 +226,7 @@ Item {
             }
         }
         Seg {
+            tooltip: root.batteryTip
             visible: root.battery?.isLaptopBattery ?? false
             BarText {
                 text: `${root.charging ? "󰂄" : root.plugged ? "󰚥" : ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"][Math.min(5, Math.floor(root.level * 6))]} ${Math.round(root.level * 100)}%`
@@ -212,6 +234,7 @@ Item {
             }
         }
         Seg {
+            tooltip: "Control center"
             round: true
             interactive: true
             Accessible.role: Accessible.Button
@@ -222,6 +245,7 @@ Item {
             }
         }
         Seg {
+            tooltip: "Power"
             round: true
             color: root.acc
             interactive: true
