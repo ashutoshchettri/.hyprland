@@ -94,7 +94,7 @@ Item {
         id: panelRect
 
         anchors.centerIn: parent
-        width: 660
+        width: 825
         height: content.implicitHeight + Style.padding * 2
         visible: opacity > 0
         opacity: root.open ? 1 : 0
@@ -119,7 +119,7 @@ Item {
             ListView {
                 id: list
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(count, 8) * 52
+                Layout.preferredHeight: Math.min(count, 8) * 65
                 visible: !root.wallpapers && count > 0
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -136,7 +136,7 @@ Item {
                     required property DesktopEntry modelData
                     required property int index
                     width: list.width
-                    height: 52
+                    height: 65
                     Accessible.role: Accessible.ListItem
                     Accessible.name: modelData.name
 
@@ -146,7 +146,7 @@ Item {
                         anchors.rightMargin: 12
                         spacing: 12
                         IconImage {
-                            implicitSize: 32
+                            implicitSize: 40
                             source: Quickshell.iconPath(app.modelData.icon, "application-x-executable")
                             asynchronous: true
                         }
@@ -163,7 +163,7 @@ Item {
                                 visible: text !== ""
                                 text: app.modelData.comment || app.modelData.genericName
                                 color: Colors.textVariant
-                                font.pixelSize: 11
+                                font.pixelSize: 14
                                 elide: Text.ElideRight
                             }
                         }
@@ -208,7 +208,7 @@ Item {
                         Image {
                             anchors.fill: parent
                             source: `file://${wall.modelData}`
-                            sourceSize.width: 320
+                            sourceSize.width: 400
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }
@@ -242,7 +242,7 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: 46
+                implicitHeight: 58
                 radius: height / 2
                 color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
 
@@ -253,7 +253,7 @@ Item {
                     spacing: 12
 
                     Icon {
-                        text: root.wallpapers ? "󰸉" : ""
+                        text: root.wallpapers ? "󰸉" : "󰍉"
                         color: Colors.primary
                     }
                     TextInput {
@@ -263,7 +263,7 @@ Item {
                         selectionColor: Colors.primary
                         selectedTextColor: Colors.textOnPrimary
                         font.family: Style.font
-                        font.pixelSize: 14
+                        font.pixelSize: 18
                         clip: true
                         Accessible.role: Accessible.EditableText
                         Accessible.name: root.wallpapers ? "Search wallpapers" : "Search apps"
@@ -308,19 +308,19 @@ Item {
                             visible: search.text === ""
                             text: root.wallpapers ? "Search wallpapers" : "Search apps"
                             color: Colors.outline
-                            font.pixelSize: 14
+                            font.pixelSize: 18
                         }
                     }
                     Rectangle {
-                        implicitHeight: 30
+                        implicitHeight: 38
                         implicitWidth: modeLabel.implicitWidth + 20
-                        radius: 15
+                        radius: 19
                         color: Colors.secondaryContainer
                         StyledText {
                             id: modeLabel
                             anchors.centerIn: parent
                             text: root.wallpapers ? "Tab · Apps" : "Tab · Wallpapers"
-                            font.pixelSize: 11
+                            font.pixelSize: 14
                             color: Colors.textOnSecondaryContainer
                         }
                         MouseArea {

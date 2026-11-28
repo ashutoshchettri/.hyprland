@@ -114,7 +114,7 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         // Fixed size: resizing a layer surface every animation frame stutters.
         implicitWidth: launcher.panel.width
-        implicitHeight: 600
+        implicitHeight: 720
         visible: launcher.open || launcher.panel.visible
         color: "transparent"
         mask: Region { item: launcher.panel }
@@ -151,7 +151,7 @@ Scope {
         screen: root.modelData
         anchors.right: true
         exclusionMode: ExclusionMode.Ignore
-        implicitWidth: 56
+        implicitWidth: 70
         implicitHeight: osd.implicitHeight
         visible: osd.shown || osd.panel.visible
         color: "transparent"

@@ -71,8 +71,8 @@ Item {
         id: panelRect
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: root.shown ? 56 : 0
-        height: 220
+        width: root.shown ? 70 : 0
+        height: 275
         visible: width > 0
         clip: true
         color: Colors.alpha(Colors.surface, Style.panelAlpha)
@@ -82,7 +82,7 @@ Item {
 
         ColumnLayout {
             anchors.left: parent.left
-            width: 56
+            width: 70
             height: parent.height
             spacing: 10
 
@@ -90,20 +90,20 @@ Item {
                 Layout.topMargin: 14
                 Layout.alignment: Qt.AlignHCenter
                 text: Math.round(root.value * 100)
-                font.pixelSize: 12
+                font.pixelSize: 15
                 font.weight: Font.DemiBold
             }
             Rectangle {
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: 28
-                radius: 14
+                implicitWidth: 35
+                radius: 18
                 color: Colors.surfaceContainerHighest
                 Rectangle {
                     anchors.bottom: parent.bottom
                     width: parent.width
                     height: Math.max(width, parent.height * Math.min(1, root.value))
-                    radius: 14
+                    radius: 18
                     color: root.kind === "volume" && Audio.muted ? Colors.outline : Colors.primary
                     Behavior on height { Anim { duration: Style.animFast } }
                 }
