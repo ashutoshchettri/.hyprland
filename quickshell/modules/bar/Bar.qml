@@ -236,14 +236,18 @@ Item {
             }
         }
         Seg {
-            tooltip: "Control center"
+            tooltip: Recorder.recording ? `Recording ${Recorder.clock}  ·  stop it in the control center` : "Control center"
             round: true
             interactive: true
+            // Red while a screen recording runs.
+            color: Recorder.recording ? root.redInk : Colors.alpha(Colors.surface, Style.panelAlpha)
+            Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Control center"
             onClicked: Visibility.toggle("control", root.screen)
             BarText {
                 text: "󰒓"
+                color: Recorder.recording ? Colors.textOnError : Colors.text
             }
         }
         Seg {

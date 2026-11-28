@@ -91,6 +91,12 @@ Card {
             onClicked: NightLight.on = !NightLight.on
         }
         Toggle {
+            icon: Recorder.recording ? "󰻃" : "󰑋"
+            label: Recorder.recording ? `Stop  ${Recorder.clock}` : "Record"
+            on: Recorder.recording
+            onClicked: Recorder.toggle()
+        }
+        Toggle {
             Layout.columnSpan: 2
             icon: "󰅶"
             label: Idle.awake ? "Keeping awake" : "Keep awake"
