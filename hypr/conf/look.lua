@@ -1,5 +1,5 @@
 -- Minimal and fast: no borders, no shadows, short animations.
--- Light frosted blur behind every translucent surface: windows, foot, rofi and the Quickshell layers (see rules.lua).
+-- Light frosted blur behind every translucent surface: windows, foot and the Quickshell layers (see rules.lua).
 hl.config({
     general = {
         gaps_in     = 3,

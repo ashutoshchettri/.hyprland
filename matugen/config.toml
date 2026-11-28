@@ -10,7 +10,3 @@ output_path = '~/.local/state/matugen/foot.ini'
 [templates.hyprlock]
 input_path = '~/.config/matugen/templates/hyprlock.conf'
 output_path = '~/.local/state/matugen/hyprlock.conf'
-
-[templates.rofi]
-input_path = '~/.config/matugen/templates/rofi.rasi'
-output_path = '~/.local/state/matugen/rofi.rasi'

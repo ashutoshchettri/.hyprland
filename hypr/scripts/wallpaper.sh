@@ -4,7 +4,7 @@
 #   random         pick a random wallpaper
 #   set <file>     apply a specific image (used by the Quickshell launcher)
 # Every change also regenerates colors with matugen: the Quickshell JSON plus the
-# foot, hyprlock and rofi templates in ~/.config/matugen.
+# foot and hyprlock templates in ~/.config/matugen.
 
 wall_dir="$HOME/Pictures/Wallpapers"
 current="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/current_wallpaper"
