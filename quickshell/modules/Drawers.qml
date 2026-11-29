@@ -13,6 +13,7 @@ import qs.modules.menus
 import qs.modules.network
 import qs.modules.notifications
 import qs.modules.osd
+import qs.modules.overview
 import qs.modules.power
 import qs.modules.sysmon
 
@@ -31,7 +32,7 @@ Scope {
 
     // Clicks on the bar or an open drawer keep it open; anything else closes it.
     HyprlandFocusGrab {
-        windows: [barWin, dashWin, calendarWin, notifWin, controlWin, networkWin, bluetoothWin, powerWin, sysmonWin, screenshotWin, editWin, launcherWin]
+        windows: [barWin, dashWin, calendarWin, notifWin, controlWin, networkWin, bluetoothWin, powerWin, sysmonWin, screenshotWin, editWin, overviewWin, launcherWin]
         active: root.drawerOpen
         onCleared: Visibility.closeAll()
     }
@@ -105,6 +106,13 @@ Scope {
         name: "power"
         alignRight: true
         PowerMenu {}
+    }
+    DrawerWindow {
+        id: overviewWin
+        screen: root.modelData
+        name: "overview"
+        centered: true
+        Overview {}
     }
     DrawerWindow {
         id: screenshotWin

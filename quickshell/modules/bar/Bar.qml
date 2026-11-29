@@ -105,7 +105,13 @@ Item {
             }
         }
         Seg {
-            tooltip: "Workspaces"
+            tooltip: "Workspaces  ·  right-click: overview"
+            interactive: true
+            buttons: Qt.RightButton // left clicks go through to the workspace numbers
+            onClicked: e => {
+                if (e.button === Qt.RightButton)
+                    Visibility.toggle("overview", root.screen);
+            }
             leftPad: 6
             rightPad: 6
             Workspaces {

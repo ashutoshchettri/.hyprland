@@ -15,6 +15,7 @@ Rectangle {
     property int rightPad: 12
     property alias spacing: row.spacing
     property bool interactive: false
+    property int buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton // which clicks the pill takes
     property bool round: false // icon-only: a fixed-width pill with the glyph centered
     property int iconPillExtra: 12 // extra width that makes icon-only pills capsules, not circles
     property string tooltip: "" // shown under the pill after a short hover
@@ -53,7 +54,7 @@ Rectangle {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: root.interactive ? (Qt.LeftButton | Qt.RightButton | Qt.MiddleButton) : Qt.NoButton
+        acceptedButtons: root.interactive ? root.buttons : Qt.NoButton
         cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
         onContainsMouseChanged: containsMouse && root.tooltip ? tipDelay.restart() : (tipDelay.stop(), tip.visible = false)
         onPressed: tip.visible = false
