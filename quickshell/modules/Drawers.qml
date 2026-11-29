@@ -42,9 +42,10 @@ Scope {
         anchors.top: true
         anchors.left: true
         anchors.right: true
-        implicitHeight: Style.barHeight + Style.barMargin
-        exclusiveZone: Style.barHeight + Style.barMargin
-        color: "transparent"
+        implicitHeight: Style.barHeight + Style.barMargin * 2
+        exclusiveZone: Style.barHeight + Style.barMargin * 2
+        // Solid band the drawers grow out of; same colour as the drawers.
+        color: Colors.alpha(Colors.surface, Style.panelAlpha)
         WlrLayershell.namespace: "qs-bar"
 
         IdleInhibitor {

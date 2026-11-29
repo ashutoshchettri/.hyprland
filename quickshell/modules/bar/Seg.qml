@@ -31,7 +31,7 @@ Rectangle {
     implicitWidth: round ? root.pillSize + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
     implicitHeight: root.pillSize
     radius: height / 2
-    color: Colors.alpha(Colors.surface, Style.panelAlpha)
+    color: Colors.alpha(Colors.surfaceContainerHigh, 0.7) // raised off the bar band
 
     Rectangle {
         anchors.fill: parent

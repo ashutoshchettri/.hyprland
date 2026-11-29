@@ -24,8 +24,9 @@ PanelWindow {
     anchors.left: alignLeft
     anchors.right: alignRight
     margins.top: centered ? Style.barMargin : 0 // touch the bar's bottom edge
-    margins.left: Style.barMargin
-    margins.right: Style.barMargin
+    // Edge drawers sit flush with the screen edge, the OSD way.
+    margins.left: 0
+    margins.right: 0
     // Auto would reserve its height and push windows down; centered menus sit over everything.
     exclusionMode: centered ? ExclusionMode.Ignore : ExclusionMode.Normal
     implicitWidth: panel.implicitWidth
@@ -40,6 +41,16 @@ PanelWindow {
     onPanelChanged: {
         panel.parent = contentItem;
         panel.anchors.fill = contentItem;
+    }
+    Binding {
+        target: root.panel
+        property: "edgeLeft"
+        value: root.alignLeft
+    }
+    Binding {
+        target: root.panel
+        property: "edgeRight"
+        value: root.alignRight
     }
     // A freshly mapped window needs ~20-30 ms to draw its first frame; starting
     // the animation at once made the first visible frame jump to ~27%. So the
