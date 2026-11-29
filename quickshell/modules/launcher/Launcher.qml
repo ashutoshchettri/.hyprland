@@ -158,6 +158,12 @@ Item {
             items[list.currentIndex].run();
         }
     }
+    // New results (typing, mode switch) select the first one. Deferred: the
+    // views update their models after this, and a filtered ListView otherwise
+    // keeps its selection on the last row.
+    onItemsChanged: Qt.callLater(() => list.currentIndex = 0)
+    onWallsChanged: Qt.callLater(() => grid.currentIndex = 0)
+
     function reset() {
         search.text = "";
         list.currentIndex = 0;
@@ -517,10 +523,6 @@ Item {
                         Accessible.role: Accessible.EditableText
                         Accessible.name: root.current.hint
 
-                        onTextChanged: {
-                            list.currentIndex = 0;
-                            grid.currentIndex = 0;
-                        }
                         Keys.onPressed: e => {
                             switch (e.key) {
                             case Qt.Key_Escape:
