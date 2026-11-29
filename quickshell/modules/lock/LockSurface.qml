@@ -254,21 +254,33 @@ WlSessionLockSurface {
                 visible: Players.active?.lengthSupported ?? false
                 spacing: 4
                 Rectangle {
+                    id: track
+                    readonly property real frac: seek.pressed ? Math.max(0, Math.min(1, (seek.mouseX + seek.anchors.margins) / width)) : Players.active?.length > 0 ? Math.min(1, Players.active.position / Players.active.length) : 0
                     Layout.fillWidth: true
-                    implicitHeight: 4
-                    radius: 2
+                    implicitHeight: seek.containsMouse || seek.pressed ? 6 : 4
+                    radius: height / 2
                     color: Colors.alpha(Colors.text, 0.2)
                     Rectangle {
                         height: parent.height
-                        radius: 2
+                        radius: height / 2
                         color: Colors.primary
-                        width: Players.active?.length > 0 ? parent.width * Math.min(1, Players.active.position / Players.active.length) : 0
+                        width: parent.width * track.frac
+                    }
+                    // Click or drag to seek; the jump happens on release.
+                    MouseArea {
+                        id: seek
+                        anchors.fill: parent
+                        anchors.margins: -8 // easier to hit than the 4 px bar
+                        enabled: Players.active?.canSeek ?? false
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onReleased: Players.active.position = track.frac * Players.active.length
                     }
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     StyledText {
-                        text: root.fmt(Players.active?.position ?? 0)
+                        text: root.fmt(seek.pressed ? track.frac * Players.active.length : Players.active?.position ?? 0)
                         color: Colors.textVariant
                         font.pixelSize: 13
                     }
