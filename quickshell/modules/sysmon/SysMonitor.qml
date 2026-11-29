@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.UPower
 import qs.services
 import qs.components
 
@@ -25,6 +26,7 @@ DropPanel {
         property string label
         property string value
         property real fraction
+        property bool warn: fraction > 0.85
         Layout.fillWidth: true
         spacing: 6
 
@@ -54,7 +56,7 @@ DropPanel {
                 height: parent.height
                 radius: 4
                 width: parent.width * Math.max(0, Math.min(1, stat.fraction))
-                color: stat.fraction > 0.85 ? Colors.error : Colors.primary
+                color: stat.warn ? Colors.error : Colors.primary
                 Behavior on width { Anim {} }
             }
         }
@@ -120,6 +122,21 @@ DropPanel {
         label: "Disk /"
         value: `${root.gib(SysStats.diskUsed)} / ${root.gib(SysStats.diskTotal)} GiB`
         fraction: SysStats.diskTotal > 0 ? SysStats.diskUsed / SysStats.diskTotal : 0
+    }
+    Stat {
+        readonly property var bat: UPower.displayDevice
+        readonly property bool charging: bat?.state === UPowerDeviceState.Charging
+        visible: bat?.isLaptopBattery ?? false
+        icon: charging ? "󰂄" : "󰁹"
+        label: "Battery"
+        value: {
+            const pct = `${Math.round((bat?.percentage ?? 0) * 100)}%`;
+            const s = charging ? bat.timeToFull : bat?.timeToEmpty ?? 0;
+            const plugged = bat?.state === UPowerDeviceState.PendingCharge || bat?.state === UPowerDeviceState.FullyCharged;
+            return s > 0 ? `${pct}  ·  ${root.since(s)} ${charging ? "to full" : "left"}` : plugged ? `${pct}  ·  plugged in` : pct;
+        }
+        fraction: bat?.percentage ?? 0
+        warn: !charging && fraction <= 0.15
     }
 
     RowLayout {

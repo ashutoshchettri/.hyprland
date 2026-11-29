@@ -47,7 +47,7 @@ Item {
     readonly property bool plugged: battery?.state === UPowerDeviceState.FullyCharged || battery?.state === UPowerDeviceState.PendingCharge
     readonly property string batteryTip: {
         const pct = `${Math.round(level * 100)}%`;
-        const t = s => s > 0 ? ` · ${Math.floor(s / 3600)}h ${Math.round(s % 3600 / 60)}m` : "";
+        const t = s => s > 0 ? ` · ${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m` : "";
         return charging ? `Charging ${pct}${t(battery.timeToFull)} to full`
             : plugged ? `Plugged in ${pct}`
             : `On battery ${pct}${t(battery.timeToEmpty)} left`;
