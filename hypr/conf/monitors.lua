@@ -12,3 +12,11 @@ hl.monitor({
     position = "1920x0",
     scale    = "1",
 })
+
+-- Any other monitor (another machine, a projector): its preferred mode, placed automatically.
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto",
+    scale    = "auto",
+})
