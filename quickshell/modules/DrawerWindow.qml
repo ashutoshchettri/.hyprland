@@ -4,7 +4,8 @@ import Quickshell.Wayland
 import qs.services
 import qs.components
 
-// Layer surface for one DropPanel drawer, hanging under the bar. Mapped only
+// Layer surface for one DropPanel drawer, flush under the bar (centered ones
+// float mid-screen). Mapped only
 // while the panel is visible; open while Visibility.current === name on this
 // screen. Keyboard focus is OnDemand: Exclusive makes Hyprland clear the
 // focus grab the moment it activates.
@@ -22,7 +23,7 @@ PanelWindow {
     anchors.top: !centered
     anchors.left: alignLeft
     anchors.right: alignRight
-    margins.top: Style.barMargin
+    margins.top: centered ? Style.barMargin : 0 // touch the bar's bottom edge
     margins.left: Style.barMargin
     margins.right: Style.barMargin
     // Auto would reserve its height and push windows down; centered menus sit over everything.
