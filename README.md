@@ -7,10 +7,10 @@ Hyprland desktop with a hand-built [Quickshell](https://quickshell.org) shell: a
 ## Features
 
 - **Bar**: one pill per item: workspaces, tray, clock island with a music visualizer, network, Bluetooth, volume, mic, brightness, battery, control center and power. Pills change color for state (unread notifications, Bluetooth connected, recording).
-- **Panels**: each bar item opens its own panel: dashboard, calendar, notifications, control center, Wi-Fi list, Bluetooth devices, power menu and system monitor. They open with Material 3 motion.
-- **Dashboard**: profile, weather, clock and the current song, with blurred album art and a seekable progress bar.
+- **Panels**: each bar item opens its own panel: dashboard, notifications, control center, Wi-Fi list, Bluetooth devices, power menu and system monitor; a clipboard button opens clipboard history. They open with Material 3 motion.
+- **Dashboard**: large clock, date and weather beside a month calendar. While music plays, a strip with the blurred album art, visualizer, seekable progress bar and controls appears along the bottom; with nothing playing it is gone.
 - **Control center**: toggles for Wi-Fi, Bluetooth, silent mode, mic, night light, screen recording, keep awake and visualizer. Power profiles, volume with output switching and per-app volume, and brightness.
-- **Launcher**: apps, open windows, clipboard history, emoji, keybind help and a wallpaper picker.
+- **Launcher**: app icon grid and a wallpaper carousel; open windows, clipboard history, emoji and keybind help each open on their own key.
 - **Lock screen**: large clock, weather, now playing with controls and visualizer, password through PAM.
 - **Theming**: picking a wallpaper recolors the shell, the terminal (foot) and the fallback lock screen.
 - **Also**: notification popups with inline reply, volume and brightness OSD, polkit dialog, screenshot and edit menus, workspace overview, battery warnings.
@@ -23,8 +23,8 @@ Hyprland desktop with a hand-built [Quickshell](https://quickshell.org) shell: a
 | Lock screen | Control center |
 | ![Launcher](docs/screenshots/launcher.jpg) | ![Wallpaper picker](docs/screenshots/wallpapers.jpg) |
 | Launcher | Wallpaper picker |
-| ![System monitor](docs/screenshots/sysmon.jpg) | ![Calendar](docs/screenshots/calendar.jpg) |
-| System monitor | Calendar |
+| ![System monitor](docs/screenshots/sysmon.jpg) | ![Bar](docs/screenshots/desktop.jpg) |
+| System monitor | Bar |
 | ![Notifications](docs/screenshots/notifications.jpg) | ![Power menu](docs/screenshots/power.jpg) |
 | Notifications | Power menu |
 
@@ -51,7 +51,7 @@ Running it again skips finished steps. Afterwards, log out and pick Hyprland at 
 - **Monitors**: set yours in `hypr/conf/monitors.lua`. Unknown screens get their preferred mode.
 - **Apps**: `SUPER+B` opens firefox, `SUPER+E` nemo and `SUPER+C` code. Install them or change `hypr/conf/binds.lua`.
 - **Wallpapers**: put images in `~/Pictures/Wallpapers` and pick one with `SUPER+SHIFT+W`.
-- **Profile picture**: put an image at `~/.face`, or choose one from the dashboard.
+- **Profile picture** (lock screen): put an image at `~/.face`, or pick one with `qs ipc call launcher avatar`.
 
 ## Keybinds
 
