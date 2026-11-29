@@ -4,8 +4,7 @@ import Quickshell.Wayland
 import qs.services
 import qs.components
 
-// Layer surface for one DropPanel drawer, flush under the bar (centered ones
-// float mid-screen). Mapped only
+// Layer surface for one DropPanel drawer, hanging under the bar. Mapped only
 // while the panel is visible; open while Visibility.current === name on this
 // screen. Keyboard focus is OnDemand: Exclusive makes Hyprland clear the
 // focus grab the moment it activates.
@@ -23,10 +22,9 @@ PanelWindow {
     anchors.top: !centered
     anchors.left: alignLeft
     anchors.right: alignRight
-    margins.top: centered ? Style.barMargin : 0 // touch the bar's bottom edge
-    // Edge drawers sit flush with the screen edge, the OSD way.
-    margins.left: 0
-    margins.right: 0
+    margins.top: Style.barMargin
+    margins.left: Style.barMargin
+    margins.right: Style.barMargin
     // Auto would reserve its height and push windows down; centered menus sit over everything.
     exclusionMode: centered ? ExclusionMode.Ignore : ExclusionMode.Normal
     implicitWidth: panel.implicitWidth
@@ -41,16 +39,6 @@ PanelWindow {
     onPanelChanged: {
         panel.parent = contentItem;
         panel.anchors.fill = contentItem;
-    }
-    Binding {
-        target: root.panel
-        property: "edgeLeft"
-        value: root.alignLeft
-    }
-    Binding {
-        target: root.panel
-        property: "edgeRight"
-        value: root.alignRight
     }
     // A freshly mapped window needs ~20-30 ms to draw its first frame; starting
     // the animation at once made the first visible frame jump to ~27%. So the

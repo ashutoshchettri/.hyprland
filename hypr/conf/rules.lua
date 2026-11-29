@@ -28,8 +28,6 @@ hl.window_rule({ match = { class = "^(com.obsproject.Studio)$" }, workspace = "3
 -- no_anim: Quickshell animates its own panels; Hyprland's layer fade on top made
 -- every open/close run two mismatched animations.
 hl.layer_rule({ match = { namespace = "^qs-.*$" }, blur = true, ignore_alpha = 0.5, no_anim = true })
--- xray: blur only the wallpaper, not the windows behind. The bar only ever sits over the
--- wallpaper, so the drawers growing out of it must see the same backdrop or the same
--- colour comes out lighter on the bar than on the drawer. Also cheaper: the wallpaper
--- blur is cached instead of redone on every redraw (clock, island, visualizer).
-hl.layer_rule({ match = { namespace = "^qs-.*$" }, xray = true })
+-- The bar only ever sits over the wallpaper, so blur just that (cached once) instead of
+-- re-blurring on every bar redraw (clock, island, visualizer).
+hl.layer_rule({ match = { namespace = "^qs-bar$" }, xray = true })
