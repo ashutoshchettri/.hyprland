@@ -13,6 +13,7 @@ Item {
     property bool open: false
     property int origin: Item.Top // Top, TopLeft, TopRight or Center (scale origin)
     property alias spacing: column.spacing
+    property int padding: Style.padding // 0 for edge-to-edge content
     default property alias content: column.data
     readonly property Item panel: panelRect
     // True while any part of the panel is on screen; the window maps only then.
@@ -39,8 +40,8 @@ Item {
     Rectangle {
         id: panelRect
 
-        width: column.implicitWidth + Style.padding * 2
-        height: column.implicitHeight + Style.padding * 2
+        width: column.implicitWidth + root.padding * 2
+        height: column.implicitHeight + root.padding * 2
         // Stays "visible" at opacity 0, so its content is prepared for the GPU while
         // the window settles, not on the first animation frame (that cost ~25 ms
         // and made the first frame jump).
