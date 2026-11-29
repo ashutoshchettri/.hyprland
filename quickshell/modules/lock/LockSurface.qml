@@ -27,6 +27,18 @@ WlSessionLockSurface {
     readonly property var time: Qt.formatDateTime(clock.date, "hh mm AP").split(" ")
     readonly property int hour: clock.date.getHours()
 
+    function fmt(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+    // MPRIS doesn't push position updates; poll while playing.
+    Timer {
+        running: Players.active?.isPlaying ?? false
+        interval: 1000
+        repeat: true
+        onTriggered: Players.active.positionChanged()
+    }
+
     // Background: wallpaper, heavily blurred and dimmed
     Image {
         id: wall
@@ -54,6 +66,30 @@ WlSessionLockSurface {
             GradientStop { position: 0.3; color: Qt.rgba(0, 0, 0, 0.0) }
             GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.0) }
             GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.35) }
+        }
+    }
+
+    // Spectrum along the bottom edge while music plays (follows the
+    // control-center visualizer toggle, like the bar's island).
+    Row {
+        id: spectrum
+        readonly property int stick: 6
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 180
+        visible: Cava.values.length > 0
+        spacing: Cava.values.length > 1 ? (width - Cava.values.length * stick) / (Cava.values.length - 1) : 0
+        Repeater {
+            model: Cava.values.length
+            delegate: Rectangle {
+                required property int index
+                width: spectrum.stick
+                height: Math.max(3, spectrum.height * (Cava.values[index] ?? 0) / 100)
+                anchors.bottom: parent.bottom
+                radius: width / 2
+                color: Colors.alpha(Colors.primary, 0.18)
+            }
         }
     }
 
@@ -211,8 +247,41 @@ WlSessionLockSurface {
                 color: Colors.textVariant
                 elide: Text.ElideRight
             }
+            // Progress with elapsed / total time
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 8
+                visible: Players.active?.lengthSupported ?? false
+                spacing: 4
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 4
+                    radius: 2
+                    color: Colors.alpha(Colors.text, 0.2)
+                    Rectangle {
+                        height: parent.height
+                        radius: 2
+                        color: Colors.primary
+                        width: Players.active?.length > 0 ? parent.width * Math.min(1, Players.active.position / Players.active.length) : 0
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    StyledText {
+                        text: root.fmt(Players.active?.position ?? 0)
+                        color: Colors.textVariant
+                        font.pixelSize: 13
+                    }
+                    Item { Layout.fillWidth: true }
+                    StyledText {
+                        text: root.fmt(Players.active?.length ?? 0)
+                        color: Colors.textVariant
+                        font.pixelSize: 13
+                    }
+                }
+            }
             RowLayout {
-                Layout.topMargin: 6
+                Layout.topMargin: 2
                 spacing: 10
                 IconButton {
                     icon: "󰒮"
