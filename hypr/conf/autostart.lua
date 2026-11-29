@@ -4,7 +4,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(scripts .. "/wallpaper.sh restore")
     hl.exec_cmd("qs")
     hl.exec_cmd("hypridle")
-    hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
+    -- polkit prompts come from the Quickshell agent (modules/polkit); only one agent can register.
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("pypr")
