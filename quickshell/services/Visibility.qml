@@ -9,13 +9,14 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    property string current: "" // "" or a drawer name: launcher, dashboard, notifications, control, network, bluetooth, power, sysmon, screenshot, edit, overview
+    property string current: "" // "" or a drawer name: launcher, dashboard, notifications, control, network, bluetooth, relay, power, sysmon, screenshot, edit, overview
     readonly property bool launcher: current === "launcher"
     readonly property bool dashboard: current === "dashboard"
     readonly property bool notifications: current === "notifications"
     readonly property bool control: current === "control"
     readonly property bool network: current === "network"
     readonly property bool bluetooth: current === "bluetooth"
+    readonly property bool relay: current === "relay"
     readonly property bool power: current === "power"
     readonly property bool sysmon: current === "sysmon"
 
@@ -110,6 +111,12 @@ Singleton {
         target: "bluetooth"
         function toggle(): void {
             root.toggle("bluetooth");
+        }
+    }
+    IpcHandler {
+        target: "relay"
+        function toggle(): void {
+            root.toggle("relay");
         }
     }
     IpcHandler {

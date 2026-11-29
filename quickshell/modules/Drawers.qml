@@ -14,6 +14,7 @@ import qs.modules.notifications
 import qs.modules.osd
 import qs.modules.overview
 import qs.modules.power
+import qs.modules.relay
 import qs.modules.sysmon
 
 // Per screen: the bar strip, plus one small window per drawer that is only
@@ -31,7 +32,7 @@ Scope {
 
     // Clicks on the bar or an open drawer keep it open; anything else closes it.
     HyprlandFocusGrab {
-        windows: [barWin, dashWin, notifWin, controlWin, networkWin, bluetoothWin, powerWin, sysmonWin, screenshotWin, editWin, overviewWin, launcherWin]
+        windows: [barWin, dashWin, notifWin, controlWin, networkWin, bluetoothWin, relayWin, powerWin, sysmonWin, screenshotWin, editWin, overviewWin, launcherWin]
         active: root.drawerOpen
         onCleared: Visibility.closeAll()
     }
@@ -92,6 +93,13 @@ Scope {
         screen: root.modelData
         name: "bluetooth"
         BluetoothPanel {}
+    }
+    DrawerWindow {
+        id: relayWin
+        screen: root.modelData
+        name: "relay"
+        alignRight: true
+        RelayPanel {}
     }
     DrawerWindow {
         id: powerWin

@@ -203,6 +203,29 @@ Item {
         anchors.right: parent.right
         spacing: Style.barGap
 
+        // The phone Relay is paired with: battery while connected; accent while it asks to pair.
+        Seg {
+            visible: Relay.paired || Relay.pairing !== null
+            tooltip: Relay.pairing ? `${Relay.pairing.name} wants to pair`
+                : !Relay.connected ? `${Relay.phone?.name ?? "Phone"}  ·  not connected`
+                : `${Relay.phone.name}${Relay.battery >= 0 ? `  ·  ${Relay.battery}%${Relay.charging ? " charging" : ""}` : ""}`
+            interactive: true
+            spacing: 5
+            color: Relay.pairing ? root.acc : Colors.alpha(Colors.surface, Style.panelAlpha)
+            Behavior on color { CAnim {} }
+            Accessible.role: Accessible.Button
+            Accessible.name: "Phone"
+            onClicked: Visibility.toggle("relay", root.screen)
+            BarText {
+                text: Relay.connected ? (Relay.charging ? "󱊥" : "󰄜") : "󱇱"
+                color: Relay.pairing ? root.ink : Relay.connected ? root.paleTeal : root.muted
+            }
+            BarText {
+                visible: Relay.connected && Relay.battery >= 0
+                text: `${Relay.battery}%`
+                color: Relay.pairing ? root.ink : Relay.battery <= 15 ? root.redInk : Colors.text
+            }
+        }
         Seg {
             tooltip: root.mouseTip
             spacing: 5
