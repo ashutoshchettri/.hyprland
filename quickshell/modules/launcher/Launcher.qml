@@ -16,6 +16,7 @@ Item {
 
     property bool open: false
     readonly property Item panel: panelRect
+    readonly property bool shown: panelRect.opacity > 0.001 // the window maps only while true
     readonly property string mode: Visibility.launcherMode
     readonly property bool imageGrid: mode === "wallpapers" || mode === "avatar"
     readonly property string home: Quickshell.env("HOME")
@@ -228,7 +229,7 @@ Item {
         anchors.centerIn: parent
         width: 825
         height: content.implicitHeight + Style.padding * 2
-        visible: opacity > 0
+        // No visible toggle: content stays prepared so the first frame doesn't stall.
         opacity: root.open ? 1 : 0
         scale: root.open ? 1 : 0.92
         clip: true

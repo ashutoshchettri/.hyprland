@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import qs.services
 
 // Floating card that drops out of the bar with Material 3 motion: fades in
-// while sliding down from the bar and scaling from 96% (emphasized decelerate,
-// 300 ms), and leaves faster (emphasized accelerate, 200 ms). Only opacity,
+// while sliding down from the bar and scaling from 96% (standard easing,
+// 350 ms), and leaves faster (standard accelerate, 200 ms). Only opacity,
 // scale and position animate, so nothing is re-laid-out per frame.
 // Children go into a ColumnLayout; Escape closes every drawer.
 Item {
@@ -15,14 +15,18 @@ Item {
     property alias spacing: column.spacing
     default property alias content: column.data
     readonly property Item panel: panelRect
+    // True while any part of the panel is on screen; the window maps only then.
+    readonly property bool shown: progress > 0.001
 
     // 0 = hidden, 1 = shown
     property real progress: open ? 1 : 0
     Behavior on progress {
+        // Material standard easing: starts gently and spreads the motion evenly.
+        // (Emphasized decelerate covered ~25% in the first frame and read as a jump.)
         NumberAnimation {
-            duration: root.open ? 300 : 200
+            duration: root.open ? 350 : 200
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.open ? [0.05, 0.7, 0.1, 1, 1, 1] : [0.3, 0, 0.8, 0.15, 1, 1]
+            easing.bezierCurve: root.open ? [0.2, 0, 0, 1, 1, 1] : [0.3, 0, 1, 1, 1, 1]
         }
     }
 
@@ -37,7 +41,9 @@ Item {
 
         width: column.implicitWidth + Style.padding * 2
         height: column.implicitHeight + Style.padding * 2
-        visible: root.progress > 0.001
+        // Stays "visible" at opacity 0, so its content is prepared for the GPU while
+        // the window settles, not on the first animation frame (that cost ~25 ms
+        // and made the first frame jump).
         opacity: root.progress
         scale: 0.96 + 0.04 * root.progress
         transformOrigin: root.origin

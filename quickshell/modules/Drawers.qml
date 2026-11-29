@@ -143,16 +143,26 @@ Scope {
         // Fixed size: resizing a layer surface every animation frame stutters.
         implicitWidth: launcher.panel.width
         implicitHeight: 720
-        visible: launcher.open || launcher.panel.visible
+        // Same as DrawerWindow: map first, start the animation once the window has drawn.
+        readonly property bool want: Visibility.launcher && root.here
+        property bool ready: false
+        onWantChanged: want ? (backingWindowVisible && launcherSettle.restart()) : (ready = false)
+        onBackingWindowVisibleChanged: backingWindowVisible ? (want && launcherSettle.restart()) : (ready = false)
+        Timer {
+            id: launcherSettle
+            interval: 40
+            onTriggered: launcherWin.ready = launcherWin.want
+        }
+        visible: want || launcher.shown
         color: "transparent"
         mask: Region { item: launcher.panel }
         WlrLayershell.namespace: "qs-launcher"
-        WlrLayershell.keyboardFocus: launcher.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: want ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         Launcher {
             id: launcher
             anchors.fill: parent
-            open: Visibility.launcher && root.here
+            open: launcherWin.want && launcherWin.ready
         }
     }
 
