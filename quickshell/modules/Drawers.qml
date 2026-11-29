@@ -158,6 +158,8 @@ Scope {
         color: "transparent"
         mask: Region { item: popups.panel }
         WlrLayershell.namespace: "qs-popups"
+        // Lets a click on an inline-reply field take the keyboard.
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
         exclusionMode: ExclusionMode.Normal // Auto would reserve its own height and push windows down
 
         Popups {

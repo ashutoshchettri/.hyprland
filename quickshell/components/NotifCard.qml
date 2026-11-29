@@ -143,6 +143,55 @@ Rectangle {
                     }
                 }
             }
+            // Inline reply, for apps that offer it (chat apps, KDE Connect).
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+                visible: root.n?.hasInlineReply ?? false
+                implicitHeight: 38
+                radius: height / 2
+                color: Colors.alpha(Colors.surfaceContainerHighest, 0.8)
+                border.width: reply.activeFocus ? 1 : 0
+                border.color: Colors.primary
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 4
+                    spacing: 6
+                    TextInput {
+                        id: reply
+                        Layout.fillWidth: true
+                        color: Colors.text
+                        font.family: Style.font
+                        font.pixelSize: 14
+                        clip: true
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: "Reply"
+                        function send() {
+                            if (text === "" || !root.n)
+                                return;
+                            root.n.sendInlineReply(text);
+                            text = "";
+                        }
+                        onAccepted: send()
+                        StyledText {
+                            anchors.fill: parent
+                            visible: reply.text === ""
+                            text: root.n?.inlineReplyPlaceholder || "Reply"
+                            color: Colors.outline
+                            font.pixelSize: 14
+                        }
+                    }
+                    IconButton {
+                        size: 30
+                        icon: "󰒊"
+                        label: "Send reply"
+                        active: reply.text !== ""
+                        onClicked: reply.send()
+                    }
+                }
+            }
         }
     }
 

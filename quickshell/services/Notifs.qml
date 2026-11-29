@@ -29,6 +29,7 @@ Singleton {
         // Plain text only: markup bodies can embed remote <img> tags.
         bodyMarkupSupported: false
         actionsSupported: true
+        inlineReplySupported: true
         imageSupported: true
         persistenceSupported: true
 
