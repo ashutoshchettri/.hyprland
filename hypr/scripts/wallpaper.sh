@@ -9,7 +9,8 @@
 wall_dir="$HOME/Pictures/Wallpapers"
 current="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/current_wallpaper"
 colors="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/colors.json"
-params=(--transition-fps 120 --transition-type any --transition-duration 1 --transition-bezier .28,.58,.99,.37)
+# Smooth crossfade, Material standard easing (starts and ends gently).
+params=(--transition-fps 120 --transition-type fade --transition-duration 1.2 --transition-bezier .2,0,0,1)
 
 mkdir -p "$(dirname "$current")" "$(dirname "$colors")"
 
