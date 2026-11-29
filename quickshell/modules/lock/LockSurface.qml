@@ -9,12 +9,10 @@ import Quickshell.Networking
 import Quickshell.Services.UPower
 import qs.services
 import qs.components
-import qs.modules.dashboard
 
-// One lock screen per monitor, using the whole screen:
-// left, a large clock anchored to the bottom with date and greeting;
-// right, a column with avatar, name and password, then weather and media
-// (the dashboard's cards); top-right, battery / Wi-Fi / Bluetooth status.
+// One lock screen per monitor, no cards, using the corners: weather top-left,
+// status top-right, a large clock with greeting and date in the center, now
+// playing bottom-left, avatar, name and password bottom-right.
 // Authentication is unchanged: Enter hands the text to Lock.submit (PAM).
 WlSessionLockSurface {
     id: root
@@ -48,13 +46,42 @@ WlSessionLockSurface {
         saturation: 0.2
         autoPaddingEnabled: false
     }
-    // Soft shade on the left so the big clock reads on bright wallpapers
+    // Shade the top and bottom edges so corner text reads on bright wallpapers
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.35) }
-            GradientStop { position: 0.6; color: Qt.rgba(0, 0, 0, 0.0) }
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.3) }
+            GradientStop { position: 0.3; color: Qt.rgba(0, 0, 0, 0.0) }
+            GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.0) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.35) }
+        }
+    }
+
+    // ---------- top-left: weather ----------
+    RowLayout {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.margins: 56
+        spacing: 18
+        visible: Weather.ready
+
+        Icon {
+            text: Weather.icon(Weather.code, root.hour < 6 || root.hour >= 18)
+            font.pixelSize: 64
+            color: Colors.primary
+        }
+        ColumnLayout {
+            spacing: 0
+            StyledText {
+                text: `${Weather.temp}°  ${Weather.desc}`
+                font.pixelSize: 28
+                font.weight: Font.DemiBold
+            }
+            StyledText {
+                text: `󰍎 ${Weather.area}  ·  ↑ ${Weather.high}°  ↓ ${Weather.low}°`
+                color: Colors.textVariant
+                font.pixelSize: 15
+            }
         }
     }
 
@@ -86,20 +113,20 @@ WlSessionLockSurface {
         }
     }
 
-    // ---------- left: clock ----------
+    // ---------- center: clock ----------
     ColumnLayout {
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: 96
-        anchors.bottomMargin: 88
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -60
         spacing: 0
 
         StyledText {
+            Layout.alignment: Qt.AlignHCenter
             text: `${root.hour < 5 ? "Good night" : root.hour < 12 ? "Good morning" : root.hour < 18 ? "Good afternoon" : "Good evening"}, ${Profile.name}`
             color: Colors.textVariant
             font.pixelSize: 22
         }
         RowLayout {
+            Layout.alignment: Qt.AlignHCenter
             spacing: 0
             StyledText {
                 text: root.time[0]
@@ -129,6 +156,7 @@ WlSessionLockSurface {
             }
         }
         StyledText {
+            Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: -12
             text: Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
             font.pixelSize: 26
@@ -136,138 +164,183 @@ WlSessionLockSurface {
         }
     }
 
-    // ---------- right: login, weather, media ----------
-    ColumnLayout {
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.rightMargin: 96
-        width: 420
-        spacing: 16
+    // ---------- bottom-left: now playing ----------
+    RowLayout {
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: 56
+        width: 460
+        spacing: 18
+        visible: Players.active !== null
 
-        // Login card
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: login.implicitHeight + 48
-            radius: Style.radius
-            color: Colors.alpha(Colors.surface, 0.6)
-            border.width: 1
-            border.color: Colors.alpha(Colors.outline, 0.3)
-
-            ColumnLayout {
-                id: login
+        ClippingRectangle {
+            implicitWidth: 84
+            implicitHeight: 84
+            radius: Style.radiusSmall
+            color: Colors.alpha(Colors.surfaceContainer, 0.6)
+            Image {
+                id: art
                 anchors.fill: parent
-                anchors.margins: 24
-                spacing: 14
-
-                RowLayout {
-                    spacing: 16
-                    ClippingRectangle {
-                        implicitWidth: 64
-                        implicitHeight: 64
-                        radius: 32
-                        color: Colors.primaryContainer
-                        Image {
-                            id: face
-                            anchors.fill: parent
-                            source: Profile.avatar
-                            cache: false
-                            fillMode: Image.PreserveAspectCrop
-                            sourceSize.width: 128
-                            visible: status === Image.Ready
-                        }
-                        Icon {
-                            anchors.centerIn: parent
-                            visible: face.status !== Image.Ready
-                            text: "󰀄"
-                            font.pixelSize: 34
-                            color: Colors.textOnPrimaryContainer
-                        }
-                    }
-                    ColumnLayout {
-                        spacing: 0
-                        StyledText {
-                            text: Profile.name
-                            font.pixelSize: 22
-                            font.weight: Font.Bold
-                        }
-                        StyledText {
-                            text: "Locked"
-                            color: Colors.textVariant
-                            font.pixelSize: 14
-                        }
-                    }
+                source: Players.active?.trackArtUrl ?? ""
+                sourceSize.width: 168
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+            }
+            Icon {
+                anchors.centerIn: parent
+                visible: art.status !== Image.Ready
+                text: "󰝚"
+                font.pixelSize: 34
+                color: Colors.outline
+            }
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            StyledText {
+                Layout.fillWidth: true
+                text: Players.active?.trackTitle || "Unknown title"
+                font.pixelSize: 20
+                font.weight: Font.Bold
+                elide: Text.ElideRight
+            }
+            StyledText {
+                Layout.fillWidth: true
+                text: Players.active?.trackArtist ?? ""
+                visible: text !== ""
+                color: Colors.textVariant
+                elide: Text.ElideRight
+            }
+            RowLayout {
+                Layout.topMargin: 6
+                spacing: 10
+                IconButton {
+                    icon: "󰒮"
+                    label: "Previous track"
+                    enabled: Players.active?.canGoPrevious ?? false
+                    onClicked: Players.active.previous()
                 }
-
-                // Password
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 54
-                    radius: height / 2
-                    color: Colors.alpha(Colors.surfaceContainer, 0.8)
-                    border.width: 2
-                    border.color: Lock.error !== "" ? Colors.error : Lock.capsLock ? Colors.tertiary : input.activeFocus ? Colors.primary : Colors.alpha(Colors.outline, 0.6)
-                    Behavior on border.color { CAnim {} }
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 20
-                        anchors.rightMargin: 20
-                        spacing: 12
-                        Icon {
-                            text: Lock.busy ? "󰔟" : "󰌾"
-                            color: Colors.primary
-                        }
-                        TextInput {
-                            id: input
-                            Layout.fillWidth: true
-                            focus: true
-                            echoMode: TextInput.Password
-                            passwordCharacter: "●"
-                            color: Colors.text
-                            font.family: Style.font
-                            font.pixelSize: 18
-                            clip: true
-                            enabled: !Lock.busy
-                            Accessible.role: Accessible.EditableText
-                            Accessible.name: "Password"
-                            Component.onCompleted: forceActiveFocus()
-                            onAccepted: {
-                                Lock.submit(text);
-                                text = "";
-                            }
-                            onTextChanged: if (text !== "")
-                                Lock.error = ""
-
-                            StyledText {
-                                anchors.fill: parent
-                                visible: input.text === ""
-                                text: Lock.error !== "" ? `${Lock.error}${Lock.attempts > 0 ? `  ·  ${Lock.attempts} failed` : ""}` : Lock.busy ? "Checking…" : "Enter password"
-                                color: Lock.error !== "" ? Colors.error : Colors.outline
-                                font.pixelSize: 16
-                            }
-                        }
-                    }
+                IconButton {
+                    icon: Players.active?.isPlaying ? "󰏤" : "󰐊"
+                    label: "Play or pause"
+                    active: true
+                    onClicked: Players.active.togglePlaying()
                 }
+                IconButton {
+                    icon: "󰒭"
+                    label: "Next track"
+                    enabled: Players.active?.canGoNext ?? false
+                    onClicked: Players.active.next()
+                }
+            }
+        }
+    }
 
+    // ---------- bottom-right: user and password ----------
+    ColumnLayout {
+        id: login
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 56
+        width: 380
+        spacing: 14
+
+        RowLayout {
+            spacing: 16
+            ClippingRectangle {
+                implicitWidth: 64
+                implicitHeight: 64
+                radius: 32
+                color: Colors.primaryContainer
+                Image {
+                    id: face
+                    anchors.fill: parent
+                    source: Profile.avatar
+                    cache: false
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize.width: 128
+                    visible: status === Image.Ready
+                }
+                Icon {
+                    anchors.centerIn: parent
+                    visible: face.status !== Image.Ready
+                    text: "󰀄"
+                    font.pixelSize: 34
+                    color: Colors.textOnPrimaryContainer
+                }
+            }
+            ColumnLayout {
+                spacing: 0
                 StyledText {
-                    Layout.leftMargin: 6
-                    visible: Lock.capsLock
-                    text: "󰘲  Caps Lock is on"
-                    color: Colors.tertiary
+                    text: Profile.name
+                    font.pixelSize: 22
+                    font.weight: Font.Bold
+                }
+                StyledText {
+                    text: "Locked"
+                    color: Colors.textVariant
                     font.pixelSize: 14
                 }
             }
         }
 
-        WeatherCard {
+        // Password
+        Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 130
+            implicitHeight: 54
+            radius: height / 2
+            color: Colors.alpha(Colors.surfaceContainer, 0.8)
+            border.width: 2
+            border.color: Lock.error !== "" ? Colors.error : Lock.capsLock ? Colors.tertiary : input.activeFocus ? Colors.primary : Colors.alpha(Colors.outline, 0.6)
+            Behavior on border.color { CAnim {} }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 20
+                anchors.rightMargin: 20
+                spacing: 12
+                Icon {
+                    text: Lock.busy ? "󰔟" : "󰌾"
+                    color: Colors.primary
+                }
+                TextInput {
+                    id: input
+                    Layout.fillWidth: true
+                    focus: true
+                    echoMode: TextInput.Password
+                    passwordCharacter: "●"
+                    color: Colors.text
+                    font.family: Style.font
+                    font.pixelSize: 18
+                    clip: true
+                    enabled: !Lock.busy
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Password"
+                    Component.onCompleted: forceActiveFocus()
+                    onAccepted: {
+                        Lock.submit(text);
+                        text = "";
+                    }
+                    onTextChanged: if (text !== "")
+                        Lock.error = ""
+
+                    StyledText {
+                        anchors.fill: parent
+                        visible: input.text === ""
+                        text: Lock.error !== "" ? `${Lock.error}${Lock.attempts > 0 ? `  ·  ${Lock.attempts} failed` : ""}` : Lock.busy ? "Checking…" : "Enter password"
+                        color: Lock.error !== "" ? Colors.error : Colors.outline
+                        font.pixelSize: 16
+                    }
+                }
+            }
         }
 
-        MediaCard {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 260
-            visible: Players.active !== null
+        StyledText {
+            Layout.leftMargin: 6
+            visible: Lock.capsLock
+            text: "󰘲  Caps Lock is on"
+            color: Colors.tertiary
+            font.pixelSize: 14
         }
     }
 }
