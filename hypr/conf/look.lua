@@ -11,14 +11,14 @@ hl.config({
     },
     decoration = {
         rounding = 16, -- same radius as the bar pills (32 px tall)
-        -- Whole-window opacity also fades text, so keep it subtle; fullscreen stays solid (fullscreen_opacity = 1).
-        active_opacity   = 0.92,
-        inactive_opacity = 0.85,
+        -- Windows stay opaque: translucent windows force Hyprland to redraw everything
+        -- behind them every frame on both screens (the iGPU composites both). foot
+        -- draws its own blurred translucent background instead.
         shadow   = { enabled = false },
         blur     = {
             enabled    = true,
-            size       = 4,     -- small radius x 3 passes: smooth but not smeared
-            passes     = 3,
+            size       = 5,     -- 2 passes is much cheaper on the iGPU; a slightly larger radius keeps the look
+            passes     = 2,
             noise      = 0.02,  -- slight grain keeps it from looking like plastic
             contrast   = 1.0,
             brightness = 0.9,

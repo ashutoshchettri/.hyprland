@@ -25,4 +25,9 @@ hl.window_rule({ match = { class = "^(com.obsproject.Studio)$" }, workspace = "3
 
 -- Quickshell bar and panels are slightly translucent; blur what is behind them.
 -- ignore_alpha skips the transparent gaps and anti-aliased edges around each shape.
-hl.layer_rule({ match = { namespace = "^qs-.*$" }, blur = true, ignore_alpha = 0.5 })
+-- no_anim: Quickshell animates its own panels; Hyprland's layer fade on top made
+-- every open/close run two mismatched animations.
+hl.layer_rule({ match = { namespace = "^qs-.*$" }, blur = true, ignore_alpha = 0.5, no_anim = true })
+-- The bar only ever sits over the wallpaper, so blur just that (cached once) instead of
+-- re-blurring on every bar redraw (clock, island, visualizer).
+hl.layer_rule({ match = { namespace = "^qs-bar$" }, xray = true })
