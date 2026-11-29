@@ -22,6 +22,7 @@ Singleton {
         error = "";
         attempts = 0;
         locked = true;
+        Weather.refresh(); // shown on the lock screen
     }
     function submit(password) {
         if (busy || password === "")

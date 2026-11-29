@@ -25,7 +25,7 @@ ClippingRectangle {
 
     // MPRIS doesn't push position updates; poll while visible.
     Timer {
-        running: Visibility.dashboard && (root.player?.isPlaying ?? false)
+        running: (Visibility.dashboard || Lock.locked) && (root.player?.isPlaying ?? false)
         interval: 1000
         repeat: true
         onTriggered: root.player.positionChanged()
