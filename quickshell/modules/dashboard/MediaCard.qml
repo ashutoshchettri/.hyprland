@@ -13,23 +13,10 @@ ClippingRectangle {
     readonly property var player: Players.active
     readonly property bool hasArt: art.status === Image.Ready
 
-    function fmt(sec) {
-        const s = Math.max(0, Math.floor(sec));
-        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-    }
-
     implicitWidth: 400
     implicitHeight: content.implicitHeight + Style.padding * 2
     radius: Style.radius
     color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
-
-    // MPRIS doesn't push position updates; poll while visible.
-    Timer {
-        running: Visibility.dashboard && (root.player?.isPlaying ?? false)
-        interval: 1000
-        repeat: true
-        onTriggered: root.player.positionChanged()
-    }
 
     // Background: blurred art + gradient for contrast.
     Image {
@@ -112,36 +99,9 @@ ClippingRectangle {
             }
         }
 
-        ColumnLayout {
+        SeekBar {
             Layout.fillWidth: true
-            visible: root.player?.lengthSupported ?? false
-            spacing: 4
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 4
-                radius: 2
-                color: Qt.rgba(1, 1, 1, 0.25)
-                Rectangle {
-                    height: parent.height
-                    radius: 2
-                    color: "white"
-                    width: root.player?.length > 0 ? parent.width * Math.min(1, root.player.position / root.player.length) : 0
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                StyledText {
-                    text: root.fmt(root.player?.position ?? 0)
-                    font.pixelSize: 13
-                    color: Qt.rgba(1, 1, 1, 0.7)
-                }
-                Item { Layout.fillWidth: true }
-                StyledText {
-                    text: root.fmt(root.player?.length ?? 0)
-                    font.pixelSize: 13
-                    color: Qt.rgba(1, 1, 1, 0.7)
-                }
-            }
+            player: root.player
         }
 
         RowLayout {
