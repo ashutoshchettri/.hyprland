@@ -192,10 +192,21 @@ Item {
         }
     }
 
-    // ---------- right: mouse, volume, mic, backlight, battery, controls, power ----------
+    // ---------- right: layout, mouse, volume, mic, backlight, battery, controls, power ----------
     Row {
         anchors.right: parent.right
         spacing: Style.barGap
+
+        Seg {
+            tooltip: Keyboard.count > 1 ? `${Keyboard.layout}  ·  click: next layout` : `${Keyboard.layout}  ·  add layouts in hypr/conf/input.lua`
+            interactive: true
+            Accessible.role: Accessible.Button
+            Accessible.name: `Keyboard layout: ${Keyboard.layout}`
+            onClicked: Keyboard.next()
+            BarText {
+                text: `󰌌 ${Keyboard.short}`
+            }
+        }
         Seg {
             tooltip: root.mouseTip
             spacing: 5
