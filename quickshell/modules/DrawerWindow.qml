@@ -31,6 +31,8 @@ PanelWindow {
     implicitHeight: panel.implicitHeight
     visible: open || panel.panel.visible
     color: "transparent"
+    // Only the visible panel takes input; the room left for the pop-out overshoot doesn't.
+    mask: Region { item: root.panel.panel }
     WlrLayershell.namespace: `qs-${name}`
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
