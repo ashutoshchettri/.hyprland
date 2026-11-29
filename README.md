@@ -1,0 +1,86 @@
+# dotfiles
+
+Hyprland desktop with a hand-built [Quickshell](https://quickshell.org) shell: a pill-shaped bar, drop-down panels, launcher, notifications, OSD, lock screen and polkit prompts, all themed from the wallpaper with [matugen](https://github.com/InioX/matugen). Inspired by [Caelestia](https://github.com/caelestia-dots/shell). Replaces waybar, rofi, swaync, hyprlock and a separate polkit agent.
+
+![Dashboard](docs/screenshots/dashboard.jpg)
+
+## Features
+
+- **Bar**: one pill per item: workspaces, tray, clock island with a music visualizer, network, Bluetooth, volume, mic, brightness, battery, control center and power. Pills change color for state (unread notifications, Bluetooth connected, recording).
+- **Panels**: each bar item opens its own panel: dashboard, calendar, notifications, control center, Wi-Fi list, Bluetooth devices, power menu and system monitor. They open with Material 3 motion.
+- **Dashboard**: profile, weather, clock and the current song, with blurred album art and a seekable progress bar.
+- **Control center**: toggles for Wi-Fi, Bluetooth, silent mode, mic, night light, screen recording, keep awake and visualizer. Power profiles, volume with output switching and per-app volume, and brightness.
+- **Launcher**: apps, open windows, clipboard history, emoji, keybind help and a wallpaper picker.
+- **Lock screen**: large clock, weather, now playing with controls and visualizer, password through PAM.
+- **Theming**: picking a wallpaper recolors the shell, the terminal (foot) and the fallback lock screen.
+- **Also**: notification popups with inline reply, volume and brightness OSD, polkit dialog, screenshot and edit menus, workspace overview, battery warnings.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Lock screen](docs/screenshots/lock.jpg) | ![Control center](docs/screenshots/control.jpg) |
+| Lock screen | Control center |
+| ![Launcher](docs/screenshots/launcher.jpg) | ![Wallpaper picker](docs/screenshots/wallpapers.jpg) |
+| Launcher | Wallpaper picker |
+| ![System monitor](docs/screenshots/sysmon.jpg) | ![Calendar](docs/screenshots/calendar.jpg) |
+| System monitor | Calendar |
+| ![Notifications](docs/screenshots/notifications.jpg) | ![Power menu](docs/screenshots/power.jpg) |
+| Notifications | Power menu |
+
+## Install (Arch Linux)
+
+```sh
+git clone https://github.com/ashutoshchettri/.hyprland ~/dotfiles
+~/dotfiles/install.sh
+```
+
+The installer:
+
+1. Installs the packages the configs use with pacman. With `paru` or `yay` it also installs `pyprland` and `grimblast-git` from the AUR.
+2. Links `hypr`, `quickshell`, `matugen` and `pypr` into `~/.config`. Existing folders are renamed to `<name>.bak-<date>`, never deleted.
+3. Makes foot load the wallpaper colors.
+4. Copies starter wallpapers into `~/Pictures/Wallpapers` if it is empty.
+5. Enables Bluetooth and the power-profile daemon. NetworkManager is enabled only when no other network manager is in use.
+6. Asks whether closing the lid should lock instead of suspend.
+
+Running it again skips finished steps. Afterwards, log out and pick Hyprland at the login screen.
+
+## After installing
+
+- **Monitors**: set yours in `hypr/conf/monitors.lua`. Unknown screens get their preferred mode.
+- **Apps**: `SUPER+B` opens firefox, `SUPER+E` nemo and `SUPER+C` code. Install them or change `hypr/conf/binds.lua`.
+- **Wallpapers**: put images in `~/Pictures/Wallpapers` and pick one with `SUPER+SHIFT+W`.
+- **Profile picture**: put an image at `~/.face`, or choose one from the dashboard.
+
+## Keybinds
+
+| Keys | Action |
+|---|---|
+| `SUPER+Return` | Terminal |
+| `SUPER+D` | App launcher |
+| `SUPER+Tab` | Window switcher |
+| `SUPER+ALT+C` | Clipboard history |
+| `SUPER+SHIFT+D` | Emoji picker |
+| `SUPER+SHIFT+W` / `SUPER+W` | Pick wallpaper / random wallpaper |
+| `SUPER+X` | Power menu |
+| `SUPER+SHIFT+L` | Lock screen |
+| `Print` | Screenshot |
+| `SUPER+CTRL+E` | Edit dotfiles |
+| `SUPER+Q` | Close window |
+| `SUPER+V` / `SUPER+F` | Floating / fullscreen |
+| `SUPER+1…0` | Workspaces |
+| `CTRL+Escape` | Restart the shell |
+| `SUPER+SHIFT+H` | All keybinds |
+
+## Layout
+
+```
+hypr/         Hyprland config (Lua), hypridle, scripts (wallpaper, screenshot, ...)
+quickshell/   the shell: modules/ (bar, panels, launcher, lock, ...), services/, components/
+matugen/      color templates generated from the wallpaper
+pypr/         pyprland: dropdown terminal, zoom, minimize
+logind/       optional: lock on lid close
+udev/         stable GPU names for one hybrid-GPU laptop (machine specific, not installed)
+install.sh    Arch Linux installer
+```
