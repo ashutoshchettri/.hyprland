@@ -56,11 +56,11 @@ Rectangle {
             implicitWidth: 50
             implicitHeight: 50
             radius: 15
-            color: Colors.primaryContainer
+            // Icons stand on their own; only the fallback bell gets a tile.
+            color: root.iconSource !== "" ? "transparent" : Colors.primaryContainer
 
             IconImage {
                 anchors.fill: parent
-                anchors.margins: root.n?.image ? 0 : 6
                 source: root.iconSource
                 visible: root.iconSource !== ""
             }
