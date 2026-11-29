@@ -5,7 +5,6 @@ import Quickshell.Hyprland
 import qs.services
 import qs.modules.bar
 import qs.modules.bluetooth
-import qs.modules.calendar
 import qs.modules.control
 import qs.modules.dashboard
 import qs.modules.launcher
@@ -32,7 +31,7 @@ Scope {
 
     // Clicks on the bar or an open drawer keep it open; anything else closes it.
     HyprlandFocusGrab {
-        windows: [barWin, dashWin, calendarWin, notifWin, controlWin, networkWin, bluetoothWin, powerWin, sysmonWin, screenshotWin, editWin, overviewWin, launcherWin]
+        windows: [barWin, dashWin, notifWin, controlWin, networkWin, bluetoothWin, powerWin, sysmonWin, screenshotWin, editWin, overviewWin, launcherWin]
         active: root.drawerOpen
         onCleared: Visibility.closeAll()
     }
@@ -68,12 +67,6 @@ Scope {
         screen: root.modelData
         name: "dashboard"
         Dashboard {}
-    }
-    DrawerWindow {
-        id: calendarWin
-        screen: root.modelData
-        name: "calendar"
-        CalendarPanel {}
     }
     DrawerWindow {
         id: notifWin

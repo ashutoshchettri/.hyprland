@@ -128,7 +128,7 @@ Item {
         }
     }
 
-    // ---------- center: notifications, calendar, island, network, bluetooth ----------
+    // ---------- center: notifications, clipboard, island, network, bluetooth ----------
     Row {
         x: Math.round((parent.width - width) / 2)
         spacing: Style.barGap
@@ -150,14 +150,14 @@ Item {
             }
         }
         Seg {
-            tooltip: "Calendar"
+            tooltip: "Clipboard"
             round: true
             interactive: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Calendar"
-            onClicked: Visibility.toggle("calendar", root.screen)
+            Accessible.name: "Clipboard history"
+            onClicked: Visibility.toggleLauncher("clipboard")
             BarText {
-                text: "󰃭"
+                text: "󰅍"
                 color: root.paleTeal
             }
         }
