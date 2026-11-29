@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Rounded chip for the dashboard's profile and weather; children go in a row.
+// Rounded chip for the dashboard's weather; children go in a row.
 Rectangle {
     default property alias content: row.data
     implicitWidth: row.implicitWidth + 24

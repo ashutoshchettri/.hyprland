@@ -7,10 +7,10 @@ import qs.services
 import qs.components
 
 // Opened from the island. While something plays, the blurred album art fills
-// the whole panel: clock top-left, profile and weather pills top-right, the
+// the whole panel: clock top-left, weather top-right, the
 // track with seek bar and controls along the bottom, and the visualizer behind
 // it. With nothing playing the media part doesn't exist: the panel shrinks to
-// the clock and the pills.
+// the greeting, clock and weather.
 DropPanel {
     id: root
 
@@ -97,7 +97,7 @@ DropPanel {
                 StyledText {
                     readonly property int hour: clock.date.getHours()
                     visible: !root.media
-                    text: `${hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, ${Profile.name}`
+                    text: `${hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}`
                     color: root.inkDim
                     font.pixelSize: 15
                 }
@@ -124,51 +124,6 @@ DropPanel {
             ColumnLayout {
                 Layout.alignment: Qt.AlignTop
                 spacing: 10
-
-                Pill {
-                    id: profilePill
-                    Layout.alignment: Qt.AlignRight
-                    color: root.pillColor
-                    Accessible.role: Accessible.Button
-                    Accessible.name: "Change profile picture"
-                    ClippingRectangle {
-                        implicitWidth: 30
-                        implicitHeight: 30
-                        radius: 15
-                        color: Colors.primaryContainer
-                        border.width: 2
-                        border.color: Colors.primary
-                        Image {
-                            id: face
-                            anchors.fill: parent
-                            source: Profile.avatar
-                            cache: false
-                            asynchronous: true
-                            fillMode: Image.PreserveAspectCrop
-                            sourceSize.width: 64
-                            visible: status === Image.Ready
-                        }
-                        Icon {
-                            anchors.centerIn: parent
-                            visible: face.status !== Image.Ready
-                            text: "󰀄"
-                            font.pixelSize: 16
-                            color: Colors.textOnPrimaryContainer
-                        }
-                    }
-                    StyledText {
-                        text: Profile.name
-                        color: root.ink
-                        font.weight: Font.Bold
-                    }
-                }
-                MouseArea {
-                    // Click the profile pill to pick a new picture.
-                    parent: profilePill
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Visibility.toggleLauncher("avatar")
-                }
 
                 Pill {
                     Layout.alignment: Qt.AlignRight
