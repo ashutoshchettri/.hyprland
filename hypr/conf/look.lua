@@ -18,7 +18,7 @@ hl.config({
         blur     = {
             enabled    = true,
             size       = 5,     -- 2 passes is much cheaper on the iGPU; a slightly larger radius keeps the look
-            passes     = 2,
+            passes     = 4,
             noise      = 0.02,  -- slight grain keeps it from looking like plastic
             contrast   = 1.0,
             brightness = 0.9,
