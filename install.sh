@@ -11,7 +11,9 @@
 #   3. makes foot load the wallpaper colors
 #   4. puts starter wallpapers in ~/Pictures/Wallpapers if it is empty
 #   5. enables the NetworkManager, bluetooth and power-profile services
-#   6. optionally: closing the lid locks instead of suspending
+#   6. builds and starts relayd (the phone link) if the Relay repo is checked
+#      out at ~/Projects/relay (or $RELAY_DIR)
+#   7. optionally: closing the lid locks instead of suspending
 # Safe to run again: done steps are skipped.
 
 set -euo pipefail
@@ -41,6 +43,8 @@ packages=(
     grim slurp satty gpu-screen-recorder wl-clipboard cliphist
     # tools the shell and binds open
     foot yazi btop brightnessctl libnotify curl
+    # Relay, the phone link: building relayd, and the file picker behind "Send files"
+    rust python-gobject xdg-desktop-portal-gtk
 )
 # The power-profile switch talks to net.hadess.PowerProfiles: with TLP that's
 # tlp-pd, otherwise power-profiles-daemon (they conflict, so pick one).
@@ -126,7 +130,23 @@ else
     warn "the Wi-Fi panel needs NetworkManager (switch over yourself if you want it)"
 fi
 
-# ---------- 6. lid lock (optional) ----------
+# ---------- 6. relayd ----------
+# The bar's phone pill talks to relayd; without it the pill stays hidden.
+relay_dir="${RELAY_DIR:-$HOME/Projects/relay}"
+if [[ -f $relay_dir/daemon/relayd.service ]]; then
+    say "Building relayd from $relay_dir"
+    cargo install --path "$relay_dir/daemon" --root "$HOME/.local" --locked --quiet
+    # A copy, not a link, so moving the repo can't break the service.
+    mkdir -p "$config/systemd/user"
+    cp "$relay_dir/daemon/relayd.service" "$config/systemd/user/relayd.service"
+    systemctl --user daemon-reload
+    systemctl --user enable relayd.service
+    systemctl --user restart relayd.service 2>/dev/null || warn "relayd starts with your next graphical login"
+else
+    warn "Relay not found at $relay_dir; the phone pill stays hidden (set RELAY_DIR to install it)"
+fi
+
+# ---------- 7. lid lock (optional) ----------
 lid=/etc/systemd/logind.conf.d/10-lid-lock.conf
 if [[ ! -e $lid ]]; then
     read -rp "Lock the screen when the lid closes, instead of suspending? [y/N] " answer
