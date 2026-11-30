@@ -95,7 +95,7 @@ DropPanel {
             StyledText {
                 Layout.fillWidth: true
                 text: !Relay.running ? "relayd is not running"
-                    : !Relay.paired ? "Pair from the Relay app on your phone"
+                    : !Relay.paired ? "Pair from the Elara app on your phone"
                     : !Relay.connected ? "Not on this network"
                     : Relay.battery >= 0 ? `Connected  ·  ${Relay.charging ? "󰂄" : "󰁹"} ${Relay.battery}%` : "Connected"
                 color: Relay.connected ? Colors.primary : Colors.textVariant

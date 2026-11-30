@@ -47,7 +47,7 @@ def main() -> int:
     sent = subprocess.run(["relay", "send", *files], capture_output=True, text=True, check=False)
     if sent.returncode != 0:
         # relayd's own notifications cover success; say why it failed.
-        subprocess.run(["notify-send", "-a", "Relay", "Couldn't send to the phone",
+        subprocess.run(["notify-send", "-a", "Elara", "Couldn't send to the phone",
                         sent.stderr.strip().removeprefix("relay: ")], check=False)
     return sent.returncode
 
