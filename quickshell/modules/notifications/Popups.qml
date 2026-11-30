@@ -9,6 +9,9 @@ Item {
 
     property bool active: true
     readonly property Item panel: active ? list : null
+    // Keyboard only while the pointer is on a toast or a reply is being typed: Hyprland gives
+    // an on-demand layer the focus when it maps, which would steal it from the focused window.
+    readonly property bool wantsKeys: hover.hovered || Window.activeFocusItem instanceof TextInput
 
     implicitWidth: list.width + 16
     implicitHeight: list.height + 8
@@ -24,6 +27,7 @@ Item {
         visible: root.active
         interactive: false
         spacing: 8
+        HoverHandler { id: hover }
         model: ScriptModel {
             values: Notifs.popups
         }
