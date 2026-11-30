@@ -358,9 +358,25 @@ WlSessionLockSurface {
                     StyledText {
                         anchors.fill: parent
                         visible: input.text === ""
-                        text: Lock.error !== "" ? `${Lock.error}${Lock.attempts > 0 ? `  ·  ${Lock.attempts} failed` : ""}` : Lock.busy ? "Checking…" : "Enter password"
+                        text: Lock.error !== "" ? `${Lock.error}${Lock.attempts > 0 ? `  ·  ${Lock.attempts} failed` : ""}` : Lock.busy ? "Checking…" : Lock.phoneWaiting ? "Approve on your phone…" : "Enter password"
                         color: Lock.error !== "" ? Colors.error : Colors.outline
                         font.pixelSize: 16
+                    }
+                }
+                Icon {
+                    text: "󰈷"
+                    color: Lock.phoneWaiting ? Colors.primary : fingerprintArea.containsMouse ? Colors.text : Colors.outline
+                    Behavior on color { CAnim {} }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Unlock with phone"
+
+                    MouseArea {
+                        id: fingerprintArea
+                        anchors.fill: parent
+                        anchors.margins: -8
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Lock.phoneUnlock()
                     }
                 }
             }
