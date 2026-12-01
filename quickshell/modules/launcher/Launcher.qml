@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
@@ -44,8 +45,11 @@ Item {
 
     readonly property var apps: {
         const all = DesktopEntries.applications.values.filter(e => !e.noDisplay);
-        if (!query)
-            return all.sort((a, b) => a.name.localeCompare(b.name));
+        if (!query) {
+            // Recently launched apps fill the first row, the rest follow A-Z.
+            const recent = Settings.recentApps.map(id => all.find(e => e.id === id)).filter(e => e);
+            return [...recent, ...all.filter(e => !recent.includes(e)).sort((a, b) => a.name.localeCompare(b.name))];
+        }
         return all.map(e => ({ e, s: score(e, query) }))
             .filter(x => x.s > 0)
             .sort((a, b) => b.s - a.s || a.e.name.localeCompare(b.e.name))
@@ -111,6 +115,7 @@ Item {
     }
     function launch(e) {
         Visibility.closeAll();
+        Settings.recentApps = [e.id, ...Settings.recentApps.filter(id => id !== e.id)].slice(0, appView.columns);
         // DesktopEntry.execute() does not honour Terminal=true.
         if (e.runInTerminal)
             Quickshell.execDetached(["footclient", ...e.command]);
@@ -162,6 +167,9 @@ Item {
         appView.currentIndex = 0;
         carousel.currentIndex = 0;
         confirmWipe = false;
+        // Same symlink path after a wallpaper change: clear it so the image re-reads.
+        wallImg.source = "";
+        wallImg.source = `file://${home}/.cache/hypr/current_wallpaper`;
         if (imageGrid)
             wallProc.running = true;
         else if (mode === "clipboard")
@@ -222,16 +230,15 @@ Item {
         onLoaded: root.emojiLines = text().split("\n").filter(s => s.includes(" "))
     }
 
-    Rectangle {
+    ClippingRectangle {
         id: panelRect
 
         anchors.centerIn: parent
-        width: 825
+        width: 1100
         height: content.implicitHeight + Style.padding * 2
         // No visible toggle: content stays prepared so the first frame doesn't stall.
         opacity: root.open ? 1 : 0
         scale: root.open ? 1 : 0.92
-        clip: true
         color: Colors.alpha(Colors.surface, Style.panelAlpha)
         radius: Style.radius
         border.width: 1
@@ -239,6 +246,36 @@ Item {
         Behavior on opacity { Anim { duration: Style.animFast } }
         Behavior on scale { Anim {} }
         Behavior on height { Anim { duration: Style.animFast } }
+
+        // Background: the current wallpaper, blurred and dimmed under a surface tint.
+        // Sized to the tallest panel so it doesn't rescale while the height animates.
+        Image {
+            id: wallImg
+            width: parent.width
+            height: 860
+            anchors.centerIn: parent
+            sourceSize.width: 640 // blurred anyway
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
+            visible: false
+        }
+        MultiEffect {
+            anchors.fill: wallImg
+            source: wallImg
+            visible: wallImg.status === Image.Ready
+            blurEnabled: true
+            blur: 1.0
+            blurMax: 64
+            brightness: -0.15
+            saturation: 0.3
+            autoPaddingEnabled: false
+        }
+        Rectangle {
+            anchors.fill: parent
+            visible: wallImg.status === Image.Ready
+            color: Colors.alpha(Colors.surface, 0.45)
+        }
 
         ColumnLayout {
             id: content
@@ -367,15 +404,15 @@ Item {
             // ---------- apps: icon grid ----------
             GridView {
                 id: appView
-                readonly property int columns: 6
+                readonly property int columns: 7
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(3, Math.ceil(count / columns)) * cellHeight
+                Layout.preferredHeight: Math.min(4, Math.ceil(count / columns)) * cellHeight
                 visible: root.appGrid && count > 0
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 highlightMoveDuration: Style.animFast
                 cellWidth: width / columns
-                cellHeight: 132
+                cellHeight: 140
                 model: ScriptModel {
                     values: root.appGrid ? root.apps : []
                 }
@@ -400,7 +437,7 @@ Item {
                         spacing: 10
                         IconImage {
                             Layout.alignment: Qt.AlignHCenter
-                            implicitSize: 56
+                            implicitSize: 64
                             source: Quickshell.iconPath(tile.modelData.icon, "application-x-executable")
                             asynchronous: true
                         }

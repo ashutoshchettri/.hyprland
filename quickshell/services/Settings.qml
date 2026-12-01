@@ -12,6 +12,7 @@ Singleton {
     property alias nightTemp: adapter.nightTemp
     property alias keepAwake: adapter.keepAwake
     property alias dnd: adapter.dnd
+    property alias recentApps: adapter.recentApps // desktop entry ids, newest first (launcher)
 
     FileView {
         path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/settings.json"
@@ -25,6 +26,7 @@ Singleton {
             property int nightTemp: 4500
             property bool keepAwake: false
             property bool dnd: false
+            property var recentApps: []
         }
     }
 }

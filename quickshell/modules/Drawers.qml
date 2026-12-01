@@ -143,7 +143,7 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         // Fixed size: resizing a layer surface every animation frame stutters.
         implicitWidth: launcher.panel.width
-        implicitHeight: 720
+        implicitHeight: 860
         // Same as DrawerWindow: map first, start the animation once the window has drawn.
         readonly property bool want: Visibility.launcher && root.here
         property bool ready: false
