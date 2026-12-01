@@ -1,0 +1,6 @@
+#!/bin/sh
+# SDDM's X server drives the screen with the Intel GPU, so the external monitor
+# wired to the NVIDIA GPU stays dark (and can drop into deep standby) unless
+# NVIDIA's outputs are attached to it (reverse PRIME).
+xrandr --setprovideroutputsource NVIDIA-G0 modesetting
+xrandr --auto

@@ -21,7 +21,7 @@ fi
 
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
-cp "$repo"/tidepool/{Main.qml,metadata.desktop,theme.conf} "$stage"/
+cp "$repo"/tidepool/{Main.qml,metadata.desktop,theme.conf,Xsetup} "$stage"/
 mkdir "$stage/faces"
 {
     [[ -f $colors ]] && cat "$colors"
@@ -38,14 +38,21 @@ sudo rm -rf "$dest"
 sudo install -d -m755 "$dest"
 sudo cp -r "$stage"/. "$dest"/
 sudo chmod -R u=rwX,go=rX "$dest"
+sudo chmod 755 "$dest/Xsetup"
 
-# /etc/sddm.conf overrides sddm.conf.d, so the theme is chosen there.
-if ! grep -qx 'Current=tidepool' /etc/sddm.conf 2>/dev/null; then
+# /etc/sddm.conf overrides sddm.conf.d, where older themes left settings behind
+# (e.g. InputMethod=qtvirtualkeyboard, which puts a full-screen keyboard over
+# any theme without its own keyboard handling). The empty InputMethod disables it.
+conf="[General]
+InputMethod=
+
+[Theme]
+Current=tidepool
+
+[X11]
+DisplayCommand=$dest/Xsetup"
+if [[ "$(cat /etc/sddm.conf 2>/dev/null)" != "$conf" ]]; then
     [[ -f /etc/sddm.conf ]] && sudo cp /etc/sddm.conf /etc/sddm.conf.bak
-    if grep -q '^\s*Current=' /etc/sddm.conf 2>/dev/null; then
-        sudo sed -i 's/^\s*Current=.*/Current=tidepool/' /etc/sddm.conf
-    else
-        printf '[Theme]\nCurrent=tidepool\n' | sudo tee -a /etc/sddm.conf >/dev/null
-    fi
+    printf '%s\n' "$conf" | sudo tee /etc/sddm.conf >/dev/null
 fi
 echo "Tidepool installed in $dest. Preview: sddm-greeter-qt6 --test-mode --theme $dest"
