@@ -12,6 +12,7 @@ Hyprland desktop with a hand-built [Quickshell](https://quickshell.org) shell: a
 - **Control center**: toggles for Wi-Fi, Bluetooth, silent mode, mic, night light, screen recording, keep awake and visualizer. Power profiles, volume with output switching and per-app volume, and brightness.
 - **Launcher**: app icon grid and a wallpaper carousel; open windows, clipboard history, emoji and keybind help each open on their own key.
 - **Lock screen**: large clock, weather, now playing with controls and visualizer, password through PAM.
+- **Login screen** (SDDM): the Tidepool theme in `sddm/`, styled like the lock screen. Install with `sddm/install.sh`; run it again after changing the wallpaper or `~/.face`.
 - **Theming**: picking a wallpaper recolors the shell, the terminal (foot) and the fallback lock screen.
 - **Also**: notification popups with inline reply, volume and brightness OSD, polkit dialog, screenshot and edit menus, workspace overview, battery warnings.
 

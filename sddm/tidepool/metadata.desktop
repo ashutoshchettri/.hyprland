@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Tidepool
+Description=Login screen matching the Quickshell lock screen
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=tidepool
+Theme-API=2.0
+QtVersion=6
