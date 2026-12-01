@@ -37,7 +37,7 @@ Card {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Notifs.clearAll()
+                onClicked: clearAnim.start()
             }
         }
     }
@@ -77,9 +77,12 @@ Card {
             return order.map(app => ({ app, items: byApp[app] }));
         }
         property var expanded: ({}) // app -> bool
+        property real shown: 1 // 1 -> 0 while "Clear all" animates out
 
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(contentHeight, 420)
+        Layout.preferredHeight: Math.min(contentHeight, 420) * shown
+        opacity: shown
+        transform: Translate { x: (1 - list.shown) * (list.width + 16) }
         visible: count > 0
         clip: true
         spacing: 12
@@ -171,5 +174,14 @@ Card {
         displaced: Transition {
             Anim { property: "y" }
         }
+    }
+
+    // Dismissing destroys the notifications, so there is nothing left for a
+    // remove transition: slide the list out first, then dismiss.
+    SequentialAnimation {
+        id: clearAnim
+        Anim { target: list; property: "shown"; to: 0 }
+        ScriptAction { script: Notifs.clearAll() }
+        PropertyAction { target: list; property: "shown"; value: 1 }
     }
 }
