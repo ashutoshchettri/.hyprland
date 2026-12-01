@@ -20,7 +20,7 @@ Singleton {
 
     // Translucency; Hyprland blurs what is behind (layer rule in hypr/conf/rules.lua).
     // Pills and panels get translucent backgrounds so their text stays solid.
-    readonly property real panelAlpha: 0.72 // panel background
+    readonly property real panelAlpha: 0.85 // panel background
     readonly property real cardAlpha: 0.55 // cards and fields on top of a panel
 
     readonly property int animFast: 160
