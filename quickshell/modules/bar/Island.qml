@@ -44,8 +44,6 @@ Seg {
         show(Audio.muted ? `󰖁  ${level(0)}  muted` : `󰕾  ${level(Audio.volume)}  ${Math.round(Audio.volume * 100)}%`, 1500);
     }
 
-    // The center notch: taller than the band, text centered in the tab.
-    implicitHeight: Style.barHeight + Style.barTab
     leftPad: 12
     rightPad: micInUse || sharing || Idle.awake ? 8 : 12
     interactive: true

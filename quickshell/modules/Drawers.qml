@@ -43,15 +43,9 @@ Scope {
         anchors.top: true
         anchors.left: true
         anchors.right: true
-        // The notch hangs below the band over other windows: the surface is taller
-        // than the zone it reserves, and only band + notch take input.
-        implicitHeight: Style.barHeight + Style.barTab
-        exclusiveZone: Style.barHeight
+        implicitHeight: Style.barHeight + Style.barMargin
+        exclusiveZone: Style.barHeight + Style.barMargin
         color: "transparent"
-        mask: Region {
-            Region { item: bar.bandArea }
-            Region { item: bar.notchArea }
-        }
         WlrLayershell.namespace: "qs-bar"
 
         IdleInhibitor {
@@ -60,11 +54,11 @@ Scope {
         }
 
         Bar {
-            id: bar
             screen: root.modelData
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
+            anchors.margins: Style.barMargin
         }
     }
 

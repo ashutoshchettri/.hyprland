@@ -7,10 +7,9 @@ Singleton {
     // One font for text and icons: the Nerd Font build carries the glyphs.
     readonly property string font: "JetBrainsMono Nerd Font Propo"
 
-    // The bar is a full-width band; barMargin is the gap drawers keep from the screen sides.
+    // Bar pills float barMargin px from the screen edge (= Hyprland gaps_out).
     readonly property int barHeight: 32
-    readonly property int barGap: 2
-    readonly property int barTab: 12 // how far the center notch hangs below the bar band
+    readonly property int barGap: 6
     readonly property int barMargin: 6
     readonly property int radius: 24
     readonly property int radiusSmall: 15
