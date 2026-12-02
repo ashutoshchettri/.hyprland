@@ -28,7 +28,7 @@ Item {
     readonly property color paleTeal: Colors.secondary
 
     // Both bar-end buttons use the same glyph size, so the pills match.
-    readonly property int endGlyphSize: 18
+    readonly property int endGlyphSize: 17
 
     // network
     readonly property var devices: Networking.devices.values
