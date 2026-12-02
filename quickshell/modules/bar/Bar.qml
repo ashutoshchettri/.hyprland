@@ -164,10 +164,8 @@ Item {
         Island {
             id: island
             screen: root.screen
-            // Accent (like the power pill) when idle, the island color while audio plays.
-            color: island.playing ? root.isl : root.acc
-            Behavior on color { CAnim {} }
-            ink: root.ink
+            // Same translucent pill as the others; the text takes the island color while audio plays.
+            ink: island.playing ? root.isl : Colors.text
         }
         Seg {
             tooltip: root.wired ? "Wired connection" : root.wifi ? `${root.networkName}  ·  ${Math.round(root.signal * 100)}%` : "Disconnected"
