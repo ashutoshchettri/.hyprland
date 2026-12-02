@@ -7,9 +7,10 @@ Singleton {
     // One font for text and icons: the Nerd Font build carries the glyphs.
     readonly property string font: "JetBrainsMono Nerd Font Propo"
 
-    // Bar pills float barMargin px from the screen edge (= Hyprland gaps_out).
+    // Bar cells float barMargin px from the screen edge (= Hyprland gaps_out).
     readonly property int barHeight: 32
-    readonly property int barGap: 6
+    readonly property int barGap: 3 // visible gap between slanted bar cells
+    readonly property int barSlant: 12 // horizontal run of a cell's slanted edges
     readonly property int barMargin: 6
     readonly property int radius: 24
     readonly property int radiusSmall: 15
