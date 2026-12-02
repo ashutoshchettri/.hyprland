@@ -16,7 +16,7 @@ command -v magick >/dev/null || { echo "needs imagemagick: sudo pacman -S imagem
 
 # The sddm template was added after matugen last ran: render it once.
 if [[ ! -f $colors && -e $wallpaper ]]; then
-    matugen image "$(readlink -f "$wallpaper")" -m dark --prefer saturation >/dev/null
+    matugen image "$(readlink -f "$wallpaper")" -m dark --source-color-index 0 -t scheme-fidelity >/dev/null
 fi
 
 stage="$(mktemp -d)"
