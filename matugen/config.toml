@@ -3,6 +3,16 @@
 # fallback colors and loads the generated file on top.
 [config]
 
+# Fixed hues blended toward the wallpaper's source color (Material harmonize):
+# red stays reddish, but shifts with the wallpaper.
+[config.custom_colors]
+red = "#e8707f"
+green = "#a3d17f"
+yellow = "#e9c76e"
+blue = "#76aaec"
+magenta = "#c596e3"
+cyan = "#5fc6b8"
+
 [templates.foot]
 input_path = '~/.config/matugen/templates/foot.ini'
 output_path = '~/.local/state/matugen/foot.ini'
