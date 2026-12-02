@@ -29,7 +29,7 @@ fi
 apply() {
     awww img "$1" "${params[@]}" && ln -sf "$1" "$current" || return
     # Write then rename so the shell never reads a half-written file.
-    if matugen image "$1" -m dark --prefer saturation --json hex >"$colors.tmp"; then
+    if matugen image "$1" -m dark --source-color-index 0 -t scheme-fidelity --json hex >"$colors.tmp"; then
         mv "$colors.tmp" "$colors"
     else
         rm -f "$colors.tmp"
