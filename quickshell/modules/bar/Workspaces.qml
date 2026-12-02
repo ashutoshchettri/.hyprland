@@ -41,12 +41,7 @@ RowLayout {
                 anchors.centerIn: parent
                 width: parent.width - 4
                 height: 22
-                radius: 2
-                // Lean like the bar cells: shear x by the cell slant ratio.
-                transform: Matrix4x4 {
-                    matrix: Qt.matrix4x4(1, -Style.barSlant / Style.barHeight, 0, Style.barSlant / Style.barHeight * height / 2,
-                                         0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
-                }
+                radius: height / 2
                 color: cell.isActive ? root.active : "transparent"
                 Behavior on color { CAnim {} }
             }

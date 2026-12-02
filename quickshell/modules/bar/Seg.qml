@@ -1,64 +1,44 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell
 import qs.services
 import qs.components
 
-// One cell of the bar: a slanted parallelogram (MechaBar style), translucent by
-// default (Hyprland blurs behind it); text stays solid. Cells sit in a Row with
-// spacing Style.barGap - Style.barSlant so neighbouring slants run parallel.
-// Interactive cells light up on hover.
-Item {
+// One pill on the bar. Translucent by default (Hyprland blurs behind it); text
+// stays solid. Interactive pills light up on hover.
+Rectangle {
     id: root
 
     default property alias content: row.data
     property alias background: backdrop.data // drawn under the content, e.g. the island visualizer
-    property color color: Colors.alpha(Colors.surface, Style.panelAlpha)
     property int leftPad: 12
     property int rightPad: 12
     property alias spacing: row.spacing
     property bool interactive: false
-    property int buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton // which clicks the cell takes
-    property bool round: false // icon-only: a fixed-width cell with the glyph centered
-    property int iconPillExtra: 12 // extra width around an icon-only glyph
-    property bool squareLeft: false // vertical left edge: first cell of the bar
-    property bool squareRight: false // vertical right edge: last cell of the bar
-    property string tooltip: "" // shown under the cell after a short hover
+    property int buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton // which clicks the pill takes
+    property bool round: false // icon-only: a fixed-width pill with the glyph centered
+    property int iconPillExtra: 12 // extra width that makes icon-only pills capsules, not circles
+    property string tooltip: "" // shown under the pill after a short hover
     signal clicked(var mouse)
     signal wheel(var wheel)
 
-    readonly property int slant: Style.barSlant
-    // Inset of the slanted edge at mid-height; content sits clear of it.
-    readonly property real edgeL: squareLeft ? 0 : slant / 2
-    readonly property real edgeR: squareRight ? 0 : slant / 2
+    // Every pill gets the same height and fully rounded ends. Icon-only pills
+    // are wider than they are tall (a capsule, never a circle), and all of them
+    // share that width so they match side by side.
+    readonly property int pillSize: Style.barHeight
 
-    // Whole pixels, so cell edges stay crisp.
-    implicitWidth: round ? Style.barHeight + iconPillExtra + slant : Math.ceil(row.implicitWidth) + leftPad + rightPad + edgeL + edgeR
-    implicitHeight: Style.barHeight
+    // Whole pixels, so pill edges stay crisp.
+    implicitWidth: round ? root.pillSize + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
+    implicitHeight: root.pillSize
+    radius: height / 2
+    color: Colors.alpha(Colors.surface, Style.panelAlpha)
 
-    readonly property var outline: [
-        Qt.point(squareLeft ? 0 : slant, 0),
-        Qt.point(width, 0),
-        Qt.point(squareRight ? width : width - slant, height),
-        Qt.point(0, height),
-        Qt.point(squareLeft ? 0 : slant, 0)
-    ]
-
-    Shape {
+    Rectangle {
         anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeWidth: -1
-            fillColor: root.color
-            PathPolyline { path: root.outline }
-        }
-        ShapePath {
-            strokeWidth: -1
-            fillColor: root.interactive && mouse.containsMouse ? Colors.alpha(Colors.text, 0.08) : "transparent"
-            Behavior on fillColor { CAnim {} }
-            PathPolyline { path: root.outline }
-        }
+        radius: parent.radius
+        color: Colors.text
+        opacity: root.interactive && mouse.containsMouse ? 0.08 : 0
+        Behavior on opacity { Anim { duration: Style.animFast } }
     }
     Item {
         id: backdrop
@@ -66,22 +46,13 @@ Item {
     }
     RowLayout {
         id: row
-        x: root.round ? Math.round((root.width - width) / 2) : root.leftPad + root.edgeL
+        x: root.round ? Math.round((root.width - width) / 2) : root.leftPad
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
     }
     MouseArea {
         id: mouse
         anchors.fill: parent
-        // Only the slanted shape takes the mouse, so overlapping neighbours don't steal hover.
-        containmentMask: QtObject {
-            function contains(p: point): bool {
-                const t = p.y / root.height;
-                const left = root.squareLeft ? 0 : root.slant * (1 - t);
-                const right = root.width - (root.squareRight ? 0 : root.slant * t);
-                return p.x >= left && p.x <= right;
-            }
-        }
         hoverEnabled: true
         acceptedButtons: root.interactive ? root.buttons : Qt.NoButton
         cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor

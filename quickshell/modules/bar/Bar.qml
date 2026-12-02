@@ -9,8 +9,8 @@ import Quickshell.Services.UPower
 import qs.services
 import qs.components
 
-// MechaBar: a strip of slanted translucent cells, one per item, accent cells
-// for the logo and power ends, the island in its own color. Ported from the old
+// Floating bar of pills: one translucent pill per item, accent pills for the
+// logo and power ends, the island in its own color. Ported from the old
 // Tidepool waybar (see git history); palette slots map onto the matugen roles.
 Item {
     id: root
@@ -90,11 +90,10 @@ Item {
     // ---------- left: logo, workspaces, tray ----------
     Row {
         anchors.left: parent.left
-        spacing: Style.barGap - Style.barSlant
+        spacing: Style.barGap
         Seg {
             tooltip: "System monitor  ·  right-click: yazi"
             round: true
-            squareLeft: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "System monitor"
@@ -132,7 +131,7 @@ Item {
     // ---------- center: notifications, clipboard, island, network, bluetooth ----------
     Row {
         x: Math.round((parent.width - width) / 2)
-        spacing: Style.barGap - Style.barSlant
+        spacing: Style.barGap
         Seg {
             tooltip: `${Notifs.history.length || "No"} notification${Notifs.history.length === 1 ? "" : "s"}${Notifs.dnd ? "  ·  silent" : ""}  ·  right-click: silent`
             id: bell
@@ -202,7 +201,7 @@ Item {
     // ---------- right: mouse, volume, mic, backlight, battery, controls, power ----------
     Row {
         anchors.right: parent.right
-        spacing: Style.barGap - Style.barSlant
+        spacing: Style.barGap
 
         // The phone Relay is paired with: battery while connected; accent while it asks to pair.
         Seg {
@@ -316,7 +315,6 @@ Item {
         Seg {
             tooltip: "Power"
             round: true
-            squareRight: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Power"

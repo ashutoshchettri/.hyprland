@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
+import Quickshell.Widgets
 import qs.services
 
 // Center "dynamic island", ported from the old waybar island.sh: clock or the
@@ -53,18 +54,18 @@ Seg {
     Accessible.role: Accessible.Button
     Accessible.name: "Dashboard"
 
-    // Faint spectrum behind the text while music plays, kept inside the slanted edges.
-    background: Item {
+    // Faint spectrum behind the text while music plays, clipped to the pill.
+    background: ClippingRectangle {
         anchors.fill: parent
+        radius: root.radius
+        color: "transparent"
         visible: Cava.values.length > 0
 
-        // Thin sticks spread across the cell, inset by the slant so none poke out.
+        // Thin sticks spread edge to edge; the pill's rounding trims the ends.
         Row {
             id: sticks
             readonly property int stick: 3
             anchors.fill: parent
-            anchors.leftMargin: root.slant
-            anchors.rightMargin: root.slant
             spacing: Cava.values.length > 1 ? (width - Cava.values.length * stick) / (Cava.values.length - 1) : 0
             Repeater {
                 model: Cava.values.length
