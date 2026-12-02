@@ -8,7 +8,7 @@ Singleton {
     readonly property string font: "JetBrainsMono Nerd Font Propo"
 
     // Bar pills float barMargin px from the screen edge (= Hyprland gaps_out).
-    readonly property int barHeight: 32
+    readonly property int barHeight: 36
     readonly property int barGap: 6
     readonly property int barMargin: 6
     readonly property int radius: 24
