@@ -6,39 +6,45 @@ import qs.components
 
 // One pill on the bar. Translucent by default (Hyprland blurs behind it); text
 // stays solid. Interactive pills light up on hover.
-Rectangle {
+Item {
     id: root
 
     default property alias content: row.data
     property alias background: backdrop.data // drawn under the content, e.g. the island visualizer
-    property int leftPad: 12
-    property int rightPad: 12
+    property color color: "transparent" // face behind the content, e.g. red for an alert
+    readonly property int radius: 8
+    property int leftPad: 8
+    property int rightPad: 8
     property alias spacing: row.spacing
     property bool interactive: false
     property int buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton // which clicks the pill takes
-    property bool round: false // icon-only: a fixed-width pill with the glyph centered
-    property int iconPillExtra: 12 // extra width that makes icon-only pills capsules, not circles
+    property bool round: false // icon-only: a fixed-width cell with the glyph centered
+    property int iconPillExtra: 2 // extra width around an icon-only glyph
     property string tooltip: "" // shown under the pill after a short hover
     signal clicked(var mouse)
     signal wheel(var wheel)
 
-    // Every pill gets the same height and fully rounded ends. Icon-only pills
-    // are wider than they are tall (a capsule, never a circle), and all of them
-    // share that width so they match side by side.
-    readonly property int pillSize: Style.barHeight
-
-    // Whole pixels, so pill edges stay crisp.
-    implicitWidth: round ? root.pillSize + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
-    implicitHeight: root.pillSize
-    radius: height / 2
-    color: Colors.alpha(Colors.surface, Style.panelAlpha)
+    // Cells share the bar band's height and sit flush in it; only the face
+    // (inset 4px top and bottom) is drawn, and only when colored or hovered.
+    // Icon-only cells all share one width so they line up.
+    // Whole pixels, so edges stay crisp.
+    implicitWidth: round ? Style.barHeight + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
+    implicitHeight: Style.barHeight
 
     Rectangle {
         anchors.fill: parent
-        radius: parent.radius
-        color: Colors.text
-        opacity: root.interactive && mouse.containsMouse ? 0.08 : 0
-        Behavior on opacity { Anim { duration: Style.animFast } }
+        anchors.topMargin: 4
+        anchors.bottomMargin: 4
+        radius: root.radius
+        color: root.color
+        Behavior on color { CAnim {} }
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: Colors.text
+            opacity: root.interactive && mouse.containsMouse ? 0.08 : 0
+            Behavior on opacity { Anim { duration: Style.animFast } }
+        }
     }
     Item {
         id: backdrop

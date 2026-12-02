@@ -5,7 +5,7 @@ import Quickshell.Hyprland
 import qs.services
 import qs.components
 
-// Workspace numbers: the active one in an accent pill, the rest bright when
+// Workspace dots: the active one a wide accent bar, the rest bright when
 // occupied, dim when empty, warning color when urgent. Always shows 1-5.
 RowLayout {
     id: root
@@ -31,26 +31,21 @@ RowLayout {
             readonly property HyprlandWorkspace ws: Hyprland.workspaces.values.find(w => w.id === wsId) ?? null
             readonly property bool isActive: wsId === root.activeId
 
-            implicitWidth: cell.isActive ? 42 : 26
+            implicitWidth: cell.isActive ? 30 : 18
             implicitHeight: Style.barHeight
             Behavior on implicitWidth { Anim { duration: Style.animFast } }
             Accessible.role: Accessible.Button
             Accessible.name: `Workspace ${wsId}`
 
+            // Active: wide accent bar. Otherwise a dot: bright when occupied, dim when empty, warning when urgent.
             Rectangle {
                 anchors.centerIn: parent
-                width: parent.width - 4
-                height: 22
-                radius: height / 2
-                color: cell.isActive ? root.active : "transparent"
+                width: cell.isActive ? 22 : 8
+                height: 8
+                radius: 4
+                color: cell.isActive ? root.active : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? Colors.text : Colors.alpha(root.muted, 0.6))
                 Behavior on color { CAnim {} }
-            }
-            BarText {
-                anchors.centerIn: parent
-                text: cell.wsId
-                font.pixelSize: 13
-                font.weight: cell.isActive || cell.ws ? Font.Bold : Font.Normal
-                color: cell.isActive ? Colors.surface : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? Colors.text : Colors.alpha(root.muted, 0.8))
+                Behavior on width { Anim { duration: Style.animFast } }
             }
             HoverHandler {
                 id: hover

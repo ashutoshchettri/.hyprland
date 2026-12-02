@@ -22,7 +22,8 @@ PanelWindow {
     anchors.top: !centered
     anchors.left: alignLeft
     anchors.right: alignRight
-    margins.top: Style.barMargin
+    // Under the notch: the bar reserves only its band, the notch hangs Style.barTab below it.
+    margins.top: Style.barTab + Style.barMargin
     margins.left: Style.barMargin
     margins.right: Style.barMargin
     // Auto would reserve its height and push windows down; centered menus sit over everything.
