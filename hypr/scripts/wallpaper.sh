@@ -4,7 +4,7 @@
 #   random         pick a random wallpaper
 #   set <file>     apply a specific image (used by the Quickshell launcher)
 # Every change also regenerates colors with matugen: the Quickshell JSON plus the
-# foot and hyprlock templates in ~/.config/matugen.
+# kitty and hyprlock templates in ~/.config/matugen.
 
 wall_dir="$HOME/Pictures/Wallpapers"
 current="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/current_wallpaper"
@@ -35,6 +35,7 @@ apply() {
         rm -f "$colors.tmp"
         notify-send "Wallpaper" "matugen could not read colors from $(basename "$1")"
     fi
+    pkill -USR1 -x kitty # running kitty windows reload their config (new colors)
 }
 
 case "${1:-restore}" in

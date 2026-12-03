@@ -13,7 +13,7 @@ ActionMenu {
     actions: [
         { icon: "󰕰", label: "Hyprland", subtitle: "Settings, keybinds, rules", run: () => edit("hypr") },
         { icon: "󰯂", label: "Scripts", subtitle: "Helper scripts", run: () => edit("scripts") },
-        { icon: "󰆍", label: "Foot", subtitle: "Terminal", run: () => edit("foot") },
+        { icon: "󰆍", label: "Kitty", subtitle: "Terminal", run: () => edit("kitty") },
         { icon: "󰕮", label: "Quickshell", subtitle: "Bar, launcher, panels", run: () => edit("quickshell") },
         { icon: "󰏘", label: "Matugen", subtitle: "Wallpaper color templates", run: () => edit("matugen") }
     ]

@@ -97,7 +97,7 @@ Item {
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "System monitor"
-            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["footclient", "--title", "yazi", "yazi"]) : Visibility.toggle("sysmon", root.screen)
+            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "--title", "yazi", "yazi"]) : Visibility.toggle("sysmon", root.screen)
             BarText {
                 text: ""
                 font.pixelSize: root.endGlyphSize
@@ -173,7 +173,7 @@ Item {
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Networks"
-            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["footclient", "nmtui"]) : Visibility.toggle("network", root.screen)
+            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "nmtui"]) : Visibility.toggle("network", root.screen)
             BarText {
                 text: root.wired ? "󰈀" : !root.wifi ? "󰖪" : ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(root.signal * 5))]
                 color: root.wired || root.wifi ? root.tealInk : root.muted

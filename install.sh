@@ -8,7 +8,7 @@
 #      grimblast-git from the AUR when paru or yay is present)
 #   2. links hypr, quickshell, matugen and pypr into ~/.config
 #      (existing folders are moved to <name>.bak-<date>, never deleted)
-#   3. makes foot load the wallpaper colors
+#   3. makes kitty load the wallpaper colors
 #   4. puts starter wallpapers in ~/Pictures/Wallpapers if it is empty
 #   5. enables the NetworkManager, bluetooth and power-profile services
 #   6. builds and starts relayd (the phone link) if the Relay repo is checked
@@ -42,7 +42,7 @@ packages=(
     # screenshots, recording, clipboard
     grim slurp satty gpu-screen-recorder wl-clipboard cliphist
     # tools the shell and binds open
-    foot yazi btop brightnessctl libnotify curl
+    kitty yazi btop brightnessctl libnotify curl
     # Relay, the phone link: building relayd, and the file picker behind "Send files"
     rust python-gobject xdg-desktop-portal-gtk
 )
@@ -85,18 +85,17 @@ for name in hypr quickshell matugen pypr; do
     ln -s "$repo/$name" "$target"
 done
 
-# ---------- 3. foot colors ----------
+# ---------- 3. kitty colors ----------
 # matugen writes the palette to this file on every wallpaper change.
-foot_ini="$config/foot/foot.ini"
-include="include=~/.local/state/matugen/foot.ini"
-if [[ ! -e $foot_ini ]]; then
-    say "Creating $foot_ini"
-    mkdir -p "$(dirname "$foot_ini")"
-    printf '%s\nfont=JetBrainsMono Nerd Font:size=10\npad=12x12\n' "$include" >"$foot_ini"
-elif ! grep -qxF "$include" "$foot_ini"; then
-    say "Adding wallpaper colors to $foot_ini"
-    # Top of the file = the [main] section, wherever the file's own sections start.
-    sed -i "1i $include" "$foot_ini"
+kitty_conf="$config/kitty/kitty.conf"
+include="include ~/.local/state/matugen/kitty.conf"
+if [[ ! -e $kitty_conf ]]; then
+    say "Creating $kitty_conf"
+    mkdir -p "$(dirname "$kitty_conf")"
+    printf '%s\nfont_family JetBrainsMono Nerd Font\nfont_size 10.0\nwindow_padding_width 12\n' "$include" >"$kitty_conf"
+elif ! grep -qxF "$include" "$kitty_conf"; then
+    say "Adding wallpaper colors to $kitty_conf"
+    printf '\n%s\n' "$include" >>"$kitty_conf"
 fi
 
 # ---------- 4. wallpapers ----------

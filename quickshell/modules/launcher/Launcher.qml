@@ -118,7 +118,7 @@ Item {
         Settings.recentApps = [e.id, ...Settings.recentApps.filter(id => id !== e.id)].slice(0, appView.columns);
         // DesktopEntry.execute() does not honour Terminal=true.
         if (e.runInTerminal)
-            Quickshell.execDetached(["footclient", ...e.command]);
+            Quickshell.execDetached(["kitty", ...e.command]);
         else
             e.execute();
     }

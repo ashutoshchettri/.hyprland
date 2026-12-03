@@ -92,7 +92,7 @@ DropPanel {
             label: "Open btop"
             onClicked: {
                 Visibility.closeAll();
-                Quickshell.execDetached(["footclient", "--title", "btop", "btop"]);
+                Quickshell.execDetached(["kitty", "--title", "btop", "btop"]);
             }
         }
     }

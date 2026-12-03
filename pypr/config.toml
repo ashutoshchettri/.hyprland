@@ -7,6 +7,6 @@ plugins = [
 
 [scratchpads.term]
 animation = "fromTop"
-command = "foot --app-id foot-dropterm"
-class = "foot-dropterm"
+command = "kitty --class kitty-dropterm"
+class = "kitty-dropterm"
 size = "60% 55%"

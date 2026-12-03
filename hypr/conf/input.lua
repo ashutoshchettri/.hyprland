@@ -21,7 +21,7 @@ hl.config({
         vrr                      = 2,
         mouse_move_enables_dpms  = true,
         enable_swallow           = true,
-        swallow_regex            = "^(foot|footclient)$",
+        swallow_regex            = "^kitty$",
         focus_on_activate        = false,
         middle_click_paste       = false,
     },

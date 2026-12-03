@@ -13,7 +13,7 @@ Hyprland desktop with a hand-built [Quickshell](https://quickshell.org) shell: a
 - **Launcher**: app icon grid and a wallpaper carousel; open windows, clipboard history, emoji and keybind help each open on their own key.
 - **Lock screen**: large clock, weather, now playing with controls and visualizer, password through PAM.
 - **Login screen** (SDDM): the Tidepool theme in `sddm/`, styled like the lock screen. Install with `sddm/install.sh`; run it again after changing the wallpaper or `~/.face`.
-- **Theming**: picking a wallpaper recolors the shell, the terminal (foot) and the fallback lock screen.
+- **Theming**: picking a wallpaper recolors the shell, the terminal (kitty) and the fallback lock screen.
 - **Also**: notification popups with inline reply, volume and brightness OSD, polkit dialog, screenshot and edit menus, workspace overview, battery warnings.
 
 ## Screenshots
@@ -40,7 +40,7 @@ The installer:
 
 1. Installs the packages the configs use with pacman. With `paru` or `yay` it also installs `pyprland` and `grimblast-git` from the AUR.
 2. Links `hypr`, `quickshell`, `matugen` and `pypr` into `~/.config`. Existing folders are renamed to `<name>.bak-<date>`, never deleted.
-3. Makes foot load the wallpaper colors.
+3. Makes kitty load the wallpaper colors.
 4. Copies starter wallpapers into `~/Pictures/Wallpapers` if it is empty.
 5. Enables Bluetooth and the power-profile daemon. NetworkManager is enabled only when no other network manager is in use.
 6. Asks whether closing the lid should lock instead of suspend.

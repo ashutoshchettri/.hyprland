@@ -1,4 +1,4 @@
-local term = "^(foot|footclient)$"
+local term = "^kitty$"
 
 -- Floating dialogs and utility windows
 hl.window_rule({ match = { title = "^(Authentication Required)$" }, float = true, center = true })
@@ -7,10 +7,6 @@ hl.window_rule({ match = { class = "^(pavucontrol|org.pulseaudio.pavucontrol)$" 
 hl.window_rule({ match = { class = "^(com.gabm.satty)$" }, float = true, size = "monitor_w*0.6 monitor_h*0.6" })
 hl.window_rule({ match = { class = "^(localsend)$" }, float = true, size = "monitor_w*0.4 monitor_h*0.4" })
 hl.window_rule({ match = { class = "^(org.kde.kcalc)$" }, float = true, size = "monitor_w*0.3 monitor_h*0.55" })
-
--- foot draws its own translucent background (alpha in the matugen template) with
--- solid text; keep the window itself opaque so the text doesn't fade too.
-hl.window_rule({ match = { class = term }, opacity = "1.0 override 1.0 override" })
 
 -- Terminals launched by title (see binds.lua)
 hl.window_rule({ match = { class = term, title = "^(floating)$" }, float = true, size = "monitor_w*0.55 monitor_h*0.75" })
