@@ -13,10 +13,6 @@ blue = "#76aaec"
 magenta = "#c596e3"
 cyan = "#5fc6b8"
 
-[templates.foot]
-input_path = '~/.config/matugen/templates/foot.ini'
-output_path = '~/.local/state/matugen/foot.ini'
-
 [templates.hyprlock]
 input_path = '~/.config/matugen/templates/hyprlock.conf'
 output_path = '~/.local/state/matugen/hyprlock.conf'
@@ -24,3 +20,7 @@ output_path = '~/.local/state/matugen/hyprlock.conf'
 [templates.sddm]
 input_path = '~/.config/matugen/templates/sddm.conf'
 output_path = '~/.local/state/matugen/sddm.conf'
+
+[templates.kitty]
+input_path = '~/.config/matugen/templates/kitty.conf'
+output_path = '~/.local/state/matugen/kitty.conf'
