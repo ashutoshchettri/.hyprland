@@ -1,5 +1,5 @@
 -- Minimal and fast: no borders, no shadows, short animations.
--- Light frosted blur behind every translucent surface: windows, foot and the Quickshell layers (see rules.lua).
+-- No compositor blur (CPU/GPU cost at 144 Hz).
 hl.config({
     general = {
         gaps_in     = 3,
@@ -11,19 +11,8 @@ hl.config({
     },
     decoration = {
         rounding = 16, -- same radius as the bar pills (32 px tall)
-        -- Windows stay opaque: translucent windows force Hyprland to redraw everything
-        -- behind them every frame on both screens (the iGPU composites both). foot
-        -- draws its own blurred translucent background instead.
         shadow   = { enabled = false },
-        blur     = {
-            enabled    = true,
-            size       = 5,     -- 2 passes is much cheaper on the iGPU; a slightly larger radius keeps the look
-            passes     = 4,
-            noise      = 0.02,  -- slight grain keeps it from looking like plastic
-            contrast   = 1.0,
-            brightness = 0.9,
-            vibrancy   = 0.2,   -- keeps wallpaper colors alive under the blur
-        },
+        blur     = { enabled = false }, -- Hyprland's default is on
     },
     dwindle = {
         preserve_split = true,
