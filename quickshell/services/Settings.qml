@@ -5,9 +5,8 @@ import Quickshell.Io
 
 // Toggles that survive shell restarts, stored in
 // ~/.local/state/quickshell/settings.json. Services start from these values
-// and write back on change (Cava, NightLight, Idle, Notifs).
+// and write back on change (NightLight, Idle, Notifs).
 Singleton {
-    property alias visualizer: adapter.visualizer
     property alias nightLight: adapter.nightLight
     property alias nightTemp: adapter.nightTemp
     property alias keepAwake: adapter.keepAwake
@@ -21,7 +20,6 @@ Singleton {
 
         JsonAdapter {
             id: adapter
-            property bool visualizer: true
             property bool nightLight: false
             property int nightTemp: 4500
             property bool keepAwake: false

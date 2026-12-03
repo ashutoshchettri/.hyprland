@@ -57,30 +57,6 @@ WlSessionLockSurface {
         }
     }
 
-    // Spectrum along the bottom edge while music plays (follows the
-    // control-center visualizer toggle, like the bar's island).
-    Row {
-        id: spectrum
-        readonly property int stick: 6
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: 180
-        visible: Cava.values.length > 0
-        spacing: Cava.values.length > 1 ? (width - Cava.values.length * stick) / (Cava.values.length - 1) : 0
-        Repeater {
-            model: Cava.values.length
-            delegate: Rectangle {
-                required property int index
-                width: spectrum.stick
-                height: Math.max(3, spectrum.height * (Cava.values[index] ?? 0) / 100)
-                anchors.bottom: parent.bottom
-                radius: width / 2
-                color: Colors.alpha(Colors.primary, 0.18)
-            }
-        }
-    }
-
     // ---------- top-left: weather ----------
     RowLayout {
         anchors.top: parent.top

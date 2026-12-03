@@ -54,33 +54,6 @@ Seg {
     Accessible.role: Accessible.Button
     Accessible.name: "Dashboard"
 
-    // Faint spectrum behind the text while music plays, clipped to the pill.
-    background: ClippingRectangle {
-        anchors.fill: parent
-        radius: root.radius
-        color: "transparent"
-        visible: Cava.values.length > 0
-
-        // Thin sticks spread edge to edge; the pill's rounding trims the ends.
-        Row {
-            id: sticks
-            readonly property int stick: 3
-            anchors.fill: parent
-            spacing: Cava.values.length > 1 ? (width - Cava.values.length * stick) / (Cava.values.length - 1) : 0
-            Repeater {
-                model: Cava.values.length
-                delegate: Rectangle {
-                    required property int index
-                    width: sticks.stick
-                    height: Math.max(2, root.height * (Cava.values[index] ?? 0) / 100)
-                    anchors.bottom: parent.bottom
-                    radius: width / 2
-                    color: Colors.alpha(root.ink, 0.22)
-                }
-            }
-        }
-    }
-
     SystemClock {
         id: clock
         precision: SystemClock.Minutes

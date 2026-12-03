@@ -102,12 +102,6 @@ Card {
             on: Idle.awake
             onClicked: Idle.awake = !Idle.awake
         }
-        Toggle {
-            icon: "󰎈"
-            label: "Visualizer"
-            on: Cava.enabled
-            onClicked: Cava.enabled = !Cava.enabled
-        }
     }
 
     // Power profile: three segments, shown once tlp-pd (or power-profiles-daemon) runs.

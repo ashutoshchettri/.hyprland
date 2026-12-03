@@ -186,28 +186,6 @@ DropPanel {
                 anchors.fill: parent
                 color: art.status === Image.Ready ? Qt.rgba(0, 0, 0, 0.45) : Colors.alpha(Colors.primaryContainer, 0.7)
             }
-            Row {
-                id: spectrum
-                readonly property int stick: 5
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: parent.height * 0.8
-                visible: Cava.values.length > 0
-                spacing: Cava.values.length > 1 ? (width - Cava.values.length * stick) / (Cava.values.length - 1) : 0
-                Repeater {
-                    model: Cava.values.length
-                    delegate: Rectangle {
-                        required property int index
-                        width: spectrum.stick
-                        height: Math.max(2, spectrum.height * (Cava.values[index] ?? 0) / 100)
-                        anchors.bottom: parent.bottom
-                        radius: width / 2
-                        color: Qt.rgba(1, 1, 1, 0.14)
-                    }
-                }
-            }
-
             RowLayout {
                 anchors.fill: parent
                 anchors.margins: 22
