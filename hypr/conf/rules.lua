@@ -18,7 +18,7 @@ hl.window_rule({ match = { class = term, title = "^(yazi)$" }, float = true, cen
 
 -- Workspace assignment
 hl.window_rule({ match = { class = term, title = "^(main)$" }, workspace = "1" })
-hl.window_rule({ match = { class = "^(firefox|zen)$" }, workspace = "2" })
+hl.window_rule({ match = { class = "^(firefox|zen|helium)$" }, workspace = "2" })
 hl.window_rule({ match = { class = "^(code|code-url-handler|jetbrains-.+)$" }, workspace = "3" })
 hl.window_rule({ match = { class = "^(com.obsproject.Studio)$" }, workspace = "3" })
 
