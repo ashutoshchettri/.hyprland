@@ -1,6 +1,6 @@
 local mod     = "SUPER"
 local scripts = os.getenv("HOME") .. "/.config/hypr/scripts"
-local term    = "kitty"
+local term    = "foot"
 
 -- bind(keys, dispatcher, description, extra options)
 -- Descriptions feed the SUPER+SHIFT+H help menu.

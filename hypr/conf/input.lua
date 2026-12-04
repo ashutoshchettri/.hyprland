@@ -20,8 +20,6 @@ hl.config({
         disable_splash_rendering = true,
         vrr                      = 2,
         mouse_move_enables_dpms  = true,
-        enable_swallow           = true,
-        swallow_regex            = "^kitty$",
         focus_on_activate        = false,
         middle_click_paste       = false,
     },
@@ -31,7 +29,7 @@ hl.config({
     },
     cursor = {
         inactive_timeout    = 20,
-        no_hardware_cursors = true,  -- required for the cursor to render on the NVIDIA output
+        no_hardware_cursors = true,
         no_warps            = true,
     },
     xwayland = {
