@@ -274,7 +274,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             visible: wallImg.status === Image.Ready
-            color: Colors.alpha(Colors.surface, 0.45)
+            color: Colors.alpha(Colors.surface, 1)
         }
 
         ColumnLayout {

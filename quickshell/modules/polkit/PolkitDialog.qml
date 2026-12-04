@@ -42,7 +42,7 @@ Scope {
             implicitWidth: 440
             implicitHeight: content.implicitHeight + Style.padding * 2
             radius: Style.radius
-            color: Colors.alpha(Colors.surface, 0.92)
+            color: Colors.alpha(Colors.surface, 1)
             border.width: 1
             border.color: Colors.surfaceContainerHighest
 
@@ -106,7 +106,7 @@ Scope {
                     Layout.fillWidth: true
                     implicitHeight: 50
                     radius: height / 2
-                    color: Colors.alpha(Colors.surfaceContainer, 0.8)
+                    color: Colors.alpha(Colors.surfaceContainer, 1)
                     border.width: 2
                     border.color: root.flow?.supplementaryIsError ? Colors.error : input.activeFocus ? Colors.primary : Colors.alpha(Colors.outline, 0.6)
 

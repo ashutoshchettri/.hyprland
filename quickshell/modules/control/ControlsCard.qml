@@ -123,7 +123,7 @@ Card {
                 Layout.fillWidth: true
                 implicitHeight: 44
                 radius: height / 2
-                color: active ? Colors.primary : segMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHighest, 0.8) : Colors.alpha(Colors.surfaceContainerHigh, 0.8)
+                color: active ? Colors.primary : segMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHighest, 1) : Colors.alpha(Colors.surfaceContainerHigh, 1)
                 Behavior on color { CAnim {} }
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: `Power profile: ${modelData.label}`
@@ -182,7 +182,7 @@ Card {
                 implicitHeight: 34
                 implicitWidth: chipRow.implicitWidth + 24
                 radius: height / 2
-                color: active ? Colors.primary : chipMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHighest, 0.8) : Colors.alpha(Colors.surfaceContainerHigh, 0.8)
+                color: active ? Colors.primary : chipMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHighest, 1) : Colors.alpha(Colors.surfaceContainerHigh, 1)
                 Behavior on color { CAnim {} }
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: `Output: ${modelData.description}`

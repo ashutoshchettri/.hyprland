@@ -71,7 +71,7 @@ DropPanel {
             Layout.fillWidth: true
             implicitHeight: 58
             radius: Style.radiusSmall
-            color: active ? Colors.alpha(Colors.surfaceContainerHigh, 0.8) : "transparent"
+            color: active ? Colors.alpha(Colors.surfaceContainerHigh, 1) : "transparent"
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: modelData.label

@@ -150,7 +150,7 @@ Rectangle {
                 visible: root.n?.hasInlineReply ?? false
                 implicitHeight: 38
                 radius: height / 2
-                color: Colors.alpha(Colors.surfaceContainerHighest, 0.8)
+                color: Colors.alpha(Colors.surfaceContainerHighest, 1)
                 border.width: reply.activeFocus ? 1 : 0
                 border.color: Colors.primary
 

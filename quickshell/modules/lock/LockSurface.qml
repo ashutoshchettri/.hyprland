@@ -177,7 +177,7 @@ WlSessionLockSurface {
             implicitWidth: 84
             implicitHeight: 84
             radius: Style.radiusSmall
-            color: Colors.alpha(Colors.surfaceContainer, 0.6)
+            color: Colors.alpha(Colors.surfaceContainer, 1)
             Image {
                 id: art
                 anchors.fill: parent
@@ -296,7 +296,7 @@ WlSessionLockSurface {
             Layout.fillWidth: true
             implicitHeight: 54
             radius: height / 2
-            color: Colors.alpha(Colors.surfaceContainer, 0.8)
+            color: Colors.alpha(Colors.surfaceContainer, 1)
             border.width: 2
             border.color: Lock.error !== "" ? Colors.error : Lock.capsLock ? Colors.tertiary : input.activeFocus ? Colors.primary : Colors.alpha(Colors.outline, 0.6)
             Behavior on border.color { CAnim {} }

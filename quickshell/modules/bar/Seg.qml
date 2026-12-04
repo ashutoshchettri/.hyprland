@@ -90,7 +90,7 @@ Rectangle {
             anchors.fill: parent
             radius: Style.radiusSmall
             // Pop-ups aren't blurred by Hyprland, so keep this nearly opaque.
-            color: Colors.alpha(Colors.surfaceContainer, 0.95)
+            color: Colors.alpha(Colors.surfaceContainer, 1)
             border.width: 1
             border.color: Colors.surfaceContainerHighest
             StyledText {

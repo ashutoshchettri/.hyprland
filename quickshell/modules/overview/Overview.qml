@@ -52,7 +52,7 @@ DropPanel {
                 implicitWidth: root.tileW
                 implicitHeight: root.tileH
                 radius: Style.radiusSmall
-                color: Colors.alpha(Colors.surfaceContainer, 0.8)
+                color: Colors.alpha(Colors.surfaceContainer, 1)
                 border.width: wsId === root.activeId ? 2 : 1
                 border.color: wsId === root.activeId ? Colors.primary : tileMouse.containsMouse ? Colors.outline : Colors.surfaceContainerHighest
                 Accessible.role: Accessible.Button
@@ -127,7 +127,7 @@ DropPanel {
                     implicitWidth: 26
                     implicitHeight: 22
                     radius: 11
-                    color: tile.wsId === root.activeId ? Colors.primary : Colors.alpha(Colors.surface, 0.85)
+                    color: tile.wsId === root.activeId ? Colors.primary : Colors.alpha(Colors.surface, 1)
                     StyledText {
                         anchors.centerIn: parent
                         text: tile.wsId
