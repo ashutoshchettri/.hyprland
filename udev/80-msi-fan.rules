@@ -1,0 +1,4 @@
+# Quiet fan on both power sources; eco shift on battery, comfort on AC. Needs the msi-ec driver.
+# Install: sudo install -m644 80-msi-fan.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger -s power_supply
+SUBSYSTEM=="power_supply", KERNEL=="ADP1", ATTR{online}=="0", RUN+="/bin/sh -c 'echo silent > /sys/devices/platform/msi-ec/fan_mode; echo eco > /sys/devices/platform/msi-ec/shift_mode'"
+SUBSYSTEM=="power_supply", KERNEL=="ADP1", ATTR{online}=="1", RUN+="/bin/sh -c 'echo silent > /sys/devices/platform/msi-ec/fan_mode; echo comfort > /sys/devices/platform/msi-ec/shift_mode'"
