@@ -80,6 +80,12 @@ bind(mod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }), "Previous work
 bind(mod .. " + mouse:272",  hl.dsp.window.drag(),   "Drag window",   { mouse = true })
 bind(mod .. " + mouse:273",  hl.dsp.window.resize(), "Resize window", { mouse = true })
 
+-- Monitors: , = previous, . = next
+bind(mod .. " + comma",           hl.dsp.focus({ monitor = "-1" }),         "Focus previous monitor")
+bind(mod .. " + period",          hl.dsp.focus({ monitor = "+1" }),         "Focus next monitor")
+bind(mod .. " + SHIFT + comma",   hl.dsp.window.move({ monitor = "-1" }),   "Move window to previous monitor")
+bind(mod .. " + SHIFT + period",  hl.dsp.window.move({ monitor = "+1" }),   "Move window to next monitor")
+
 -- Media / brightness (also work on the lockscreen).
 -- The shell OSD sees volume changes on its own (PipeWire events); brightness needs a push.
 local sink = "@DEFAULT_AUDIO_SINK@"
