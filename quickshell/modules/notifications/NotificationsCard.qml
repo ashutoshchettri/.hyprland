@@ -77,12 +77,13 @@ Card {
             return order.map(app => ({ app, items: byApp[app] }));
         }
         property var expanded: ({}) // app -> bool
-        property real shown: 1 // 1 -> 0 while "Clear all" animates out
+        property real out: 0 // 0 -> 1 while "Clear all" slides the cards away
+        property real shown: 1 // 1 -> 0 afterwards, collapsing the emptied space
 
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(contentHeight, 420) * shown
-        opacity: shown
-        transform: Translate { x: (1 - list.shown) * (list.width + 16) }
+        opacity: 1 - out
+        transform: Translate { x: list.out * 64 }
         visible: count > 0
         clip: true
         spacing: 12
@@ -177,11 +178,14 @@ Card {
     }
 
     // Dismissing destroys the notifications, so there is nothing left for a
-    // remove transition: slide the list out first, then dismiss.
+    // remove transition: fade and slide the cards out (accelerating, so they leave
+    // instead of crawling off), collapse the gap, then dismiss.
     SequentialAnimation {
         id: clearAnim
-        Anim { target: list; property: "shown"; to: 0 }
+        Anim { target: list; property: "out"; to: 1; duration: 220; easing.bezierCurve: [0.3, 0, 0.8, 0.15, 1, 1] }
+        Anim { target: list; property: "shown"; to: 0; duration: 220 }
         ScriptAction { script: Notifs.clearAll() }
+        PropertyAction { target: list; property: "out"; value: 0 }
         PropertyAction { target: list; property: "shown"; value: 1 }
     }
 }
