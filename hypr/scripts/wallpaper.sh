@@ -9,8 +9,9 @@
 wall_dir="$HOME/Pictures/Wallpapers"
 current="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/current_wallpaper"
 colors="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/colors.json"
-# Smooth crossfade, Material standard easing (starts and ends gently).
-params=(--transition-fps 120 --transition-type fade --transition-duration 1.2 --transition-bezier .2,0,0,1)
+# Material standard easing (starts and ends gently); the transition type varies per change.
+params=(--transition-fps 120 --transition-duration 1.4 --transition-bezier .2,0,0,1)
+types=(grow outer wipe wave fade)
 
 mkdir -p "$(dirname "$current")" "$(dirname "$colors")"
 
@@ -27,7 +28,7 @@ if (( ${#pics[@]} == 0 )); then
 fi
 
 apply() {
-    awww img "$1" "${params[@]}" && ln -sf "$1" "$current" || return
+    awww img "$1" "${params[@]}" --transition-type "${types[RANDOM % ${#types[@]}]}" && ln -sf "$1" "$current" || return
     # Write then rename so the shell never reads a half-written file.
     if matugen image "$1" -m dark --source-color-index 0 -t scheme-fidelity --json hex >"$colors.tmp"; then
         mv "$colors.tmp" "$colors"
