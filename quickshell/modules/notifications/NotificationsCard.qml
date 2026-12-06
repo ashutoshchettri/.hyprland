@@ -42,20 +42,29 @@ Card {
         }
     }
 
-    RowLayout {
-        Layout.alignment: Qt.AlignHCenter
-        Layout.topMargin: 8
-        Layout.bottomMargin: 8
-        visible: Notifs.history.length === 0
-        spacing: 10
-        Icon {
-            text: "󰂚"
-            color: Colors.outline
-            font.pixelSize: 25
-        }
-        StyledText {
-            text: "All caught up"
-            color: Colors.textVariant
+    // Grows to its height once the list has collapsed, so the card never jumps.
+    Item {
+        readonly property bool wanted: Notifs.history.length === 0 && list.Layout.preferredHeight < 1
+        Layout.fillWidth: true
+        Layout.preferredHeight: wanted ? empty.implicitHeight + 16 : 0
+        Behavior on Layout.preferredHeight { Anim {} }
+        visible: Layout.preferredHeight > 0.5
+        opacity: wanted ? 1 : 0
+        Behavior on opacity { Anim {} }
+        clip: true
+        RowLayout {
+            id: empty
+            anchors.centerIn: parent
+            spacing: 10
+            Icon {
+                text: "󰂚"
+                color: Colors.outline
+                font.pixelSize: 25
+            }
+            StyledText {
+                text: "All caught up"
+                color: Colors.textVariant
+            }
         }
     }
 
@@ -78,13 +87,14 @@ Card {
         }
         property var expanded: ({}) // app -> bool
         property real out: 0 // 0 -> 1 while "Clear all" slides the cards away
-        property real shown: 1 // 1 -> 0 afterwards, collapsing the emptied space
 
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(contentHeight, 420) * shown
+        // Animated, so cards arriving or being cleared resize the card smoothly.
+        Layout.preferredHeight: Math.min(contentHeight, 420)
+        Behavior on Layout.preferredHeight { Anim {} }
         opacity: 1 - out
         transform: Translate { x: list.out * 64 }
-        visible: count > 0
+        visible: count > 0 || Layout.preferredHeight > 1 // stays up while collapsing
         clip: true
         spacing: 12
         boundsBehavior: Flickable.StopAtBounds
@@ -179,13 +189,11 @@ Card {
 
     // Dismissing destroys the notifications, so there is nothing left for a
     // remove transition: fade and slide the cards out (accelerating, so they leave
-    // instead of crawling off), collapse the gap, then dismiss.
+    // instead of crawling off), then dismiss; the list height animates down on its own.
     SequentialAnimation {
         id: clearAnim
         Anim { target: list; property: "out"; to: 1; duration: 220; easing.bezierCurve: [0.3, 0, 0.8, 0.15, 1, 1] }
-        Anim { target: list; property: "shown"; to: 0; duration: 220 }
         ScriptAction { script: Notifs.clearAll() }
         PropertyAction { target: list; property: "out"; value: 0 }
-        PropertyAction { target: list; property: "shown"; value: 1 }
     }
 }
