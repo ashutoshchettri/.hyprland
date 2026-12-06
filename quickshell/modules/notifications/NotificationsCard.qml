@@ -42,9 +42,14 @@ Card {
         }
     }
 
-    // Grows to its height once the list has collapsed, so the card never jumps.
+    // The empty state grows while the list collapses (and back), so the card height
+    // moves in one direction only. Spacing 0: an item hiding must not change the gaps.
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 0
+
     Item {
-        readonly property bool wanted: Notifs.history.length === 0 && list.Layout.preferredHeight < 1
+        readonly property bool wanted: Notifs.history.length === 0
         Layout.fillWidth: true
         Layout.preferredHeight: wanted ? empty.implicitHeight + 16 : 0
         Behavior on Layout.preferredHeight { Anim {} }
@@ -185,6 +190,8 @@ Card {
         displaced: Transition {
             Anim { property: "y" }
         }
+    }
+
     }
 
     // Dismissing destroys the notifications, so there is nothing left for a
