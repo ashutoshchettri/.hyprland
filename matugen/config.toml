@@ -21,10 +21,6 @@ output_path = '~/.local/state/matugen/hyprlock.conf'
 input_path = '~/.config/matugen/templates/sddm.conf'
 output_path = '~/.local/state/matugen/sddm.conf'
 
-[templates.firefox]
-input_path = '~/.config/matugen/templates/firefox.css'
-output_path = '~/.local/state/matugen/firefox.css'
-
 [templates.kitty]
 input_path = '~/.config/matugen/templates/kitty.conf'
 output_path = '~/.local/state/matugen/kitty.conf'
