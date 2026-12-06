@@ -17,7 +17,11 @@ PanelWindow {
     property bool centered: false // middle of the screen, not under the bar
     default property DropPanel panel
 
-    readonly property bool open: Visibility.current === name && Visibility.screen === screen
+    // Fixed at creation: `open` decides `visible`, and mapping the window re-notifies
+    // `screen`, so reading it inside `open` made a binding loop.
+    property string screenName: ""
+    Component.onCompleted: screenName = screen?.name ?? ""
+    readonly property bool open: Visibility.current === name && Visibility.screen?.name === screenName
 
     anchors.top: !centered
     anchors.left: alignLeft
