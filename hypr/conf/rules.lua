@@ -1,4 +1,4 @@
-local term = "^kitty$"
+local term = "^foot$"
 
 -- Floating dialogs and utility windows
 hl.window_rule({ match = { title = "^(Authentication Required)$" }, float = true, center = true })
