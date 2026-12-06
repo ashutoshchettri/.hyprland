@@ -13,6 +13,9 @@ hl.config({
         rounding = 16, -- same radius as the bar pills (32 px tall)
         shadow   = { enabled = false },
         blur     = { enabled = false }, -- Hyprland's default is on
+        -- No borders, so dim unfocused windows to show which one has focus.
+        dim_inactive = true,
+        dim_strength = 0.15,
     },
     dwindle = {
         preserve_split = true,
