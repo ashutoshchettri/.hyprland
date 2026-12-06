@@ -36,7 +36,6 @@ apply() {
         rm -f "$colors.tmp"
         notify-send "Wallpaper" "matugen could not read colors from $(basename "$1")"
     fi
-    pkill -USR1 -x kitty # running kitty windows reload their config (new colors)
 }
 
 case "${1:-restore}" in
