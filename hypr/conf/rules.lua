@@ -19,6 +19,9 @@ hl.window_rule({ match = { class = "^(code|code-url-handler|jetbrains-.+)$" }, w
 hl.window_rule({ match = { class = "^(com.obsproject.Studio)$" }, workspace = "3" })
 
 
+-- Keep the screen awake while anything is fullscreen (video, meetings)
+hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
+
 -- no_anim: Quickshell animates its own panels; Hyprland's layer fade on top made
 -- every open/close run two mismatched animations.
 hl.layer_rule({ match = { namespace = "^qs-.*$" }, no_anim = true })
