@@ -10,7 +10,9 @@ Singleton {
     // Bar pills float barMargin px from the screen edge (= Hyprland gaps_out).
     readonly property int barHeight: 34
     readonly property int barGap: 6
-    readonly property int barMargin: 6
+    readonly property int barMargin: 3
+    // Extra space under the bar, on top of Hyprland's gaps_out.
+    readonly property int barClearance: 3
     readonly property int radius: 24
     readonly property int radiusSmall: 15
     readonly property int spacing: 8

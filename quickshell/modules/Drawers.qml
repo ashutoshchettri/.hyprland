@@ -44,7 +44,7 @@ Scope {
         anchors.left: true
         anchors.right: true
         implicitHeight: Style.barHeight + Style.barMargin
-        exclusiveZone: Style.barHeight + Style.barMargin
+        exclusiveZone: Style.barHeight + Style.barMargin + Style.barClearance
         color: "transparent"
         WlrLayershell.namespace: "qs-bar"
 
