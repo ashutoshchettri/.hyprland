@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """relay-send.py: pick files with the desktop file chooser (xdg-desktop-portal)
-and send them to the phone with `relay send`."""
+and send them to the phone with `elara-link send`."""
 
 import subprocess
 import sys
@@ -44,7 +44,7 @@ def main() -> int:
     files = pick_files()
     if not files:
         return 0
-    sent = subprocess.run(["relay", "send", *files], capture_output=True, text=True, check=False)
+    sent = subprocess.run(["elara-link", "send", *files], capture_output=True, text=True, check=False)
     if sent.returncode != 0:
         # relayd's own notifications cover success; say why it failed.
         subprocess.run(["notify-send", "-a", "Elara Link", "Couldn't send to the phone",

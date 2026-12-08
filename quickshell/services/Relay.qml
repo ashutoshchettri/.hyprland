@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The paired phone, as relayd (~/Projects/relay) reports it. `relay watch`
+// The paired phone, as relayd (~/Projects/relay) reports it. `elara-link watch`
 // prints relayd's status as one JSON line now and after every change, so
 // nothing here polls. If relayd is not running, it is retried every few seconds.
 Singleton {
@@ -18,21 +18,21 @@ Singleton {
     readonly property int battery: phone?.battery?.level ?? -1
     readonly property bool charging: phone?.battery?.charging ?? false
 
-    // Desktop file chooser, then `relay send` with the chosen files.
+    // Desktop file chooser, then `elara-link send` with the chosen files.
     function sendFiles() {
         Quickshell.execDetached([Quickshell.shellPath("scripts/relay-send.py")]);
     }
     function setTerminal(on) {
-        Quickshell.execDetached(["relay", "terminal", on ? "on" : "off"]);
+        Quickshell.execDetached(["elara-link", "terminal", on ? "on" : "off"]);
     }
     function answerPairing(accept) {
-        Quickshell.execDetached(["relay", "pair", accept ? "accept" : "reject"]);
+        Quickshell.execDetached(["elara-link", "pair", accept ? "accept" : "reject"]);
     }
 
     Process {
         id: watch
         running: true
-        command: ["relay", "watch"]
+        command: ["elara-link", "watch"]
         stdout: SplitParser {
             onRead: line => {
                 try {
@@ -43,7 +43,7 @@ Singleton {
                     root.pairing = s.pairing ?? null;
                     root.terminal = s.terminal ?? false;
                 } catch (e) {
-                    console.warn(`relay watch: unreadable line: ${e}`);
+                    console.warn(`elara-link watch: unreadable line: ${e}`);
                 }
             }
         }
