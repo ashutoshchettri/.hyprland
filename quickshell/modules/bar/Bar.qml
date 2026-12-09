@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
-import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
@@ -52,40 +51,7 @@ Item {
             : plugged ? `Plugged in ${pct}`
             : `On battery ${pct}${t(battery.timeToEmpty)} left`;
     }
-    // mouse battery (VXE via atkctl), polled like the waybar module
-    property string mouseText: "󰍽 --"
-    property string mouseTip: "Mouse battery"
-    property bool mouseOk: false
-
-    function step(e) {
-        return e.angleDelta.y > 0 ? 0.05 : -0.05;
-    }
-
     implicitHeight: Style.barHeight
-
-    Process {
-        id: mouseProc
-        command: [Quickshell.shellPath("scripts/mouse-battery.sh")]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const j = JSON.parse(text);
-                    root.mouseText = j.text;
-                    root.mouseOk = j.class !== "unavailable";
-                    root.mouseTip = j.tooltip || "Mouse battery";
-                } catch (e) {
-                    console.warn(`mouse-battery.sh: unreadable output: ${e}`);
-                }
-            }
-        }
-    }
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: mouseProc.running = true
-    }
 
     // ---------- left: logo, workspaces, tray ----------
     Row {
@@ -128,45 +94,23 @@ Item {
         }
     }
 
-    // ---------- center: notifications, clipboard, island, network, bluetooth ----------
+    // ---------- center: the island ----------
     Row {
         x: Math.round((parent.width - width) / 2)
         spacing: Style.barGap
-        Seg {
-            tooltip: `${Notifs.history.length || "No"} notification${Notifs.history.length === 1 ? "" : "s"}${Notifs.dnd ? "  ·  silent" : ""}  ·  right-click: silent`
-            id: bell
-            readonly property bool unread: Notifs.history.length > 0
-            round: true
-            interactive: true
-            // Light red while there are notifications, the normal pill otherwise.
-            color: unread ? root.redInk : Colors.alpha(Colors.surface, Style.panelAlpha)
-            Behavior on color { CAnim {} }
-            Accessible.role: Accessible.Button
-            Accessible.name: "Notifications"
-            onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
-            BarText {
-                text: Notifs.dnd ? "󰂛" : "󰂚"
-                color: bell.unread ? Colors.textOnError : root.sandInk
-            }
-        }
-        Seg {
-            tooltip: "Clipboard"
-            round: true
-            interactive: true
-            Accessible.role: Accessible.Button
-            Accessible.name: "Clipboard history"
-            onClicked: Visibility.toggleLauncher("clipboard")
-            BarText {
-                text: "󰅍"
-                color: root.paleTeal
-            }
-        }
         Island {
             id: island
             screen: root.screen
             // Same translucent pill as the others; the text takes the island color while audio plays.
             ink: island.playing ? root.isl : Colors.text
         }
+    }
+
+    // ---------- right: network, bluetooth, battery, controls, power, notifications ----------
+    Row {
+        anchors.right: parent.right
+        spacing: Style.barGap
+
         Seg {
             tooltip: root.wired ? "Wired connection" : root.wifi ? `${root.networkName}  ·  ${Math.round(root.signal * 100)}%` : "Disconnected"
             round: true
@@ -192,94 +136,6 @@ Item {
             BarText {
                 text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
                 color: root.btConnected > 0 ? root.ink : root.btOn ? root.paleTeal : root.muted
-            }
-        }
-    }
-
-    // ---------- right: mouse, volume, mic, backlight, battery, controls, power ----------
-    Row {
-        anchors.right: parent.right
-        spacing: Style.barGap
-
-        // The phone Relay is paired with: battery while connected; accent while it asks to pair.
-        Seg {
-            visible: Relay.paired || Relay.pairing !== null
-            tooltip: Relay.pairing ? `${Relay.pairing.name} wants to pair`
-                : !Relay.connected ? `${Relay.phone?.name ?? "Phone"}  ·  not connected`
-                : `${Relay.phone.name}${Relay.battery >= 0 ? `  ·  ${Relay.battery}%${Relay.charging ? " charging" : ""}` : ""}`
-            interactive: true
-            spacing: 5
-            color: Relay.pairing ? root.acc : Colors.alpha(Colors.surface, Style.panelAlpha)
-            Behavior on color { CAnim {} }
-            Accessible.role: Accessible.Button
-            Accessible.name: "Phone"
-            onClicked: Visibility.toggle("relay", root.screen)
-            BarText {
-                text: Relay.connected ? (Relay.charging ? "󱊥" : "󰄜") : "󱇱"
-                color: Relay.pairing ? root.ink : Relay.connected ? root.paleTeal : root.muted
-            }
-            BarText {
-                visible: Relay.connected && Relay.battery >= 0
-                text: `${Relay.battery}%`
-                color: Relay.pairing ? root.ink : Relay.battery <= 15 ? root.redInk : Colors.text
-            }
-        }
-        Seg {
-            tooltip: root.mouseTip
-            spacing: 5
-            BarText {
-                text: "󰍽"
-                color: root.mouseOk ? root.paleTeal : root.muted
-            }
-            BarText {
-                text: root.mouseText.slice(root.mouseText.lastIndexOf(" ") + 1)
-                color: root.mouseOk ? Colors.text : root.muted
-            }
-        }
-        Seg {
-            tooltip: `${Audio.sink?.description ?? "Output"}  ·  ${Audio.muted ? "muted" : Math.round(Audio.volume * 100) + "%"}  ·  scroll to adjust`
-            interactive: true
-            onClicked: e => e.button === Qt.RightButton ? Audio.toggleMute() : Quickshell.execDetached(["pavucontrol"])
-            onWheel: e => Audio.setVolume(Audio.volume + root.step(e))
-            spacing: 5
-            BarText {
-                text: Audio.muted ? "󰖁" : Audio.headphones ? "󰋋" : ["󰕿", "󰖀", "󰕾"][Math.min(2, Math.floor(Audio.volume * 3))]
-                color: Audio.muted ? root.muted : root.tealInk
-            }
-            BarText {
-                text: `${Math.round(Audio.volume * 100)}%`
-                color: Audio.muted ? root.muted : Colors.text
-            }
-        }
-        Seg {
-            tooltip: `${Audio.source?.description ?? "Microphone"}  ·  ${Audio.micMuted ? "muted" : Math.round(Audio.micVolume * 100) + "%"}`
-            interactive: true
-            onClicked: Audio.toggleMic()
-            onWheel: e => Audio.setMicVolume(Audio.micVolume + root.step(e))
-            spacing: 5
-            BarText {
-                text: Audio.micMuted ? "󰍭" : "󰍬"
-                color: Audio.micMuted ? root.muted : root.sandInk
-            }
-            BarText {
-                text: `${Math.round(Audio.micVolume * 100)}%`
-                color: Audio.micMuted ? root.muted : Colors.text
-            }
-        }
-        Seg {
-            tooltip: `Brightness ${Math.round(Brightness.raw * 100)}%  ·  scroll to adjust`
-            interactive: true
-            onWheel: e => {
-                Brightness.set(Brightness.value + root.step(e));
-                Brightness.adjusted();
-            }
-            spacing: 5
-            BarText {
-                text: ["󰃞", "󰃟", "󰃠"][Math.min(2, Math.floor(Brightness.raw * 3))]
-                color: root.paleTeal
-            }
-            BarText {
-                text: `${Math.round(Brightness.raw * 100)}%`
             }
         }
         Seg {
@@ -321,6 +177,23 @@ Item {
                 text: "󰐥"
                 font.pixelSize: root.endGlyphSize
                 color: root.redInk
+            }
+        }
+        Seg {
+            tooltip: `${Notifs.history.length || "No"} notification${Notifs.history.length === 1 ? "" : "s"}${Notifs.dnd ? "  ·  silent" : ""}  ·  right-click: silent`
+            id: bell
+            readonly property bool unread: Notifs.history.length > 0
+            round: true
+            interactive: true
+            // Light red while there are notifications, the normal pill otherwise.
+            color: unread ? root.redInk : Colors.alpha(Colors.surface, Style.panelAlpha)
+            Behavior on color { CAnim {} }
+            Accessible.role: Accessible.Button
+            Accessible.name: "Notifications"
+            onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
+            BarText {
+                text: Notifs.dnd ? "󰂛" : "󰂚"
+                color: bell.unread ? Colors.textOnError : root.sandInk
             }
         }
     }
