@@ -138,7 +138,7 @@ Scope {
         id: powerWin
         screen: root.modelData
         name: "power"
-        alignRight: true
+        centered: true
         PowerMenu {}
     }
     DrawerWindow {
