@@ -24,6 +24,8 @@ Item {
     readonly property color tealInk: Colors.primary
     readonly property color sandInk: Colors.tertiary
     readonly property color redInk: Colors.error
+    readonly property color alertRed: "#d32f2f" // solid red for alert pills; the palette's error role is pale pink in dark mode
+    readonly property color alertInk: "white"
     readonly property color paleTeal: Colors.secondary
 
     // Both bar-end buttons use the same glyph size, so the pills match.
@@ -53,17 +55,22 @@ Item {
     }
     implicitHeight: Style.barHeight
 
+    readonly property Item pillsLeft: leftRow
+    readonly property Item pillsCenter: centerRow
+    readonly property Item pillsRight: rightRow
+
     // ---------- left: logo, workspaces, tray ----------
     Row {
+        id: leftRow
         anchors.left: parent.left
         spacing: Style.barGap
         Seg {
-            tooltip: "System monitor  ·  right-click: yazi"
+            tooltip: "Settings  ·  right-click: yazi"
             round: true
             interactive: true
             Accessible.role: Accessible.Button
-            Accessible.name: "System monitor"
-            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "--title", "yazi", "yazi"]) : Visibility.toggle("sysmon", root.screen)
+            Accessible.name: "Settings"
+            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "--title", "yazi", "yazi"]) : Visibility.toggleSettings()
             BarText {
                 text: ""
                 font.pixelSize: root.endGlyphSize
@@ -89,41 +96,54 @@ Item {
             }
         }
         Seg {
-            visible: SystemTray.items.values.length > 0
+            visible: Settings.showTray && SystemTray.items.values.length > 0
             Tray {}
         }
     }
 
     // ---------- center: the island ----------
     Row {
+        id: centerRow
         x: Math.round((parent.width - width) / 2)
         spacing: Style.barGap
         Island {
             id: island
             screen: root.screen
-            // Same translucent pill as the others; the text takes the island color while audio plays.
+            // Same gray pill as the others; the text takes the island color while audio plays.
             ink: island.playing ? root.isl : Colors.text
         }
     }
 
-    // ---------- right: controls, network + bluetooth + battery, clock, power ----------
+    // ---------- right: phone, network + bluetooth + battery, notifications, power ----------
     Row {
+        id: rightRow
         anchors.right: parent.right
         spacing: Style.barGap
 
+        // The paired phone (Elara Link): battery while connected, red while it has notifications,
+        // accent while it asks to pair.
         Seg {
-            tooltip: Recorder.recording ? `Recording ${Recorder.clock}  ·  stop it in the control center  ·  click: settings` : "Settings  ·  right-click: control center"
-            round: true
+            id: phone
+            readonly property bool alert: Notifs.phoneCount > 0
+            visible: Relay.paired || Relay.pairing !== null
+            tooltip: Relay.pairing ? `${Relay.pairing.name} wants to pair`
+                : `${!Relay.connected ? `${Relay.phone?.name ?? "Phone"}  ·  not connected`
+                : `${Relay.phone.name}${Relay.battery >= 0 ? `  ·  ${Relay.battery}%${Relay.charging ? " charging" : ""}` : ""}`}${alert ? `  ·  ${Notifs.phoneCount} notification${Notifs.phoneCount === 1 ? "" : "s"}` : ""}`
             interactive: true
-            // Red while a screen recording runs.
-            color: Recorder.recording ? root.redInk : Colors.alpha(Colors.surface, Style.panelAlpha)
+            spacing: 5
+            color: alert ? root.alertRed : Relay.pairing ? root.acc : Colors.surfaceContainer
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
-            Accessible.name: "Control center"
-            onClicked: e => e.button === Qt.RightButton ? Visibility.toggle("control", root.screen) : Visibility.toggleSettings()
+            Accessible.name: "Phone"
+            onClicked: Visibility.toggle("relay", root.screen)
             BarText {
-                text: "󰒓"
-                color: Recorder.recording ? Colors.textOnError : root.paleTeal
+                text: Relay.connected ? (Relay.charging ? "󱊥" : "󰄜") : "󱇱"
+                color: phone.alert ? root.alertInk : Relay.pairing ? root.ink : Relay.connected ? root.paleTeal : root.muted
+            }
+            BarText {
+                visible: Relay.connected && Relay.battery >= 0
+                text: `${Relay.battery}%`
+                color: phone.alert ? root.alertInk : Relay.pairing ? root.ink : Relay.battery <= 15 ? root.redInk : Colors.text
             }
         }
         // Network, bluetooth and battery share one pill; network and bluetooth are still clickable.
@@ -176,13 +196,19 @@ Item {
             }
         }
         Seg {
-            tooltip: Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
-            SystemClock {
-                id: clock
-                precision: SystemClock.Minutes
-            }
+            id: bell
+            readonly property bool unread: Notifs.history.length > 0
+            tooltip: `${Notifs.history.length || "No"} notification${Notifs.history.length === 1 ? "" : "s"}${Notifs.dnd ? "  ·  silent" : ""}  ·  right-click: silent`
+            round: true
+            interactive: true
+            color: unread ? root.alertRed : Colors.surfaceContainer
+            Behavior on color { CAnim {} }
+            Accessible.role: Accessible.Button
+            Accessible.name: "Notifications"
+            onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
             BarText {
-                text: Qt.formatDateTime(clock.date, "ddd dd · hh:mm AP")
+                text: Notifs.dnd ? "󰂛" : "󰂚"
+                color: bell.unread ? root.alertInk : root.sandInk
             }
         }
         Seg {

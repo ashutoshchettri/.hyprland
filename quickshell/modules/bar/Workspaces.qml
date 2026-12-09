@@ -60,14 +60,14 @@ RowLayout {
                 width: parent.width - 4
                 height: 22
                 radius: height / 2
-                color: cell.isActive ? root.active : "transparent"
+                color: cell.isActive ? Colors.surfaceContainerHighest : "transparent"
                 Behavior on color { CAnim {} }
             }
             BarText {
                 anchors.centerIn: parent
                 text: cell.wsId
-                font.pixelSize: 13
-                color: cell.isActive ? Colors.surface : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? Colors.text : Colors.alpha(root.muted, 0.8))
+                font.pixelSize: Style.px(14)
+                color: cell.isActive ? root.active : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? Colors.text : Colors.alpha(root.muted, 0.8))
             }
             HoverHandler {
                 id: hover

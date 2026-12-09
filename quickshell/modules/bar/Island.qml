@@ -1,9 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
-import Quickshell.Widgets
 import qs.services
 
 // Center "dynamic island", ported from the old waybar island.sh: clock or the
@@ -17,9 +15,6 @@ Seg {
     property string flash: ""
     property bool armed: false
 
-    readonly property var focused: Hyprland.activeToplevel
-    readonly property string appClass: focused?.lastIpcObject?.class ?? focused?.wayland?.appId ?? ""
-    readonly property var appEntry: appClass ? DesktopEntries.heuristicLookup(appClass) : null
     readonly property var player: Players.active
     readonly property bool playing: player?.isPlaying ?? false
     readonly property string track: [player?.trackTitle, player?.trackArtist].filter(s => s).join(" — ")
@@ -98,15 +93,9 @@ Seg {
         }
     }
 
-    IconImage {
-        visible: !root.flash && root.appClass !== ""
-        implicitSize: 16
-        source: Quickshell.iconPath(root.appEntry?.icon ?? root.appClass, "application-x-executable")
-    }
     BarText {
         color: root.ink
-        // The focused app's name (e.g. "Foot"); the clock lives at the right end of the bar.
-        text: root.flash || root.trunc(root.appEntry?.name ?? (root.appClass || "Desktop"), 40)
+        text: root.flash || Qt.formatDateTime(clock.date, "ddd dd · hh:mm AP")
     }
     BarText {
         visible: Idle.awake

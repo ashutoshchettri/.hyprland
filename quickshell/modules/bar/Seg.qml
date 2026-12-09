@@ -4,8 +4,7 @@ import Quickshell
 import qs.services
 import qs.components
 
-// One pill on the bar. Translucent by default (Hyprland blurs behind it); text
-// stays solid. Interactive pills light up on hover.
+// One pill on the bar, solid gray. Interactive pills light up on hover.
 Rectangle {
     id: root
 
@@ -17,7 +16,7 @@ Rectangle {
     property bool interactive: false
     property int buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton // which clicks the pill takes
     property bool round: false // icon-only: a fixed-width pill with the glyph centered
-    property int iconPillExtra: 12 // extra width that makes icon-only pills capsules, not circles
+    property int iconPillExtra: 13 // extra width that makes icon-only pills capsules, not circles
     property string tooltip: "" // shown under the pill after a short hover
     signal clicked(var mouse)
     signal wheel(var wheel)
@@ -31,7 +30,7 @@ Rectangle {
     implicitWidth: round ? root.pillSize + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
     implicitHeight: root.pillSize
     radius: height / 2
-    color: Colors.alpha(Colors.surface, Style.panelAlpha)
+    color: Colors.surfaceContainer // the dark gray pill every bar item sits in
 
     Rectangle {
         anchors.fill: parent
@@ -97,7 +96,7 @@ Rectangle {
                 id: tipText
                 anchors.centerIn: parent
                 text: root.tooltip
-                font.pixelSize: 13
+                font.pixelSize: Style.px(13)
                 textFormat: Text.PlainText
             }
         }
