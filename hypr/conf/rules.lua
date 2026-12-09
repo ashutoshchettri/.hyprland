@@ -4,6 +4,7 @@ local term = "^foot$"
 hl.window_rule({ match = { title = "^(Authentication Required)$" }, float = true, center = true })
 hl.window_rule({ match = { class = "^(xdg-desktop-portal-gtk)$" }, float = true, size = "monitor_w*0.7 monitor_h*0.7" })
 hl.window_rule({ match = { class = "^(pavucontrol|org.pulseaudio.pavucontrol)$" }, float = true, size = "monitor_w*0.6 monitor_h*0.7" })
+hl.window_rule({ match = { class = "^(org.quickshell)$", title = "^(Settings)$" }, float = true, center = true, size = "monitor_w*0.55 monitor_h*0.7" })
 hl.window_rule({ match = { class = "^(com.gabm.satty)$" }, float = true, size = "monitor_w*0.6 monitor_h*0.6" })
 hl.window_rule({ match = { class = "^(localsend)$" }, float = true, size = "monitor_w*0.4 monitor_h*0.4" })
 hl.window_rule({ match = { class = "^(org.kde.kcalc)$" }, float = true, size = "monitor_w*0.3 monitor_h*0.55" })

@@ -20,6 +20,16 @@ Singleton {
     readonly property bool power: current === "power"
     readonly property bool sysmon: current === "sysmon"
 
+    property bool settingsOpen: false // the Settings window, separate from the drawers
+    property double settingsClearedAt: 0 // when a click outside closed it
+
+    // The click that closes the window by landing outside it must not also reopen it from the gear.
+    function toggleSettings() {
+        if (!settingsOpen && Date.now() - settingsClearedAt < 300)
+            return;
+        settingsOpen = !settingsOpen;
+    }
+
     property string launcherMode: "apps" // apps | windows | clipboard | emoji | keybinds | wallpapers | avatar
     property ShellScreen screen: focusedScreen
     readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
@@ -129,6 +139,12 @@ Singleton {
         target: "edit"
         function toggle(): void {
             root.toggle("edit");
+        }
+    }
+    IpcHandler {
+        target: "settings"
+        function toggle(): void {
+            root.toggleSettings();
         }
     }
     IpcHandler {

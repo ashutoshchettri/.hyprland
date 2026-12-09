@@ -152,7 +152,7 @@ Item {
             }
         }
         Seg {
-            tooltip: Recorder.recording ? `Recording ${Recorder.clock}  ·  stop it in the control center` : "Control center"
+            tooltip: Recorder.recording ? `Recording ${Recorder.clock}  ·  stop it in the control center  ·  click: settings` : "Settings  ·  right-click: control center"
             round: true
             interactive: true
             // Red while a screen recording runs.
@@ -160,7 +160,7 @@ Item {
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Control center"
-            onClicked: Visibility.toggle("control", root.screen)
+            onClicked: e => e.button === Qt.RightButton ? Visibility.toggle("control", root.screen) : Visibility.toggleSettings()
             BarText {
                 text: "󰒓"
                 color: Recorder.recording ? Colors.textOnError : root.paleTeal

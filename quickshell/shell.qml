@@ -4,6 +4,7 @@ import Quickshell
 import qs.modules
 import qs.modules.lock
 import qs.modules.polkit
+import qs.modules.settings
 import qs.services
 
 ShellRoot {
@@ -14,6 +15,7 @@ ShellRoot {
         }
     }
     SessionLock {}
+    SettingsWindow {}
     PolkitDialog {}
     // Low-battery notifications run from startup, not on first use.
     Component.onCompleted: BatteryWatch.check()
