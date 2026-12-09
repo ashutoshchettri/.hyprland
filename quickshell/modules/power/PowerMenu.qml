@@ -14,7 +14,7 @@ DropPanel {
     Repeater {
         model: [
             { icon: "󰌾", label: "Lock", cmd: ["loginctl", "lock-session"] },
-            { icon: "󰍃", label: "Log out", cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+            { icon: "󰍃", label: "Log out", cmd: Niri.active ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : ["hyprctl", "dispatch", "hl.dsp.exit()"] },
             { icon: "󰜉", label: "Reboot", cmd: ["systemctl", "reboot"] },
             { icon: "⏻", label: "Shut down", cmd: ["systemctl", "poweroff"] }
         ]

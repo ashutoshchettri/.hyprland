@@ -32,7 +32,7 @@ Singleton {
 
     property string launcherMode: "apps" // apps | windows | clipboard | emoji | keybinds | wallpapers | avatar
     property ShellScreen screen: focusedScreen
-    readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === (Niri.active ? Niri.focusedOutput : Hyprland.focusedMonitor?.name)) ?? Quickshell.screens[0]
 
     // Closes `name` if it is open on that screen, otherwise opens it there.
     function toggle(name, target) {
@@ -150,7 +150,11 @@ Singleton {
     IpcHandler {
         target: "overview"
         function toggle(): void {
-            root.toggle("overview");
+            // niri has its own overview.
+            if (Niri.active)
+                Quickshell.execDetached(["niri", "msg", "action", "toggle-overview"]);
+            else
+                root.toggle("overview");
         }
     }
 }

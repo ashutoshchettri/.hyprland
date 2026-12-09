@@ -52,7 +52,7 @@ Singleton {
         pam.start();
     }
 
-    // Hyprland reports Caps Lock per keyboard; poll only while locked.
+    // Caps Lock state is polled only while locked.
     Timer {
         running: root.locked
         interval: 500
@@ -62,15 +62,10 @@ Singleton {
     }
     Process {
         id: capsProc
-        command: ["hyprctl", "devices", "-j"]
+        // The keyboard LEDs are compositor-independent.
+        command: ["sh", "-c", "cat /sys/class/leds/*::capslock/brightness"]
         stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    root.capsLock = JSON.parse(text).keyboards.some(k => k.capsLock);
-                } catch (e) {
-                    root.capsLock = false;
-                }
-            }
+            onStreamFinished: root.capsLock = text.split("\n").some(l => l.trim() === "1")
         }
     }
 

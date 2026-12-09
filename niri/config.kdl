@@ -1,0 +1,240 @@
+// niri config: same keys, look and shell as ~/dotfiles/hypr. Keep the
+// hotkey-overlay-title on every bind: the shell's keybind help reads them.
+
+input {
+    keyboard {
+        xkb { layout "us"; }
+        repeat-delay 200
+        repeat-rate 40
+        numlock
+    }
+    touchpad {
+        tap
+        natural-scroll
+        dwt
+        click-method "clickfinger"
+        scroll-factor 0.5
+    }
+    mouse { accel-profile "flat"; }
+    focus-follows-mouse // hovering a window focuses it, like Hyprland's follow_mouse
+}
+
+output "eDP-1" {
+    mode "1920x1080@144"
+    position x=0 y=0
+    scale 1
+}
+output "DP-1" {
+    mode "1920x1080@100"
+    position x=1920 y=0
+    scale 1
+}
+
+layout {
+    gaps 3 // same gap between windows, and from windows to the screen edge and the bar
+    center-focused-column "never"
+    default-column-width { proportion 1.0; } // new windows open full width
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    focus-ring { off; }
+    border { off; }
+    shadow { off; }
+}
+
+// Hybrid GPU: render on the Intel iGPU, the NVIDIA card only scans out to DP-1.
+// by-path names are fixed by PCI address, so no udev rule is needed (cardN numbers can swap between boots).
+debug {
+    render-drm-device "/dev/dri/by-path/pci-0000:00:02.0-render"
+}
+
+prefer-no-csd
+hotkey-overlay { skip-at-startup; }
+screenshot-path null // screenshots go through the shell's screenshot menu
+
+cursor {
+    xcursor-theme "Qogir-Dark"
+    xcursor-size 24
+}
+
+environment {
+    GDK_BACKEND "wayland,x11"
+    QT_QPA_PLATFORM "wayland;xcb"
+    QT_QPA_PLATFORMTHEME "qt6ct"
+    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
+    QT_AUTO_SCREEN_SCALE_FACTOR "1"
+    CLUTTER_BACKEND "wayland"
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    MOZ_ENABLE_WAYLAND "1"
+    LIBVA_DRIVER_NAME "iHD"
+}
+
+spawn-at-startup "sh" "-c" "$HOME/.config/hypr/scripts/wallpaper.sh restore"
+spawn-at-startup "qs"
+spawn-at-startup "hypridle"
+spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
+spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
+spawn-at-startup "blueman-applet"
+spawn-at-startup "mcontrolcenter"
+
+// Same 16 px corners as the bar pills.
+window-rule {
+    geometry-corner-radius 16
+    clip-to-geometry true
+}
+window-rule {
+    match title="^(Authentication Required)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^(xdg-desktop-portal-gtk|pavucontrol|org.pulseaudio.pavucontrol|com.gabm.satty|localsend|org.kde.kcalc)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^(org.quickshell)$" title="^(Settings)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^foot$" title="^(floating|yazi)$"
+    open-floating true
+}
+
+// Named workspaces ws1-ws5 so rules and binds can target them (they live on the first monitor).
+// Everything looks them up by name: niri's stacking order of named workspaces is not reliable.
+workspace "ws1"
+workspace "ws2"
+workspace "ws3"
+workspace "ws4"
+workspace "ws5"
+
+window-rule {
+    match app-id="^foot$" title="^main$"
+    open-on-workspace "ws1"
+}
+window-rule {
+    match app-id="^(firefox|zen|helium)$"
+    open-on-workspace "ws2"
+}
+window-rule {
+    match app-id="^(code|code-url-handler|jetbrains-.+|com.obsproject.Studio)$"
+    open-on-workspace "ws3"
+}
+
+binds {
+    // Apps
+    Mod+Return hotkey-overlay-title="Terminal" { spawn "foot" "--title" "main"; }
+    Mod+Shift+Return hotkey-overlay-title="Terminal (floating)" { spawn "foot" "--title" "floating"; }
+    Mod+E hotkey-overlay-title="File manager" { spawn "nemo"; }
+    Mod+Shift+E hotkey-overlay-title="Yazi" { spawn "foot" "--title" "yazi" "yazi"; }
+    Mod+B hotkey-overlay-title="Browser" { spawn "firefox"; }
+    Mod+Shift+B hotkey-overlay-title="Browser (private)" { spawn "firefox" "--private-window"; }
+    Mod+C hotkey-overlay-title="VS Code" { spawn "code"; }
+
+    // Menus
+    Mod+D hotkey-overlay-title="App launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
+    Mod+Shift+D hotkey-overlay-title="Emoji picker" { spawn "qs" "ipc" "call" "launcher" "emoji"; }
+    Mod+Tab hotkey-overlay-title="Window switcher" { spawn "qs" "ipc" "call" "launcher" "windows"; }
+    Mod+Alt+C hotkey-overlay-title="Clipboard history" { spawn "qs" "ipc" "call" "launcher" "clipboard"; }
+    Mod+Shift+H hotkey-overlay-title="Keybind help" { spawn "qs" "ipc" "call" "launcher" "keybinds"; }
+    Mod+Ctrl+E hotkey-overlay-title="Edit dotfiles" { spawn "qs" "ipc" "call" "edit" "toggle"; }
+    Print hotkey-overlay-title="Screenshot" { spawn "qs" "ipc" "call" "screenshot" "toggle"; }
+    Mod+O hotkey-overlay-title="Overview" { toggle-overview; }
+
+    // Wallpaper
+    Mod+W hotkey-overlay-title="Random wallpaper" { spawn "sh" "-c" "$HOME/.config/hypr/scripts/wallpaper.sh random"; }
+    Mod+Shift+W hotkey-overlay-title="Pick wallpaper" { spawn "qs" "ipc" "call" "launcher" "wallpapers"; }
+
+    // Session
+    Mod+X hotkey-overlay-title="Power menu" { spawn "qs" "ipc" "call" "power" "toggle"; }
+    Mod+Shift+L hotkey-overlay-title="Lock screen" { spawn "loginctl" "lock-session"; }
+    Mod+Ctrl+R hotkey-overlay-title="Restart shell" { spawn "sh" "-c" "qs kill; qs -d"; }
+    Ctrl+Escape hotkey-overlay-title="Restart shell" { spawn "sh" "-c" "qs kill; qs -d"; }
+
+    // Windows
+    Mod+Q hotkey-overlay-title="Close window" { close-window; }
+    Mod+V hotkey-overlay-title="Toggle floating" { toggle-window-floating; }
+    Mod+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
+    Mod+M hotkey-overlay-title="Maximize column" { maximize-column; }
+    Mod+R hotkey-overlay-title="Cycle column width" { switch-preset-column-width; }
+    Mod+Shift+R hotkey-overlay-title="Reset window height" { reset-window-height; }
+    Mod+G hotkey-overlay-title="Tab column" { toggle-column-tabbed-display; }
+    Alt+Tab hotkey-overlay-title="Previous window" { focus-window-previous; }
+    Mod+BracketLeft hotkey-overlay-title="Pull window into column" { consume-or-expel-window-left; }
+    Mod+BracketRight hotkey-overlay-title="Push window out of column" { consume-or-expel-window-right; }
+
+    // Focus / move / resize (h j k l = left down up right)
+    Mod+H hotkey-overlay-title="Focus left" { focus-column-left; }
+    Mod+J hotkey-overlay-title="Focus down" { focus-window-down; }
+    Mod+K hotkey-overlay-title="Focus up" { focus-window-up; }
+    Mod+L hotkey-overlay-title="Focus right" { focus-column-right; }
+    Mod+Left hotkey-overlay-title="Focus left" { focus-column-left; }
+    Mod+Down hotkey-overlay-title="Focus down" { focus-window-down; }
+    Mod+Up hotkey-overlay-title="Focus up" { focus-window-up; }
+    Mod+Right hotkey-overlay-title="Focus right" { focus-column-right; }
+    Mod+Ctrl+H hotkey-overlay-title="Move window left" { move-column-left; }
+    Mod+Ctrl+J hotkey-overlay-title="Move window down" { move-window-down; }
+    Mod+Ctrl+K hotkey-overlay-title="Move window up" { move-window-up; }
+    Mod+Ctrl+L hotkey-overlay-title="Move window right" { move-column-right; }
+    Mod+Ctrl+Left hotkey-overlay-title="Move window left" { move-column-left; }
+    Mod+Ctrl+Down hotkey-overlay-title="Move window down" { move-window-down; }
+    Mod+Ctrl+Up hotkey-overlay-title="Move window up" { move-window-up; }
+    Mod+Ctrl+Right hotkey-overlay-title="Move window right" { move-column-right; }
+    Mod+Alt+H hotkey-overlay-title="Resize narrower" { set-column-width "-5%"; }
+    Mod+Alt+L hotkey-overlay-title="Resize wider" { set-column-width "+5%"; }
+    Mod+Alt+J hotkey-overlay-title="Resize taller" { set-window-height "+5%"; }
+    Mod+Alt+K hotkey-overlay-title="Resize shorter" { set-window-height "-5%"; }
+
+    // Workspaces 1-9 (key 0 = 10); niri workspaces are per monitor
+    Mod+1 hotkey-overlay-title="Workspace 1" { focus-workspace "ws1"; }
+    Mod+2 hotkey-overlay-title="Workspace 2" { focus-workspace "ws2"; }
+    Mod+3 hotkey-overlay-title="Workspace 3" { focus-workspace "ws3"; }
+    Mod+4 hotkey-overlay-title="Workspace 4" { focus-workspace "ws4"; }
+    Mod+5 hotkey-overlay-title="Workspace 5" { focus-workspace "ws5"; }
+    Mod+6 hotkey-overlay-title="Workspace 6" { focus-workspace 6; }
+    Mod+7 hotkey-overlay-title="Workspace 7" { focus-workspace 7; }
+    Mod+8 hotkey-overlay-title="Workspace 8" { focus-workspace 8; }
+    Mod+9 hotkey-overlay-title="Workspace 9" { focus-workspace 9; }
+    Mod+0 hotkey-overlay-title="Workspace 10" { focus-workspace 10; }
+    Mod+Shift+1 hotkey-overlay-title="Move to workspace 1" { move-window-to-workspace "ws1"; }
+    Mod+Shift+2 hotkey-overlay-title="Move to workspace 2" { move-window-to-workspace "ws2"; }
+    Mod+Shift+3 hotkey-overlay-title="Move to workspace 3" { move-window-to-workspace "ws3"; }
+    Mod+Shift+4 hotkey-overlay-title="Move to workspace 4" { move-window-to-workspace "ws4"; }
+    Mod+Shift+5 hotkey-overlay-title="Move to workspace 5" { move-window-to-workspace "ws5"; }
+    Mod+Shift+6 hotkey-overlay-title="Move to workspace 6" { move-window-to-workspace 6; }
+    Mod+Shift+7 hotkey-overlay-title="Move to workspace 7" { move-window-to-workspace 7; }
+    Mod+Shift+8 hotkey-overlay-title="Move to workspace 8" { move-window-to-workspace 8; }
+    Mod+Shift+9 hotkey-overlay-title="Move to workspace 9" { move-window-to-workspace 9; }
+    Mod+Shift+0 hotkey-overlay-title="Move to workspace 10" { move-window-to-workspace 10; }
+    Mod+Alt+1 hotkey-overlay-title="Send to workspace 1" { move-window-to-workspace "ws1" focus=false; }
+    Mod+Alt+2 hotkey-overlay-title="Send to workspace 2" { move-window-to-workspace "ws2" focus=false; }
+    Mod+Alt+3 hotkey-overlay-title="Send to workspace 3" { move-window-to-workspace "ws3" focus=false; }
+    Mod+Alt+4 hotkey-overlay-title="Send to workspace 4" { move-window-to-workspace "ws4" focus=false; }
+    Mod+Alt+5 hotkey-overlay-title="Send to workspace 5" { move-window-to-workspace "ws5" focus=false; }
+    Mod+WheelScrollDown cooldown-ms=150 hotkey-overlay-title="Next workspace" { focus-workspace-down; }
+    Mod+WheelScrollUp cooldown-ms=150 hotkey-overlay-title="Previous workspace" { focus-workspace-up; }
+
+    // Monitors: , = previous, . = next
+    Mod+Comma hotkey-overlay-title="Focus previous monitor" { focus-monitor-previous; }
+    Mod+Period hotkey-overlay-title="Focus next monitor" { focus-monitor-next; }
+    Mod+Shift+Comma hotkey-overlay-title="Move window to previous monitor" { move-window-to-monitor-previous; }
+    Mod+Shift+Period hotkey-overlay-title="Move window to next monitor" { move-window-to-monitor-next; }
+
+    // Media / brightness (also work on the lockscreen)
+    XF86AudioMute allow-when-locked=true hotkey-overlay-title="Mute" { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume down" { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
+    XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    F9 allow-when-locked=true hotkey-overlay-title="Mute" { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    F10 allow-when-locked=true hotkey-overlay-title="Volume down" { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
+    F11 allow-when-locked=true hotkey-overlay-title="Volume up" { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    XF86AudioMicMute allow-when-locked=true hotkey-overlay-title="Mute mic" { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86AudioPlay allow-when-locked=true hotkey-overlay-title="Play/pause" { spawn "playerctl" "play-pause"; }
+    XF86AudioPause allow-when-locked=true hotkey-overlay-title="Play/pause" { spawn "playerctl" "play-pause"; }
+    XF86AudioNext allow-when-locked=true hotkey-overlay-title="Next track" { spawn "playerctl" "next"; }
+    XF86AudioPrev allow-when-locked=true hotkey-overlay-title="Previous track" { spawn "playerctl" "previous"; }
+    XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn "sh" "-c" "brightnessctl -e4 -n2 set 5%+ && qs ipc call brightness refresh"; }
+    XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn "sh" "-c" "brightnessctl -e4 -n2 set 5%- && qs ipc call brightness refresh"; }
+    F4 allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn "sh" "-c" "brightnessctl -e4 -n2 set 5%+ && qs ipc call brightness refresh"; }
+    F3 allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn "sh" "-c" "brightnessctl -e4 -n2 set 5%- && qs ipc call brightness refresh"; }
+}

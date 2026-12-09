@@ -1,4 +1,5 @@
 import Quickshell
+import qs.services
 
 // SUPER+CTRL+E: open a config in the editor (via hypr/scripts/edit-dotfiles.sh).
 ActionMenu {
@@ -11,7 +12,7 @@ ActionMenu {
     title: "Edit dotfiles"
     icon: "󰏫"
     actions: [
-        { icon: "󰕰", label: "Hyprland", subtitle: "Settings, keybinds, rules", run: () => edit("hypr") },
+        { icon: "󰕰", label: Niri.active ? "niri" : "Hyprland", subtitle: "Settings, keybinds, rules", run: () => edit(Niri.active ? "niri" : "hypr") },
         { icon: "󰯂", label: "Scripts", subtitle: "Helper scripts", run: () => edit("scripts") },
         { icon: "󰆍", label: "Kitty", subtitle: "Terminal", run: () => edit("kitty") },
         { icon: "󰕮", label: "Quickshell", subtitle: "Bar, launcher, panels", run: () => edit("quickshell") },

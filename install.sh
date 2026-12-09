@@ -6,7 +6,7 @@
 # What it does:
 #   1. installs the packages the configs use (pacman, plus pyprland and
 #      grimblast-git from the AUR when paru or yay is present)
-#   2. links hypr, quickshell, matugen and pypr into ~/.config
+#   2. links hypr, niri, quickshell, matugen and pypr into ~/.config
 #      (existing folders are moved to <name>.bak-<date>, never deleted)
 #   3. makes kitty load the wallpaper colors
 #   4. puts starter wallpapers in ~/Pictures/Wallpapers if it is empty
@@ -31,7 +31,7 @@ command -v pacman >/dev/null || die "this installer is for Arch Linux (pacman no
 # ---------- 1. packages ----------
 packages=(
     # compositor and shell
-    hyprland hypridle hyprlock hyprsunset quickshell polkit
+    hyprland niri hypridle hyprlock hyprsunset quickshell polkit
     # theming: wallpaper daemon, colors from the wallpaper, font, image formats
     awww matugen ttf-jetbrains-mono-nerd qt6-imageformats
     # audio, media, visualizer
@@ -73,7 +73,7 @@ fi
 say "Linking configs into $config"
 mkdir -p "$config"
 stamp=$(date +%Y%m%d-%H%M%S)
-for name in hypr quickshell matugen pypr; do
+for name in hypr niri quickshell matugen pypr; do
     target="$config/$name"
     if [[ -L $target && $(readlink -f "$target") == "$repo/$name" ]]; then
         continue
@@ -155,7 +155,7 @@ if [[ ! -e $lid ]]; then
     fi
 fi
 
-say "Done. Log out and pick Hyprland at your login screen (or run 'start-hyprland' from a TTY)."
+say "Done. Log out and pick Hyprland or niri at your login screen (or run 'start-hyprland' / 'niri-session' from a TTY)."
 cat <<EOF
 
     Your monitors: edit $repo/hypr/conf/monitors.lua (unknown screens get their preferred mode).

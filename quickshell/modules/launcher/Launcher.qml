@@ -60,7 +60,30 @@ Item {
     // Rows for the list modes: { image | glyph | emoji, title, subtitle, hint, run }.
     readonly property var items: {
         let xs = [];
-        if (mode === "windows") {
+        if (mode === "apps") {
+            // Already scored and filtered by `apps`, so it skips the text filter below.
+            return apps.map(e => ({
+                image: Quickshell.iconPath(e.icon, "application-x-executable"),
+                title: e.name,
+                subtitle: e.genericName || e.comment,
+                run: () => launch(e)
+            }));
+        }
+        if (mode === "windows" && Niri.active) {
+            xs = Niri.windows.map(w => {
+                const entry = DesktopEntries.heuristicLookup(w.app_id ?? "");
+                return {
+                    image: Quickshell.iconPath(entry?.icon ?? w.app_id ?? "", "application-x-executable"),
+                    title: w.title || w.app_id,
+                    subtitle: entry?.name ?? w.app_id,
+                    hint: `workspace ${Niri.workspaces.find(s => s.id === w.workspace_id)?.idx ?? ""}`,
+                    run: () => {
+                        Visibility.closeAll();
+                        Niri.focusWindow(w.id);
+                    }
+                };
+            });
+        } else if (mode === "windows") {
             xs = Hyprland.toplevels.values.map(t => {
                 const cls = t.lastIpcObject?.class ?? t.wayland?.appId ?? "";
                 const entry = DesktopEntries.heuristicLookup(cls);
@@ -108,6 +131,8 @@ Item {
             if (c === q[i])
                 i++;
         return i === q.length ? 0.5 : 0;
+        if (b.combo)
+            return b.combo;
     }
     function combo(b) {
         const mods = [[64, "SUPER"], [4, "CTRL"], [8, "ALT"], [1, "SHIFT"]].filter(([m]) => b.modmask & m).map(([, n]) => n);
@@ -177,7 +202,7 @@ Item {
         else if (mode === "keybinds")
             bindProc.running = true;
         else if (mode === "windows")
-            Hyprland.refreshToplevels();
+            Niri.active ? Niri.refresh() : Hyprland.refreshToplevels();
         search.forceActiveFocus();
     }
 
@@ -203,13 +228,19 @@ Item {
     Process {
         id: clipProc
         command: ["cliphist", "list"]
+                if (Niri.active) {
+                    root.binds = text.split("\n").map(l => l.match(/^\s*(\S+).*hotkey-overlay-title="([^"]+)"/)).filter(m => m)
+                        .map(m => ({ description: m[2], combo: m[1].replace(/^Mod/, "SUPER").replace(/\+/g, " + ") }));
+                    return;
+                }
         stdout: StdioCollector {
             onStreamFinished: root.clipLines = text.split("\n").filter(s => s)
         }
     }
     Process {
         id: bindProc
-        command: ["hyprctl", "binds", "-j"]
+        // niri cannot list its binds, so read the titled ones from the config: `Mod+Q hotkey-overlay-title="Close" {`.
+        command: Niri.active ? ["grep", "hotkey-overlay-title", `${root.home}/.config/niri/config.kdl`] : ["hyprctl", "binds", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

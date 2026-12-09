@@ -39,13 +39,13 @@ git clone https://github.com/ashutoshchettri/.hyprland ~/dotfiles
 The installer:
 
 1. Installs the packages the configs use with pacman. With `paru` or `yay` it also installs `pyprland` and `grimblast-git` from the AUR.
-2. Links `hypr`, `quickshell`, `matugen` and `pypr` into `~/.config`. Existing folders are renamed to `<name>.bak-<date>`, never deleted.
+2. Links `hypr`, `niri`, `quickshell`, `matugen` and `pypr` into `~/.config`. Existing folders are renamed to `<name>.bak-<date>`, never deleted.
 3. Makes kitty load the wallpaper colors.
 4. Copies starter wallpapers into `~/Pictures/Wallpapers` if it is empty.
 5. Enables Bluetooth and the power-profile daemon. NetworkManager is enabled only when no other network manager is in use.
 6. Asks whether closing the lid should lock instead of suspend.
 
-Running it again skips finished steps. Afterwards, log out and pick Hyprland at the login screen.
+Running it again skips finished steps. Afterwards, log out and pick Hyprland or niri at the login screen. The shell detects which one is running.
 
 ## After installing
 
@@ -78,6 +78,7 @@ Running it again skips finished steps. Afterwards, log out and pick Hyprland at 
 
 ```
 hypr/         Hyprland config (Lua), hypridle, scripts (wallpaper, screenshot, ...)
+niri/         niri config (same keys and look as hypr/; no pypr binds)
 quickshell/   the shell: modules/ (bar, panels, launcher, lock, ...), services/, components/
 matugen/      color templates generated from the wallpaper
 pypr/         pyprland: dropdown terminal, zoom, minimize
