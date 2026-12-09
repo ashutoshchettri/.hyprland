@@ -8,146 +8,364 @@ import qs.components
 Card {
     id: root
 
-    component Toggle: Rectangle {
-        id: toggle
+    readonly property var adapter: Bluetooth.defaultAdapter
+    readonly property int btConnected: Bluetooth.devices.values.filter(d => d.connected).length
+    readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi && d.connected) ?? null
+    readonly property string wifiName: wifi?.networks.values.find(n => n.connected)?.name ?? ""
+
+    implicitWidth: 400
+    spacing: 12
+
+    // Small lowercase heading with a hairline running to the edge.
+    component Section: RowLayout {
+        property alias text: label.text
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        spacing: 10
+        StyledText {
+            id: label
+            font.pixelSize: 12
+            color: Colors.textVariant
+        }
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Colors.surfaceContainerHighest
+        }
+    }
+
+    // Level meter: a row of small cells you click or drag. The icon can act (mute).
+    component Meter: RowLayout {
+        id: meter
+        property real value: 0
         property string icon
         property string label
-        property bool on: false
-        signal clicked
+        property string caption
+        property bool iconActive: false
+        signal moved(real value)
+        signal iconClicked
+
+        function clamp(v) {
+            return Math.max(0, Math.min(1, v));
+        }
 
         Layout.fillWidth: true
-        implicitHeight: 55
-        radius: Style.radiusSmall
-        color: on ? Colors.primaryContainer : mouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
+        spacing: 12
+        Accessible.role: Accessible.Slider
+        Accessible.name: label
+
+        Icon {
+            Layout.preferredWidth: 22
+            horizontalAlignment: Text.AlignHCenter
+            text: meter.icon
+            color: meter.iconActive ? Colors.primary : Colors.textVariant
+            MouseArea {
+                anchors.fill: parent
+                enabled: meter.iconActive || meter.icon !== ""
+                cursorShape: Qt.PointingHandCursor
+                onClicked: meter.iconClicked()
+            }
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 3
+            StyledText {
+                visible: meter.caption !== ""
+                text: meter.caption
+                font.pixelSize: 11
+                color: Colors.textVariant
+            }
+            Item {
+                id: bar
+                readonly property int cells: 26
+                readonly property int gap: 3
+                Layout.fillWidth: true
+                implicitHeight: 22
+                Row {
+                    anchors.fill: parent
+                    spacing: bar.gap
+                    Repeater {
+                        model: bar.cells
+                        delegate: Rectangle {
+                            required property int index
+                            width: (bar.width - (bar.cells - 1) * bar.gap) / bar.cells
+                            height: bar.height
+                            radius: 3
+                            color: index < Math.round(meter.clamp(meter.value) * bar.cells) ? Colors.primary : Colors.surfaceContainerHighest
+                            Behavior on color { CAnim {} }
+                        }
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onPressed: e => meter.moved(meter.clamp(e.x / width))
+                    onPositionChanged: e => {
+                        if (pressed)
+                            meter.moved(meter.clamp(e.x / width));
+                    }
+                    onWheel: e => meter.moved(meter.clamp(meter.value + (e.angleDelta.y > 0 ? 0.05 : -0.05)))
+                }
+            }
+        }
+        StyledText {
+            Layout.preferredWidth: 38
+            horizontalAlignment: Text.AlignRight
+            text: `${Math.round(meter.value * 100)}%`
+            font.pixelSize: 12
+        }
+    }
+
+    // Switch: name and status on the left, an indicator light on the right.
+    component Switch: Rectangle {
+        id: sw
+        property string label
+        property string status
+        property bool on: false
+        property bool interactive: true // false for read-only rows
+        property real level: -1 // 0..1 draws a thin level line along the bottom; -1 hides it
+        signal clicked
+        signal wheel(var wheel)
+
+        Layout.fillWidth: true
+        implicitHeight: 52
+        radius: 10
+        color: on ? Colors.alpha(Colors.primary, 0.12) : swMouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
+        border.width: 1
+        border.color: on ? Colors.alpha(Colors.primary, 0.55) : "transparent"
+        opacity: enabled ? 1 : 0.55
         Behavior on color { CAnim {} }
+        Behavior on border.color { CAnim {} }
         Accessible.role: Accessible.CheckBox
         Accessible.name: label
         Accessible.checked: on
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 10
-            Icon {
-                text: toggle.icon
-                color: toggle.on ? Colors.textOnPrimaryContainer : Colors.textVariant
-            }
-            StyledText {
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            spacing: 8
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: toggle.label
-                color: toggle.on ? Colors.textOnPrimaryContainer : Colors.text
-                elide: Text.ElideRight
+                spacing: 0
+                StyledText {
+                    Layout.fillWidth: true
+                    text: sw.label
+                    font.pixelSize: 14
+                    elide: Text.ElideRight
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: sw.status !== ""
+                    text: sw.status
+                    font.pixelSize: 11
+                    color: Colors.textVariant
+                    elide: Text.ElideRight
+                }
+            }
+            Item {
+                implicitWidth: 18
+                implicitHeight: 18
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 18
+                    height: 18
+                    radius: 9
+                    color: Colors.alpha(Colors.primary, sw.on ? 0.25 : 0)
+                    Behavior on color { CAnim {} }
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: sw.on ? Colors.primary : Colors.outline
+                    Behavior on color { CAnim {} }
+                }
+            }
+        }
+        Rectangle {
+            visible: sw.level >= 0
+            x: 14
+            y: sw.height - 7
+            width: Math.max(0, (sw.width - 28) * sw.level)
+            height: 2
+            radius: 1
+            color: sw.on ? Colors.primary : Colors.outline
+            Behavior on width {
+                Anim { duration: Style.animFast }
             }
         }
         MouseArea {
-            id: mouse
+            id: swMouse
             anchors.fill: parent
+            enabled: sw.interactive
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: toggle.clicked()
+            onClicked: sw.clicked()
+            onWheel: e => sw.wheel(e)
         }
     }
 
-    readonly property var adapter: Bluetooth.defaultAdapter
+    Section {
+        text: "brightness"
+    }
+    Meter {
+        visible: Brightness.available
+        label: "Brightness"
+        icon: "󰃠"
+        value: Brightness.value
+        onMoved: v => Brightness.set(v)
+    }
 
-    implicitWidth: 390
-
+    Section {
+        text: "switches"
+    }
     GridLayout {
         Layout.fillWidth: true
         columns: 2
         rowSpacing: 8
         columnSpacing: 8
+        uniformCellWidths: true
 
-        Toggle {
-            icon: "󰤨"
+        Switch {
+            label: "Volume"
+            status: Audio.muted ? "muted" : `${Math.round(Audio.volume * 100)}%`
+            level: Audio.volume
+            on: !Audio.muted
+            onClicked: Audio.toggleMute()
+            onWheel: e => Audio.setVolume(Audio.volume + (e.angleDelta.y > 0 ? 0.05 : -0.05))
+        }
+        Switch {
+            label: "Microphone"
+            status: Audio.micMuted ? "muted" : `${Math.round(Audio.micVolume * 100)}%`
+            level: Audio.micVolume
+            on: !Audio.micMuted
+            onClicked: Audio.toggleMic()
+            onWheel: e => Audio.setMicVolume(Audio.micVolume + (e.angleDelta.y > 0 ? 0.05 : -0.05))
+        }
+        Switch {
             label: "Wi-Fi"
+            status: !Networking.wifiEnabled ? "off" : root.wifiName || "on"
             on: Networking.wifiEnabled
             onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
         }
-        Toggle {
-            icon: "󰂯"
+        Switch {
             label: "Bluetooth"
+            status: !(root.adapter?.enabled ?? false) ? "off" : root.btConnected > 0 ? `${root.btConnected} connected` : "on"
             enabled: root.adapter !== null
             on: root.adapter?.enabled ?? false
             onClicked: root.adapter.enabled = !root.adapter.enabled
         }
-        Toggle {
-            icon: "󰂛"
+        Switch {
             label: "Silent"
+            status: Notifs.dnd ? "notifications muted" : "off"
             on: Notifs.dnd
             onClicked: Notifs.dnd = !Notifs.dnd
         }
-        Toggle {
-            icon: Audio.micMuted ? "󰍭" : "󰍬"
-            label: "Mic"
-            on: !Audio.micMuted
-            onClicked: Audio.toggleMic()
-        }
-        Toggle {
-            icon: "󰖔"
+        Switch {
             label: "Night light"
+            status: NightLight.on ? "on" : "off"
             on: NightLight.on
             onClicked: NightLight.on = !NightLight.on
         }
-        Toggle {
-            icon: Recorder.recording ? "󰻃" : "󰑋"
-            label: Recorder.recording ? `Stop  ${Recorder.clock}` : "Record"
+        Switch {
+            label: "Record"
+            status: Recorder.recording ? Recorder.clock : "screen"
             on: Recorder.recording
             onClicked: Recorder.toggle()
         }
-        Toggle {
-            icon: "󰅶"
-            label: Idle.awake ? "Keeping awake" : "Keep awake"
+        Switch {
+            label: "Keep awake"
+            status: Idle.awake ? "on" : "off"
             on: Idle.awake
             onClicked: Idle.awake = !Idle.awake
         }
+        Switch {
+            label: "Clipboard"
+            status: "history"
+            onClicked: Visibility.toggleLauncher("clipboard")
+        }
+        // The phone Relay is paired with: battery while connected; opens the Relay panel.
+        Switch {
+            visible: Relay.paired
+            label: "Phone"
+            status: !Relay.connected ? "not connected" : Relay.battery >= 0 ? `${Relay.battery}%${Relay.charging ? " · charging" : ""}` : "connected"
+            on: Relay.connected
+            onClicked: Visibility.toggle("relay")
+        }
+        Switch {
+            label: "Mouse"
+            status: MouseBattery.ok ? MouseBattery.percent : "unavailable"
+            on: MouseBattery.ok
+            interactive: false
+        }
     }
 
-    // Power profile: three segments, shown once tlp-pd (or power-profiles-daemon) runs.
-    RowLayout {
-        Layout.fillWidth: true
-        Layout.topMargin: 4
+    // Power profile: a sliding highlight over three stops, shown once tlp-pd (or power-profiles-daemon) runs.
+    Section {
         visible: PowerProfile.available
-        spacing: 6
-        Repeater {
-            model: [
-                { id: "power-saver", icon: "󰌪", label: "Saver" },
-                { id: "balanced", icon: "󰾅", label: "Balanced" },
-                { id: "performance", icon: "󰓅", label: "Boost" }
-            ]
-            delegate: Rectangle {
-                id: seg
-                required property var modelData
-                readonly property bool active: PowerProfile.profile === modelData.id
-                Layout.fillWidth: true
-                implicitHeight: 44
-                radius: height / 2
-                color: active ? Colors.primary : segMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHighest, 1) : Colors.alpha(Colors.surfaceContainerHigh, 1)
-                Behavior on color { CAnim {} }
-                Accessible.role: Accessible.RadioButton
-                Accessible.name: `Power profile: ${modelData.label}`
-                Accessible.checked: active
-                RowLayout {
-                    anchors.centerIn: parent
-                    spacing: 6
-                    Icon {
-                        text: seg.modelData.icon
-                        font.pixelSize: 15
-                        color: seg.active ? Colors.textOnPrimary : Colors.textVariant
+        text: "power"
+    }
+    Rectangle {
+        id: profile
+        readonly property var stops: [
+            { id: "power-saver", icon: "󰌪", label: "saver" },
+            { id: "balanced", icon: "󰾅", label: "balanced" },
+            { id: "performance", icon: "󰓅", label: "boost" }
+        ]
+        readonly property int current: Math.max(0, stops.findIndex(x => x.id === PowerProfile.profile))
+        Layout.fillWidth: true
+        visible: PowerProfile.available
+        implicitHeight: 40
+        radius: 10
+        color: Colors.surfaceContainerHigh
+
+        Rectangle {
+            x: 3 + profile.current * (profile.width - 6) / 3
+            y: 3
+            width: (profile.width - 6) / 3
+            height: profile.height - 6
+            radius: 8
+            color: Colors.primary
+            Behavior on x {
+                Anim { duration: Style.anim }
+            }
+        }
+        Row {
+            anchors.fill: parent
+            anchors.margins: 3
+            Repeater {
+                model: profile.stops
+                delegate: Item {
+                    id: stop
+                    required property var modelData
+                    required property int index
+                    readonly property bool active: profile.current === index
+                    width: parent.width / 3
+                    height: parent.height
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: `Power profile: ${modelData.label}`
+                    Accessible.checked: active
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Icon {
+                            text: stop.modelData.icon
+                            font.pixelSize: 15
+                            color: stop.active ? Colors.textOnPrimary : Colors.textVariant
+                        }
+                        StyledText {
+                            text: stop.modelData.label
+                            font.pixelSize: 13
+                            color: stop.active ? Colors.textOnPrimary : Colors.text
+                        }
                     }
-                    StyledText {
-                        text: seg.modelData.label
-                        font.pixelSize: 13
-                        color: seg.active ? Colors.textOnPrimary : Colors.text
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: PowerProfile.set(stop.modelData.id)
                     }
-                }
-                MouseArea {
-                    id: segMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: PowerProfile.set(seg.modelData.id)
                 }
             }
         }
@@ -160,15 +378,11 @@ Card {
         }
     }
 
-    Slider {
-        Layout.fillWidth: true
-        Layout.topMargin: 4
-        label: "Volume"
-        icon: Audio.icon
-        value: Audio.volume
-        onMoved: v => Audio.setVolume(v)
-    }
     // Output devices: shown when there is more than one.
+    Section {
+        visible: Audio.sinks.length > 1
+        text: "output"
+    }
     Flow {
         Layout.fillWidth: true
         visible: Audio.sinks.length > 1
@@ -179,10 +393,12 @@ Card {
                 id: chip
                 required property var modelData
                 readonly property bool active: Audio.sink === modelData
-                implicitHeight: 34
+                implicitHeight: 32
                 implicitWidth: chipRow.implicitWidth + 24
-                radius: height / 2
-                color: active ? Colors.primary : chipMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHighest, 1) : Colors.alpha(Colors.surfaceContainerHigh, 1)
+                radius: 8
+                color: active ? Colors.alpha(Colors.primary, 0.12) : chipMouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
+                border.width: 1
+                border.color: active ? Colors.alpha(Colors.primary, 0.55) : "transparent"
                 Behavior on color { CAnim {} }
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: `Output: ${modelData.description}`
@@ -194,12 +410,11 @@ Card {
                     Icon {
                         text: /bluez|bluetooth/i.test(chip.modelData.name) ? "󰋋" : "󰓃"
                         font.pixelSize: 14
-                        color: chip.active ? Colors.textOnPrimary : Colors.textVariant
+                        color: chip.active ? Colors.primary : Colors.textVariant
                     }
                     StyledText {
                         text: chip.modelData.nickname || chip.modelData.description
                         font.pixelSize: 13
-                        color: chip.active ? Colors.textOnPrimary : Colors.text
                     }
                 }
                 MouseArea {
@@ -214,44 +429,30 @@ Card {
     }
 
     // Per-app volume for whatever is playing.
+    Section {
+        visible: Audio.streams.length > 0
+        text: "apps"
+    }
     Repeater {
         model: Audio.streams
-        delegate: ColumnLayout {
+        delegate: Meter {
             id: app
             required property var modelData
-            Layout.fillWidth: true
-            spacing: 4
-            StyledText {
-                Layout.leftMargin: 4
-                text: Audio.appName(app.modelData)
-                font.pixelSize: 13
-                color: Colors.textVariant
-            }
-            Slider {
-                Layout.fillWidth: true
-                label: `${Audio.appName(app.modelData)} volume`
-                icon: app.modelData.audio?.muted ? "󰖁" : "󰝚"
-                value: app.modelData.audio?.volume ?? 0
-                onMoved: v => {
-                    if (app.modelData.audio)
-                        app.modelData.audio.volume = v;
-                }
+            label: `${Audio.appName(modelData)} volume`
+            caption: Audio.appName(modelData)
+            icon: modelData.audio?.muted ? "󰖁" : "󰝚"
+            value: modelData.audio?.volume ?? 0
+            onMoved: v => {
+                if (modelData.audio)
+                    modelData.audio.volume = v;
             }
         }
     }
 
-    Slider {
-        Layout.fillWidth: true
-        visible: Brightness.available
-        label: "Brightness"
-        icon: "󰃠"
-        value: Brightness.value
-        onMoved: v => Brightness.set(v)
-    }
-    Slider {
-        Layout.fillWidth: true
+    Meter {
         visible: NightLight.on
         label: "Night light warmth"
+        caption: "night light warmth"
         icon: "󰖔"
         value: (NightLight.maxTemp - NightLight.temperature) / (NightLight.maxTemp - NightLight.minTemp)
         onMoved: v => NightLight.setFraction(v)
