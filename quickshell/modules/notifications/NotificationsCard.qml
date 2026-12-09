@@ -4,16 +4,23 @@ import Quickshell
 import qs.services
 import qs.components
 
+// The drawer is the surface: no card of its own, just a title row and the notification cards.
 Card {
+    color: "transparent"
+    spacing: 16
     RowLayout {
         Layout.fillWidth: true
-        StyledText {
-            text: "Notifications"
-        }
-        StyledText {
-            visible: Notifs.history.length > 0
-            text: Notifs.history.length
-            color: Colors.textVariant
+        ColumnLayout {
+            spacing: 0
+            StyledText {
+                text: "Notifications"
+                font.pixelSize: Style.px(24)
+            }
+            StyledText {
+                text: Notifs.history.length > 0 ? `${Notifs.history.length} new` : "Nothing new"
+                font.pixelSize: Style.px(14)
+                color: Colors.textVariant
+            }
         }
         Item { Layout.fillWidth: true }
         Rectangle {
@@ -21,7 +28,7 @@ Card {
             implicitHeight: 35
             implicitWidth: clearLabel.implicitWidth + 24
             radius: 18
-            color: clearMouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
+            color: clearMouse.containsMouse ? Colors.primary : Colors.secondaryContainer // M3 tonal button
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Clear all notifications"
@@ -30,6 +37,7 @@ Card {
                 anchors.centerIn: parent
                 text: "Clear all"
                 font.pixelSize: Style.px(15)
+                color: clearMouse.containsMouse ? Colors.textOnPrimary : Colors.textOnSecondaryContainer
             }
             MouseArea {
                 id: clearMouse
@@ -45,28 +53,38 @@ Card {
     // moves in one direction only. Spacing 0: an item hiding must not change the gaps.
     ColumnLayout {
         Layout.fillWidth: true
+        Layout.fillHeight: true
         spacing: 0
 
     Item {
         readonly property bool wanted: Notifs.history.length === 0
         Layout.fillWidth: true
-        Layout.preferredHeight: wanted ? empty.implicitHeight + 16 : 0
-        Behavior on Layout.preferredHeight { Anim {} }
-        visible: Layout.preferredHeight > 0.5
-        opacity: wanted ? 1 : 0
-        Behavior on opacity { Anim {} }
-        clip: true
-        RowLayout {
-            id: empty
+        Layout.fillHeight: true
+        visible: wanted
+        ColumnLayout {
             anchors.centerIn: parent
-            spacing: 10
-            Icon {
-                text: "󰂚"
-                color: Colors.outline
-                font.pixelSize: Style.px(25)
+            spacing: 14
+            Rectangle {
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: 96
+                implicitHeight: 96
+                radius: 48
+                color: Colors.primaryContainer
+                Icon {
+                    anchors.centerIn: parent
+                    text: "󰂚"
+                    color: Colors.textOnPrimaryContainer
+                    font.pixelSize: Style.px(40)
+                }
             }
             StyledText {
+                Layout.alignment: Qt.AlignHCenter
                 text: "All caught up"
+                font.pixelSize: Style.px(20)
+            }
+            StyledText {
+                Layout.alignment: Qt.AlignHCenter
+                text: "New notifications show up here"
                 color: Colors.textVariant
             }
         }
@@ -93,12 +111,10 @@ Card {
         property real out: 0 // 0 -> 1 while "Clear all" slides the cards away
 
         Layout.fillWidth: true
-        // Animated, so cards arriving or being cleared resize the card smoothly.
-        Layout.preferredHeight: Math.min(contentHeight, 420)
-        Behavior on Layout.preferredHeight { Anim {} }
+        Layout.fillHeight: true // the panel is full height, so the list takes the rest
         opacity: 1 - out
         transform: Translate { x: list.out * 64 }
-        visible: count > 0 || Layout.preferredHeight > 1 // stays up while collapsing
+        visible: count > 0
         clip: true
         spacing: 12
         boundsBehavior: Flickable.StopAtBounds

@@ -13,6 +13,9 @@ Singleton {
     // in `history` until dismissed.
     property var popups: []
     readonly property var history: [...server.trackedNotifications.values].reverse()
+    // Notifications relayd mirrors from the paired phone: their icon is a PNG under
+    // elara-link/img, or the generic "phone" (Quickshell reports it in `image`). relayd sets no other marker.
+    readonly property int phoneCount: history.filter(n => n.image.includes("/elara-link/img/") || n.image === "image://icon/phone").length
 
     function hidePopup(n) {
         popups = popups.filter(p => p && p !== n);

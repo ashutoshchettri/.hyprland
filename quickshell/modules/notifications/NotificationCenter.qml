@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import qs.components
 
-// Opened by dragging from the top-right screen edge (Drawers.qml): notification history.
+// Slides in from the right frame, full height: notification history. Opened by the bell in the
+// bar or by dragging the right edge (Frame.qml).
 DropPanel {
     origin: Item.TopRight
 
     NotificationsCard {
-        Layout.preferredWidth: 500
+        Layout.preferredWidth: 520
+        Layout.fillHeight: true
     }
 }

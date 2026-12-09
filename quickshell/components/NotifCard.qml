@@ -53,9 +53,9 @@ Rectangle {
 
         Rectangle {
             Layout.alignment: Qt.AlignTop
-            implicitWidth: 50
-            implicitHeight: 50
-            radius: 15
+            implicitWidth: 48
+            implicitHeight: 48
+            radius: 24 // circular avatar
             // Icons stand on their own; only the fallback bell gets a tile.
             color: root.iconSource !== "" ? "transparent" : Colors.primaryContainer
 
@@ -83,7 +83,7 @@ Rectangle {
                     Layout.fillWidth: true
                     text: root.n?.appName ?? ""
                     color: Colors.textVariant
-                    font.pixelSize: 14
+                    font.pixelSize: Style.px(14)
                     elide: Text.ElideRight
                 }
                 IconButton {
@@ -97,6 +97,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.rightMargin: root.showApp ? 0 : 32 // clear of the corner dismiss button
                 text: root.n?.summary ?? ""
+                font.weight: Font.Medium
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -129,7 +130,7 @@ Rectangle {
                             id: actionLabel
                             anchors.centerIn: parent
                             text: parent.modelData.text
-                            font.pixelSize: 15
+                            font.pixelSize: Style.px(15)
                             color: actionMouse.containsMouse ? Colors.textOnPrimary : Colors.textOnSecondaryContainer
                         }
                         MouseArea {
@@ -163,7 +164,7 @@ Rectangle {
                         Layout.fillWidth: true
                         color: Colors.text
                         font.family: Style.font
-                        font.pixelSize: 14
+                        font.pixelSize: Style.px(14)
                         clip: true
                         Accessible.role: Accessible.EditableText
                         Accessible.name: "Reply"
@@ -179,7 +180,7 @@ Rectangle {
                             visible: reply.text === ""
                             text: root.n?.inlineReplyPlaceholder || "Reply"
                             color: Colors.outline
-                            font.pixelSize: 14
+                            font.pixelSize: Style.px(14)
                         }
                     }
                     IconButton {

@@ -34,7 +34,7 @@ Item {
         delegate: NotifCard {
             id: card
             width: list.width
-            fill: Colors.alpha(Colors.surface, Style.panelAlpha)
+            fill: Colors.surfaceContainerHigh // solid: a toast sits over windows, not over the blurred bar
             border.width: 1
             border.color: critical ? Colors.error : Colors.surfaceContainerHighest
             onActivated: Notifs.hidePopup(n)
