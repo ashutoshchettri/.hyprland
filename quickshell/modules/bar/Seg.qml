@@ -56,8 +56,12 @@ Rectangle {
         acceptedButtons: root.interactive ? root.buttons : Qt.NoButton
         cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
         onContainsMouseChanged: containsMouse && root.tooltip ? tipDelay.restart() : (tipDelay.stop(), tip.visible = false)
-        onPressed: tip.visible = false
-        onClicked: e => root.clicked(e)
+        // Acts on press, not on click: while a drawer is open the compositor cancels the pointer
+        // grab right after the press, so the release never arrives and no click is emitted.
+        onPressed: e => {
+            tip.visible = false;
+            root.clicked(e);
+        }
         onWheel: e => root.wheel(e)
     }
 
