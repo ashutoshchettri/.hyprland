@@ -8,6 +8,7 @@ import qs.components
 // playing, a pending pairing request, sending files, and whether the phone may
 // open a shell.
 DropPanel {
+    origin: Item.TopRight
     id: root
 
     component Switch: Rectangle {

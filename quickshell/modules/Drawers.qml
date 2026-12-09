@@ -73,6 +73,7 @@ Scope {
         id: notifWin
         screen: root.modelData
         name: "notifications"
+        alignRight: true
         // Fixed size: resizing a layer surface every animation frame stutters
         // (Clear all collapses the list). Tallest panel: 2 * 20 padding + card 2 * 20
         // + header 35 + spacing 10 + list cap 420 = 545.
@@ -90,12 +91,14 @@ Scope {
         id: networkWin
         screen: root.modelData
         name: "network"
+        alignRight: true
         NetworkPanel {}
     }
     DrawerWindow {
         id: bluetoothWin
         screen: root.modelData
         name: "bluetooth"
+        alignRight: true
         BluetoothPanel {}
     }
     DrawerWindow {

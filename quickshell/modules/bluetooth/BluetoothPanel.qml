@@ -8,6 +8,7 @@ import qs.components
 // Opened from the Bluetooth pill: adapter switch and devices. Discovers only
 // while open. Pairing prompts (PIN / confirm) come from blueman-applet's agent.
 DropPanel {
+    origin: Item.TopRight
     id: root
 
     readonly property var adapter: Bluetooth.defaultAdapter

@@ -9,6 +9,7 @@ import qs.components
 // Scans only while open. Secured networks that aren't saved ask for a password
 // inline; it is handed to NetworkManager and cleared, never stored here.
 DropPanel {
+    origin: Item.TopRight
     id: root
 
 
