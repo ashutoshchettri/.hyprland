@@ -106,51 +106,11 @@ Item {
         }
     }
 
-    // ---------- right: network, bluetooth, battery, controls, power, notifications ----------
+    // ---------- right: controls, network + bluetooth + battery, clock, power, notifications ----------
     Row {
         anchors.right: parent.right
         spacing: Style.barGap
 
-        Seg {
-            tooltip: root.wired ? "Wired connection" : root.wifi ? `${root.networkName}  ·  ${Math.round(root.signal * 100)}%` : "Disconnected"
-            round: true
-            interactive: true
-            Accessible.role: Accessible.Button
-            Accessible.name: "Networks"
-            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "nmtui"]) : Visibility.toggle("network", root.screen)
-            BarText {
-                text: root.wired ? "󰈀" : !root.wifi ? "󰖪" : ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(root.signal * 5))]
-                color: root.wired || root.wifi ? root.tealInk : root.muted
-            }
-        }
-        Seg {
-            tooltip: !root.btOn ? "Bluetooth off" : root.btConnected > 0 ? Bluetooth.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : "Bluetooth on  ·  no devices"
-            round: true
-            interactive: true
-            // Accent while a device is connected, the normal pill otherwise.
-            color: root.btConnected > 0 ? root.acc : Colors.alpha(Colors.surface, Style.panelAlpha)
-            Behavior on color { CAnim {} }
-            Accessible.role: Accessible.Button
-            Accessible.name: "Bluetooth"
-            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
-            BarText {
-                text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
-                color: root.btConnected > 0 ? root.ink : root.btOn ? root.paleTeal : root.muted
-            }
-        }
-        Seg {
-            tooltip: root.batteryTip
-            visible: root.battery?.isLaptopBattery ?? false
-            spacing: 5
-            BarText {
-                text: root.charging ? "󰂄" : root.plugged ? "󰚥" : ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"][Math.min(5, Math.floor(root.level * 6))]
-                color: root.charging || root.plugged ? root.tealInk : root.level <= 0.15 ? root.redInk : root.level <= 0.30 ? root.sandInk : root.paleTeal
-            }
-            BarText {
-                text: `${Math.round(root.level * 100)}%`
-                color: root.level <= 0.15 ? root.redInk : Colors.text
-            }
-        }
         Seg {
             tooltip: Recorder.recording ? `Recording ${Recorder.clock}  ·  stop it in the control center  ·  click: settings` : "Settings  ·  right-click: control center"
             round: true
@@ -164,6 +124,65 @@ Item {
             BarText {
                 text: "󰒓"
                 color: Recorder.recording ? Colors.textOnError : root.paleTeal
+            }
+        }
+        // Network, bluetooth and battery share one pill; network and bluetooth are still clickable.
+        Seg {
+            tooltip: [
+                root.wired ? "Wired connection" : root.wifi ? `${root.networkName} · ${Math.round(root.signal * 100)}%` : "Wi-Fi disconnected",
+                !root.btOn ? "Bluetooth off" : root.btConnected > 0 ? Bluetooth.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : "Bluetooth on · no devices",
+                root.battery?.isLaptopBattery ? root.batteryTip : ""
+            ].filter(s => s).join("\n")
+            spacing: 14
+            MouseArea {
+                implicitWidth: netIcon.implicitWidth
+                implicitHeight: netIcon.implicitHeight
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                Accessible.role: Accessible.Button
+                Accessible.name: "Networks"
+                onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "nmtui"]) : Visibility.toggle("network", root.screen)
+                BarText {
+                    id: netIcon
+                    text: root.wired ? "󰈀" : !root.wifi ? "󰖪" : ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(root.signal * 5))]
+                    color: root.wired || root.wifi ? root.tealInk : root.muted
+                }
+            }
+            MouseArea {
+                implicitWidth: btIcon.implicitWidth
+                implicitHeight: btIcon.implicitHeight
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                Accessible.role: Accessible.Button
+                Accessible.name: "Bluetooth"
+                onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
+                BarText {
+                    id: btIcon
+                    text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
+                    color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
+                }
+            }
+            Row {
+                visible: root.battery?.isLaptopBattery ?? false
+                spacing: 5
+                BarText {
+                    text: root.charging ? "󰂄" : root.plugged ? "󰚥" : ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"][Math.min(5, Math.floor(root.level * 6))]
+                    color: root.charging || root.plugged ? root.tealInk : root.level <= 0.15 ? root.redInk : root.level <= 0.30 ? root.sandInk : root.paleTeal
+                }
+                BarText {
+                    text: `${Math.round(root.level * 100)}%`
+                    color: root.level <= 0.15 ? root.redInk : Colors.text
+                }
+            }
+        }
+        Seg {
+            tooltip: Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
+            SystemClock {
+                id: clock
+                precision: SystemClock.Minutes
+            }
+            BarText {
+                text: Qt.formatDateTime(clock.date, "ddd dd · hh:mm AP")
             }
         }
         Seg {

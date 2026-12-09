@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import Quickshell.Widgets
 import qs.services
@@ -96,25 +97,25 @@ Seg {
 
     BarText {
         color: root.ink
-        // Always the clock; the playing track lives in the tooltip.
-        text: root.flash || Qt.formatDateTime(clock.date, "ddd dd · hh:mm AP")
+        // The focused window's title; the clock lives at the right end of the bar.
+        text: root.flash || root.trunc(Hyprland.activeToplevel?.title || "Desktop", 40)
     }
     BarText {
         visible: Idle.awake
         text: "󰅶"
-        font.pixelSize: 12
+        font.pixelSize: Style.px(12)
         color: root.ink
     }
     BarText {
         visible: root.sharing
         text: "󰍹"
-        font.pixelSize: 12
+        font.pixelSize: Style.px(12)
         color: root.ink
     }
     BarText {
         visible: root.micInUse
         text: "󰍬"
-        font.pixelSize: 12
+        font.pixelSize: Style.px(12)
         color: root.ink
     }
 }
