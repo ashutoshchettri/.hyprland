@@ -29,12 +29,11 @@ Item {
     // 0 = hidden, 1 = shown
     property real progress: open ? 1 : 0
     Behavior on progress {
-        // Material standard easing: starts gently and spreads the motion evenly.
-        // (Emphasized decelerate covered ~25% in the first frame and read as a jump.)
+        // Eases in and out evenly (see Style.standard); closing is a little faster than opening.
         NumberAnimation {
-            duration: root.open ? 350 : 200
+            duration: root.open ? 380 : 260
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.open ? [0.2, 0, 0, 1, 1, 1] : [0.3, 0, 1, 1, 1, 1]
+            easing.bezierCurve: Style.standard
         }
     }
 

@@ -52,5 +52,7 @@ Singleton {
     readonly property list<real> emphasized: [0.05, 0.7, 0.1, 1, 1, 1]
     // Expressive spatial spring: overshoots slightly, then settles. Used for shape and position.
     readonly property list<real> spring: [0.34, 1.3, 0.64, 1, 1, 1]
-    readonly property list<real> standard: [0.2, 0, 0, 1, 1, 1]
+    // Ease-in-out: eases in and out evenly. (M3 standard, 0.2/0/0/1, front-loads half the travel in the first
+    // fifth of the time, which makes big panels slam in and then crawl.)
+    readonly property list<real> standard: [0.4, 0, 0.2, 1, 1, 1]
 }
