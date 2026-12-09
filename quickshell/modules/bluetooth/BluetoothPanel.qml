@@ -57,12 +57,12 @@ DropPanel {
         Icon {
             text: root.on ? "󰂯" : "󰂲"
             color: Colors.primary
-            font.pixelSize: 22
+            font.pixelSize: Style.px(22)
         }
         StyledText {
             Layout.fillWidth: true
             text: "Bluetooth"
-            font.pixelSize: 20
+            font.pixelSize: Style.px(20)
         }
         Rectangle {
             visible: root.adapter !== null
@@ -164,7 +164,7 @@ DropPanel {
                             : row.modelData.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
                             : row.modelData.connected ? (row.modelData.batteryAvailable ? `Connected · ${Math.round(row.modelData.battery * 100)}%` : "Connected")
                             : row.modelData.paired ? "Paired" : ""
-                        font.pixelSize: 14
+                        font.pixelSize: Style.px(14)
                         color: Colors.textVariant
                     }
                 }
@@ -192,7 +192,7 @@ DropPanel {
             spacing: 8
             Icon {
                 text: "󰒓"
-                font.pixelSize: 16
+                font.pixelSize: Style.px(16)
                 color: Colors.textVariant
             }
             StyledText {

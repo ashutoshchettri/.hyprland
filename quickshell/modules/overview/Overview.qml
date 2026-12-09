@@ -30,7 +30,7 @@ DropPanel {
     StyledText {
         Layout.leftMargin: 6
         text: "Workspaces"
-        font.pixelSize: 18
+        font.pixelSize: Style.px(18)
     }
 
     GridLayout {
@@ -130,7 +130,7 @@ DropPanel {
                     StyledText {
                         anchors.centerIn: parent
                         text: tile.wsId
-                        font.pixelSize: 13
+                        font.pixelSize: Style.px(13)
                         color: tile.wsId === root.activeId ? Colors.textOnPrimary : Colors.text
                     }
                 }

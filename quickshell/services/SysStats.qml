@@ -27,7 +27,7 @@ Singleton {
         interval: 2000
         repeat: true
         triggeredOnStart: true
-        running: Visibility.sysmon
+        running: Visibility.dashboard && Visibility.dashTab === "system"
         onTriggered: proc.running = true
     }
     Process {

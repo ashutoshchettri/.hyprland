@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
@@ -8,20 +7,19 @@ import Quickshell.Widgets
 import qs.services
 import qs.components
 
-// Centered popup, search on top. Each mode opens on its own keybind or over
+// Rises out of the bottom frame strip, centered, search at the bottom. Each mode opens on its own keybind or over
 // IPC (`qs ipc call launcher <mode>`); there is no mode switcher.
-// - apps: icon grid
+// - apps, windows, clipboard, emoji, keybinds: list
 // - wallpapers, avatar (from the dashboard): carousel with the selection in
 //   the middle
-// - windows, clipboard, emoji, keybinds: list
 Item {
     id: root
 
     property bool open: false
     readonly property Item panel: panelRect
-    readonly property bool shown: panelRect.opacity > 0.001 // the window maps only while true
+    readonly property int fillet: Style.radius
+    readonly property bool shown: panelRect.y < root.height - 0.5 // the window maps only while any of it is on screen
     readonly property string mode: Visibility.launcherMode
-    readonly property bool appGrid: mode === "apps"
     readonly property bool imageGrid: mode === "wallpapers" || mode === "avatar"
     readonly property string home: Quickshell.env("HOME")
     readonly property string query: search.text.trim().toLowerCase()
@@ -131,16 +129,16 @@ Item {
             if (c === q[i])
                 i++;
         return i === q.length ? 0.5 : 0;
-        if (b.combo)
-            return b.combo;
     }
     function combo(b) {
+        if (b.combo)
+            return b.combo;
         const mods = [[64, "SUPER"], [4, "CTRL"], [8, "ALT"], [1, "SHIFT"]].filter(([m]) => b.modmask & m).map(([, n]) => n);
         return [...mods, b.key].join(" + ");
     }
     function launch(e) {
         Visibility.closeAll();
-        Settings.recentApps = [e.id, ...Settings.recentApps.filter(id => id !== e.id)].slice(0, appView.columns);
+        Settings.recentApps = [e.id, ...Settings.recentApps.filter(id => id !== e.id)].slice(0, 7);
         // DesktopEntry.execute() does not honour Terminal=true.
         if (e.runInTerminal)
             Quickshell.execDetached(["kitty", ...e.command]);
@@ -172,9 +170,6 @@ Item {
         if (imageGrid) {
             if (carousel.currentIndex >= 0 && carousel.currentIndex < walls.length)
                 pickImage(walls[carousel.currentIndex]);
-        } else if (appGrid) {
-            if (appView.currentIndex >= 0 && appView.currentIndex < apps.length)
-                launch(apps[appView.currentIndex]);
         } else if (list.currentIndex >= 0 && list.currentIndex < items.length) {
             items[list.currentIndex].run();
         }
@@ -183,18 +178,13 @@ Item {
     // views update their models after this, and a filtered view otherwise
     // keeps its selection on the last row.
     onItemsChanged: Qt.callLater(() => list.currentIndex = 0)
-    onAppsChanged: Qt.callLater(() => appView.currentIndex = 0)
     onWallsChanged: Qt.callLater(() => carousel.currentIndex = 0)
 
     function reset() {
         search.text = "";
         list.currentIndex = 0;
-        appView.currentIndex = 0;
         carousel.currentIndex = 0;
         confirmWipe = false;
-        // Same symlink path after a wallpaper change: clear it so the image re-reads.
-        wallImg.source = "";
-        wallImg.source = `file://${home}/.cache/hypr/current_wallpaper`;
         if (imageGrid)
             wallProc.running = true;
         else if (mode === "clipboard")
@@ -228,11 +218,6 @@ Item {
     Process {
         id: clipProc
         command: ["cliphist", "list"]
-                if (Niri.active) {
-                    root.binds = text.split("\n").map(l => l.match(/^\s*(\S+).*hotkey-overlay-title="([^"]+)"/)).filter(m => m)
-                        .map(m => ({ description: m[2], combo: m[1].replace(/^Mod/, "SUPER").replace(/\+/g, " + ") }));
-                    return;
-                }
         stdout: StdioCollector {
             onStreamFinished: root.clipLines = text.split("\n").filter(s => s)
         }
@@ -243,6 +228,11 @@ Item {
         command: Niri.active ? ["grep", "hotkey-overlay-title", `${root.home}/.config/niri/config.kdl`] : ["hyprctl", "binds", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (Niri.active) {
+                    root.binds = text.split("\n").map(l => l.match(/^\s*(\S+).*hotkey-overlay-title="([^"]+)"/)).filter(m => m)
+                        .map(m => ({ description: m[2], combo: m[1].replace(/^Mod/, "SUPER").replace(/\+/g, " + ") }));
+                    return;
+                }
                 try {
                     root.binds = JSON.parse(text).filter(b => b.has_description && b.description);
                 } catch (e) {
@@ -261,52 +251,22 @@ Item {
         onLoaded: root.emojiLines = text().split("\n").filter(s => s.includes(" "))
     }
 
+    // Rises out of the bottom strip of the screen frame (search at the bottom, results above it)
+    // and sinks back into it.
     ClippingRectangle {
         id: panelRect
 
-        anchors.centerIn: parent
-        width: 1100
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.open ? root.height - height : root.height + root.fillet
+        width: root.imageGrid ? 1100 : 640
         height: content.implicitHeight + Style.padding * 2
-        // No visible toggle: content stays prepared so the first frame doesn't stall.
-        opacity: root.open ? 1 : 0
-        scale: root.open ? 1 : 0.92
-        color: Colors.alpha(Colors.surface, Style.panelAlpha)
+        color: Colors.surface // same as the frame it rises from
         radius: Style.radius
-        border.width: 1
-        border.color: Colors.surfaceContainerHighest
-        Behavior on opacity { Anim { duration: Style.animFast } }
-        Behavior on scale { Anim {} }
+        bottomLeftRadius: 0
+        bottomRightRadius: 0
+        Behavior on y { Anim {} }
+        Behavior on width { Anim {} }
         Behavior on height { Anim { duration: Style.animFast } }
-
-        // Background: the current wallpaper, blurred and dimmed under a surface tint.
-        // Sized to the tallest panel so it doesn't rescale while the height animates.
-        Image {
-            id: wallImg
-            width: parent.width
-            height: 860
-            anchors.centerIn: parent
-            sourceSize.width: 640 // blurred anyway
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: false
-            visible: false
-        }
-        MultiEffect {
-            anchors.fill: wallImg
-            source: wallImg
-            visible: wallImg.status === Image.Ready
-            blurEnabled: true
-            blur: 1.0
-            blurMax: 64
-            brightness: -0.15
-            saturation: 0.3
-            autoPaddingEnabled: false
-        }
-        Rectangle {
-            anchors.fill: parent
-            visible: wallImg.status === Image.Ready
-            color: Colors.alpha(Colors.surface, 1)
-        }
 
         ColumnLayout {
             id: content
@@ -315,182 +275,6 @@ Item {
             anchors.right: parent.right
             anchors.margins: Style.padding
             spacing: 16
-
-            // ---------- search ----------
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 58
-                radius: height / 2
-                color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 20
-                    anchors.rightMargin: 10
-                    spacing: 12
-
-                    Icon {
-                        text: root.current.icon
-                        color: Colors.primary
-                    }
-                    TextInput {
-                        id: search
-                        Layout.fillWidth: true
-                        color: Colors.text
-                        selectionColor: Colors.primary
-                        selectedTextColor: Colors.textOnPrimary
-                        font.family: Style.font
-                        font.pixelSize: 18
-                        clip: true
-                        Accessible.role: Accessible.EditableText
-                        Accessible.name: root.current.hint
-
-                        Keys.onPressed: e => {
-                            switch (e.key) {
-                            case Qt.Key_Escape:
-                                Visibility.closeAll();
-                                break;
-                            case Qt.Key_Return:
-                            case Qt.Key_Enter:
-                                root.activate();
-                                break;
-                            case Qt.Key_Down:
-                                if (root.appGrid)
-                                    appView.moveCurrentIndexDown();
-                                else if (!root.imageGrid)
-                                    list.incrementCurrentIndex();
-                                break;
-                            case Qt.Key_Up:
-                                if (root.appGrid)
-                                    appView.moveCurrentIndexUp();
-                                else if (!root.imageGrid)
-                                    list.decrementCurrentIndex();
-                                break;
-                            case Qt.Key_Left:
-                            case Qt.Key_Right:
-                                // Left/Right move the text cursor in the list modes.
-                                if (root.appGrid)
-                                    e.key === Qt.Key_Left ? appView.moveCurrentIndexLeft() : appView.moveCurrentIndexRight();
-                                else if (root.imageGrid)
-                                    e.key === Qt.Key_Left ? carousel.decrementCurrentIndex() : carousel.incrementCurrentIndex();
-                                else
-                                    return;
-                                break;
-                            default:
-                                return;
-                            }
-                            e.accepted = true;
-                        }
-
-                        StyledText {
-                            anchors.fill: parent
-                            visible: search.text === ""
-                            text: root.current.hint
-                            color: Colors.outline
-                            font.pixelSize: 18
-                        }
-                    }
-
-                    // Clear clipboard history: second click within 3 s confirms.
-                    Rectangle {
-                        visible: root.mode === "clipboard" && root.clipLines.length > 0
-                        implicitHeight: 40
-                        implicitWidth: wipeLabel.implicitWidth + 28
-                        radius: height / 2
-                        color: root.confirmWipe ? Colors.error : wipeMouse.containsMouse ? Colors.surfaceContainerHigh : "transparent"
-                        Behavior on color { CAnim {} }
-                        Accessible.role: Accessible.Button
-                        Accessible.name: "Clear clipboard history"
-                        StyledText {
-                            id: wipeLabel
-                            anchors.centerIn: parent
-                            text: root.confirmWipe ? "Click again to clear" : "Clear history"
-                            font.pixelSize: 13
-                            color: root.confirmWipe ? Colors.textOnError : Colors.textVariant
-                        }
-                        MouseArea {
-                            id: wipeMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (!root.confirmWipe) {
-                                    root.confirmWipe = true;
-                                    disarm.restart();
-                                    return;
-                                }
-                                root.confirmWipe = false;
-                                wipeProc.running = true;
-                            }
-                        }
-                        Timer {
-                            id: disarm
-                            interval: 3000
-                            onTriggered: root.confirmWipe = false
-                        }
-                    }
-                }
-            }
-
-            // ---------- apps: icon grid ----------
-            GridView {
-                id: appView
-                readonly property int columns: 7
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(4, Math.ceil(count / columns)) * cellHeight
-                visible: root.appGrid && count > 0
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                highlightMoveDuration: Style.animFast
-                cellWidth: width / columns
-                cellHeight: 140
-                model: ScriptModel {
-                    values: root.appGrid ? root.apps : []
-                }
-                highlight: Rectangle {
-                    radius: Style.radiusSmall
-                    color: Colors.surfaceContainerHigh
-                    border.width: 2
-                    border.color: Colors.primary
-                }
-                delegate: Item {
-                    id: tile
-                    required property var modelData
-                    required property int index
-                    width: appView.cellWidth
-                    height: appView.cellHeight
-                    Accessible.role: Accessible.ListItem
-                    Accessible.name: modelData.name
-
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        width: parent.width - 16
-                        spacing: 10
-                        IconImage {
-                            Layout.alignment: Qt.AlignHCenter
-                            implicitSize: 64
-                            source: Quickshell.iconPath(tile.modelData.icon, "application-x-executable")
-                            asynchronous: true
-                        }
-                        StyledText {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            text: tile.modelData.name
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                            textFormat: Text.PlainText
-                        }
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        // Only real mouse movement selects, not tiles sliding under a resting pointer.
-                        onPositionChanged: appView.currentIndex = tile.index
-                        onClicked: root.launch(tile.modelData)
-                    }
-                }
-            }
 
             // ---------- wallpapers / avatar: carousel ----------
             ColumnLayout {
@@ -575,7 +359,7 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         text: `${carousel.currentIndex + 1} of ${carousel.count}`
                         color: Colors.outline
-                        font.pixelSize: 13
+                        font.pixelSize: Style.px(13)
                     }
                 }
 
@@ -601,7 +385,7 @@ Item {
                             anchors.centerIn: parent
                             text: root.mode === "avatar" ? "↵  Set picture" : "↵  Apply"
                             color: Colors.textOnPrimary
-                            font.pixelSize: 14
+                            font.pixelSize: Style.px(14)
                         }
                         MouseArea {
                             id: applyMouse
@@ -625,7 +409,7 @@ Item {
                 id: list
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(count, 8) * 65
-                visible: !root.appGrid && !root.imageGrid && count > 0
+                visible: !root.imageGrid && count > 0
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 highlightMoveDuration: Style.animFast
@@ -665,13 +449,13 @@ Item {
                                 visible: row.modelData.glyph !== undefined
                                 text: row.modelData.glyph ?? ""
                                 color: Colors.primary
-                                font.pixelSize: 22
+                                font.pixelSize: Style.px(22)
                             }
                             Text {
                                 anchors.centerIn: parent
                                 visible: row.modelData.emoji !== undefined
                                 text: row.modelData.emoji ?? ""
-                                font.pixelSize: 28
+                                font.pixelSize: Style.px(28)
                             }
                         }
                         ColumnLayout {
@@ -688,7 +472,7 @@ Item {
                                 visible: text !== ""
                                 text: row.modelData.subtitle ?? ""
                                 color: Colors.textVariant
-                                font.pixelSize: 14
+                                font.pixelSize: Style.px(14)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -697,7 +481,7 @@ Item {
                             visible: text !== ""
                             text: row.modelData.hint ?? ""
                             color: Colors.textVariant
-                            font.pixelSize: 14
+                            font.pixelSize: Style.px(14)
                         }
                     }
                     MouseArea {
@@ -714,12 +498,136 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 8
                 Layout.bottomMargin: 8
-                visible: root.imageGrid ? carousel.count === 0 : root.appGrid ? appView.count === 0 : list.count === 0
+                visible: root.imageGrid ? carousel.count === 0 : list.count === 0
                 text: root.imageGrid && root.wallFiles.length === 0 ? (root.mode === "avatar" ? "No images in ~/Pictures" : "No images in ~/Pictures/Wallpapers")
                     : root.mode === "clipboard" && root.clipLines.length === 0 ? "Clipboard history is empty"
                     : "No results"
                 color: Colors.textVariant
             }
+
+            // ---------- search ----------
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 58
+                radius: height / 2
+                color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 20
+                    anchors.rightMargin: 10
+                    spacing: 12
+
+                    Icon {
+                        text: root.current.icon
+                        color: Colors.primary
+                    }
+                    TextInput {
+                        id: search
+                        Layout.fillWidth: true
+                        color: Colors.text
+                        selectionColor: Colors.primary
+                        selectedTextColor: Colors.textOnPrimary
+                        font.family: Style.font
+                        font.pixelSize: Style.px(18)
+                        clip: true
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: root.current.hint
+
+                        Keys.onPressed: e => {
+                            switch (e.key) {
+                            case Qt.Key_Escape:
+                                Visibility.closeAll();
+                                break;
+                            case Qt.Key_Return:
+                            case Qt.Key_Enter:
+                                root.activate();
+                                break;
+                            case Qt.Key_Down:
+                                if (!root.imageGrid)
+                                    list.incrementCurrentIndex();
+                                break;
+                            case Qt.Key_Up:
+                                if (!root.imageGrid)
+                                    list.decrementCurrentIndex();
+                                break;
+                            case Qt.Key_Left:
+                            case Qt.Key_Right:
+                                // Left/Right move the text cursor in the list modes.
+                                if (root.imageGrid)
+                                    e.key === Qt.Key_Left ? carousel.decrementCurrentIndex() : carousel.incrementCurrentIndex();
+                                else
+                                    return;
+                                break;
+                            default:
+                                return;
+                            }
+                            e.accepted = true;
+                        }
+
+                        StyledText {
+                            anchors.fill: parent
+                            visible: search.text === ""
+                            text: root.current.hint
+                            color: Colors.outline
+                            font.pixelSize: Style.px(18)
+                        }
+                    }
+
+                    // Clear clipboard history: second click within 3 s confirms.
+                    Rectangle {
+                        visible: root.mode === "clipboard" && root.clipLines.length > 0
+                        implicitHeight: 40
+                        implicitWidth: wipeLabel.implicitWidth + 28
+                        radius: height / 2
+                        color: root.confirmWipe ? Colors.error : wipeMouse.containsMouse ? Colors.surfaceContainerHigh : "transparent"
+                        Behavior on color { CAnim {} }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Clear clipboard history"
+                        StyledText {
+                            id: wipeLabel
+                            anchors.centerIn: parent
+                            text: root.confirmWipe ? "Click again to clear" : "Clear history"
+                            font.pixelSize: Style.px(13)
+                            color: root.confirmWipe ? Colors.textOnError : Colors.textVariant
+                        }
+                        MouseArea {
+                            id: wipeMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (!root.confirmWipe) {
+                                    root.confirmWipe = true;
+                                    disarm.restart();
+                                    return;
+                                }
+                                root.confirmWipe = false;
+                                wipeProc.running = true;
+                            }
+                        }
+                        Timer {
+                            id: disarm
+                            interval: 3000
+                            onTriggered: root.confirmWipe = false
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    // Concave fillets where the panel meets the bottom strip.
+    InvertedCorner {
+        size: root.fillet
+        x: panelRect.x - root.fillet
+        y: panelRect.y + panelRect.height - root.fillet
+        rotation: 180
+    }
+    InvertedCorner {
+        size: root.fillet
+        x: panelRect.x + panelRect.width
+        y: panelRect.y + panelRect.height - root.fillet
+        rotation: 270
     }
 }

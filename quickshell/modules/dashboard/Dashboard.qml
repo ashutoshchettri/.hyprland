@@ -5,9 +5,10 @@ import Quickshell
 import Quickshell.Widgets
 import qs.services
 import qs.components
+import qs.modules.sysmon
 
-// Opened from the island.
-// Top left: greeting, a large clock, the date and a weather card.
+// Opened from the Arch logo, with two tabs: Overview and System (the monitor).
+// Overview, top left: greeting, a large clock, the date and a weather card.
 // Top right: the month calendar.
 // Bottom, only while a player exists: an edge-to-edge strip with the blurred
 // album art, the visualizer, the track, seek bar and controls. With nothing
@@ -17,6 +18,7 @@ DropPanel {
 
     readonly property var player: Players.active
     readonly property bool media: player !== null
+    readonly property bool system: Visibility.dashTab === "system"
 
     padding: 0
     onOpenChanged: if (open) {
@@ -31,13 +33,56 @@ DropPanel {
 
     ClippingRectangle {
         implicitWidth: 900
-        implicitHeight: top.implicitHeight + 56 + (root.media ? strip.height : 0)
+        implicitHeight: tabs.y + tabs.height + 56 + (root.system ? sys.implicitHeight : top.implicitHeight + (root.media ? strip.height : 0))
         radius: Style.radius
         color: "transparent"
 
+        Row {
+            id: tabs
+            x: 28
+            y: 20
+            spacing: 8
+            Repeater {
+                model: [{ id: "overview", label: "Overview" }, { id: "system", label: "System" }]
+                delegate: Rectangle {
+                    id: tab
+                    required property var modelData
+                    readonly property bool on: Visibility.dashTab === modelData.id
+                    implicitWidth: tabLabel.implicitWidth + 32
+                    implicitHeight: 36
+                    radius: height / 2
+                    color: on ? Colors.secondaryContainer : "transparent"
+                    Behavior on color { CAnim {} }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: modelData.label
+                    StyledText {
+                        id: tabLabel
+                        anchors.centerIn: parent
+                        text: tab.modelData.label
+                        color: tab.on ? Colors.text : Colors.textVariant
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Visibility.dashTab = tab.modelData.id
+                    }
+                }
+            }
+        }
+
+        SysMonitor {
+            id: sys
+            visible: root.system
+            anchors.top: tabs.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: 28
+        }
+
         RowLayout {
             id: top
-            anchors.top: parent.top
+            visible: !root.system
+            anchors.top: tabs.bottom
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: 28
@@ -53,7 +98,7 @@ DropPanel {
                     readonly property int hour: clock.date.getHours()
                     text: hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
                     color: Colors.textVariant
-                    font.pixelSize: 16
+                    font.pixelSize: Style.px(16)
                 }
                 RowLayout {
                     spacing: 10
@@ -62,7 +107,7 @@ DropPanel {
                         readonly property var parts: Qt.formatDateTime(clock.date, "hh mm AP").split(" ")
                         text: `${parts[0]}:<font color="${Colors.primary}">${parts[1]}</font>`
                         textFormat: Text.StyledText
-                        font.pixelSize: 104
+                        font.pixelSize: Style.px(104)
                         font.letterSpacing: -5
                     }
                     StyledText {
@@ -70,13 +115,13 @@ DropPanel {
                         Layout.bottomMargin: 22
                         text: Qt.formatDateTime(clock.date, "AP")
                         color: Colors.primary
-                        font.pixelSize: 22
+                        font.pixelSize: Style.px(22)
                     }
                 }
                 StyledText {
                     Layout.topMargin: -8
                     text: Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
-                    font.pixelSize: 18
+                    font.pixelSize: Style.px(18)
                 }
 
                 Item { Layout.fillHeight: true; Layout.minimumHeight: 20 }
@@ -98,18 +143,18 @@ DropPanel {
                             readonly property int hour: clock.date.getHours()
                             text: Weather.icon(Weather.code, hour < 6 || hour >= 18)
                             color: Colors.primary
-                            font.pixelSize: 44
+                            font.pixelSize: Style.px(44)
                         }
                         ColumnLayout {
                             spacing: 0
                             StyledText {
                                 text: `${Weather.temp}°`
-                                font.pixelSize: 32
+                                font.pixelSize: Style.px(32)
                             }
                             StyledText {
                                 text: Weather.desc
                                 color: Colors.textVariant
-                                font.pixelSize: 14
+                                font.pixelSize: Style.px(14)
                             }
                         }
                         Item { Layout.fillWidth: true }
@@ -118,13 +163,13 @@ DropPanel {
                             StyledText {
                                 Layout.alignment: Qt.AlignRight
                                 text: `↑ ${Weather.high}°  ↓ ${Weather.low}°`
-                                font.pixelSize: 14
+                                font.pixelSize: Style.px(14)
                             }
                             StyledText {
                                 Layout.alignment: Qt.AlignRight
                                 text: `󰖎 ${Weather.humidity}%  󰖝 ${Weather.wind} km/h`
                                 color: Colors.textVariant
-                                font.pixelSize: 13
+                                font.pixelSize: Style.px(13)
                             }
                         }
                     }
@@ -158,7 +203,7 @@ DropPanel {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 176
-            visible: root.media
+            visible: root.media && !root.system
 
             Image {
                 id: art
@@ -181,7 +226,7 @@ DropPanel {
             }
             Rectangle {
                 anchors.fill: parent
-                color: art.status === Image.Ready ? Qt.rgba(0, 0, 0, 0.45) : Colors.alpha(Colors.primaryContainer, 0.7)
+                color: art.status === Image.Ready ? Qt.rgba(0, 0, 0, 0.45) : Colors.surfaceContainer
             }
             RowLayout {
                 anchors.fill: parent
@@ -206,7 +251,7 @@ DropPanel {
                         anchors.centerIn: parent
                         visible: art.status !== Image.Ready
                         text: "󰝚"
-                        font.pixelSize: 44
+                        font.pixelSize: Style.px(44)
                         color: Qt.rgba(1, 1, 1, 0.6)
                     }
                 }
@@ -217,13 +262,13 @@ DropPanel {
                     StyledText {
                         text: `NOW PLAYING  ·  ${root.player?.identity ?? ""}`
                         color: Qt.rgba(1, 1, 1, 0.7)
-                        font.pixelSize: 12
+                        font.pixelSize: Style.px(12)
                     }
                     StyledText {
                         Layout.fillWidth: true
                         text: root.player?.trackTitle || "Unknown title"
                         color: "white"
-                        font.pixelSize: 22
+                        font.pixelSize: Style.px(22)
                         elide: Text.ElideRight
                     }
                     StyledText {

@@ -5,8 +5,8 @@ import Quickshell.Services.UPower
 import qs.services
 import qs.components
 
-// Opened from the Arch logo: CPU, memory, disk, network and top processes.
-DropPanel {
+// The dashboard's System tab: CPU, memory, disk, network and top processes.
+ColumnLayout {
     id: root
 
     function gib(b) {
@@ -44,7 +44,7 @@ DropPanel {
             StyledText {
                 text: stat.value
                 color: Colors.textVariant
-                font.pixelSize: 15
+                font.pixelSize: Style.px(15)
             }
         }
         Rectangle {
@@ -62,7 +62,6 @@ DropPanel {
         }
     }
 
-    origin: Item.TopLeft
     spacing: 14
 
     RowLayout {
@@ -70,19 +69,19 @@ DropPanel {
         spacing: 12
         Icon {
             text: ""
-            font.pixelSize: 32
+            font.pixelSize: Style.px(32)
             color: Colors.primary
         }
         ColumnLayout {
             spacing: 0
             StyledText {
                 text: "System"
-                font.pixelSize: 20
+                font.pixelSize: Style.px(20)
             }
             StyledText {
                 text: `Up ${root.since(SysStats.uptime)}`
                 color: Colors.textVariant
-                font.pixelSize: 14
+                font.pixelSize: Style.px(14)
             }
         }
         Item { Layout.fillWidth: true }
@@ -152,7 +151,7 @@ DropPanel {
         StyledText {
             text: `󰇚 ${root.rate(SysStats.rxRate)}   󰕒 ${root.rate(SysStats.txRate)}`
             color: Colors.textVariant
-            font.pixelSize: 15
+            font.pixelSize: Style.px(15)
         }
     }
 
@@ -173,21 +172,21 @@ DropPanel {
                 StyledText {
                     Layout.fillWidth: true
                     text: "Top processes"
-                    font.pixelSize: 14
+                    font.pixelSize: Style.px(14)
                     color: Colors.textVariant
                 }
                 StyledText {
                     Layout.preferredWidth: 62
                     horizontalAlignment: Text.AlignRight
                     text: "CPU"
-                    font.pixelSize: 14
+                    font.pixelSize: Style.px(14)
                     color: Colors.textVariant
                 }
                 StyledText {
                     Layout.preferredWidth: 62
                     horizontalAlignment: Text.AlignRight
                     text: "MEM"
-                    font.pixelSize: 14
+                    font.pixelSize: Style.px(14)
                     color: Colors.textVariant
                 }
             }
@@ -200,19 +199,19 @@ DropPanel {
                         Layout.fillWidth: true
                         text: parent.modelData.name
                         elide: Text.ElideRight
-                        font.pixelSize: 15
+                        font.pixelSize: Style.px(15)
                     }
                     StyledText {
                         Layout.preferredWidth: 62
                         horizontalAlignment: Text.AlignRight
                         text: parent.modelData.cpu.toFixed(1) + "%"
-                        font.pixelSize: 15
+                        font.pixelSize: Style.px(15)
                     }
                     StyledText {
                         Layout.preferredWidth: 62
                         horizontalAlignment: Text.AlignRight
                         text: parent.modelData.mem.toFixed(1) + "%"
-                        font.pixelSize: 15
+                        font.pixelSize: Style.px(15)
                     }
                 }
             }

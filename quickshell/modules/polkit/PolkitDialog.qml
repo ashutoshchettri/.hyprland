@@ -72,7 +72,7 @@ Scope {
                             anchors.centerIn: parent
                             visible: !(root.flow?.iconName && Quickshell.iconPath(root.flow.iconName, true))
                             text: "󰒃"
-                            font.pixelSize: 26
+                            font.pixelSize: Style.px(26)
                             color: Colors.textOnPrimaryContainer
                         }
                     }
@@ -81,14 +81,14 @@ Scope {
                         spacing: 2
                         StyledText {
                             text: "Authentication required"
-                            font.pixelSize: 18
+                            font.pixelSize: Style.px(18)
                         }
                         StyledText {
                             Layout.fillWidth: true
                             text: root.flow?.message ?? ""
                             textFormat: Text.PlainText
                             color: Colors.textVariant
-                            font.pixelSize: 13
+                            font.pixelSize: Style.px(13)
                             wrapMode: Text.Wrap
                         }
                     }
@@ -98,7 +98,7 @@ Scope {
                     visible: text !== ""
                     text: root.flow?.selectedIdentity ? `Authenticating as ${root.flow.selectedIdentity.displayName ?? root.flow.selectedIdentity}` : ""
                     color: Colors.textVariant
-                    font.pixelSize: 13
+                    font.pixelSize: Style.px(13)
                 }
 
                 Rectangle {
@@ -119,7 +119,7 @@ Scope {
                         passwordCharacter: "●"
                         color: Colors.text
                         font.family: Style.font
-                        font.pixelSize: 16
+                        font.pixelSize: Style.px(16)
                         clip: true
                         enabled: root.flow?.isResponseRequired ?? false
                         Accessible.role: Accessible.EditableText
@@ -142,7 +142,7 @@ Scope {
                     text: root.flow?.supplementaryMessage ?? ""
                     textFormat: Text.PlainText
                     color: root.flow?.supplementaryIsError ? Colors.error : Colors.textVariant
-                    font.pixelSize: 13
+                    font.pixelSize: Style.px(13)
                     wrapMode: Text.Wrap
                 }
 

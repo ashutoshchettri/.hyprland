@@ -67,19 +67,19 @@ WlSessionLockSurface {
 
         Icon {
             text: Weather.icon(Weather.code, root.hour < 6 || root.hour >= 18)
-            font.pixelSize: 64
+            font.pixelSize: Style.px(64)
             color: Colors.primary
         }
         ColumnLayout {
             spacing: 0
             StyledText {
                 text: `${Weather.temp}°  ${Weather.desc}`
-                font.pixelSize: 28
+                font.pixelSize: Style.px(28)
             }
             StyledText {
                 text: `󰍎 ${Weather.area}  ·  ↑ ${Weather.high}°  ↓ ${Weather.low}°`
                 color: Colors.textVariant
-                font.pixelSize: 15
+                font.pixelSize: Style.px(15)
             }
         }
     }
@@ -95,20 +95,20 @@ WlSessionLockSurface {
             readonly property var dev: Networking.devices.values.find(d => d.connected) ?? null
             text: !dev ? "󰖪" : dev.type === DeviceType.Wired ? "󰈀" : "󰤨"
             color: Colors.text
-            font.pixelSize: 18
+            font.pixelSize: Style.px(18)
         }
         StyledText {
             visible: Bluetooth.defaultAdapter?.enabled ?? false
             text: Bluetooth.devices.values.some(d => d.connected) ? "󰂱" : "󰂯"
             color: Colors.text
-            font.pixelSize: 18
+            font.pixelSize: Style.px(18)
         }
         StyledText {
             readonly property var bat: UPower.displayDevice
             visible: bat?.isLaptopBattery ?? false
             text: `${bat?.state === UPowerDeviceState.Charging ? "󰂄" : "󰁹"}  ${Math.round((bat?.percentage ?? 0) * 100)}%`
             color: Colors.text
-            font.pixelSize: 16
+            font.pixelSize: Style.px(16)
         }
     }
 
@@ -122,23 +122,23 @@ WlSessionLockSurface {
             Layout.alignment: Qt.AlignHCenter
             text: `${root.hour < 5 ? "Good night" : root.hour < 12 ? "Good morning" : root.hour < 18 ? "Good afternoon" : "Good evening"}, ${Profile.name}`
             color: Colors.textVariant
-            font.pixelSize: 22
+            font.pixelSize: Style.px(22)
         }
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 0
             StyledText {
                 text: root.time[0]
-                font.pixelSize: 220
+                font.pixelSize: Style.px(220)
             }
             StyledText {
                 text: ":"
-                font.pixelSize: 220
+                font.pixelSize: Style.px(220)
                 color: Colors.alpha(Colors.text, 0.5)
             }
             StyledText {
                 text: root.time[1]
-                font.pixelSize: 220
+                font.pixelSize: Style.px(220)
                 color: Colors.primary
             }
             StyledText {
@@ -146,7 +146,7 @@ WlSessionLockSurface {
                 Layout.bottomMargin: 46
                 Layout.leftMargin: 14
                 text: root.time[2] ?? ""
-                font.pixelSize: 34
+                font.pixelSize: Style.px(34)
                 color: Colors.primary
             }
         }
@@ -154,7 +154,7 @@ WlSessionLockSurface {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: -12
             text: Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
-            font.pixelSize: 26
+            font.pixelSize: Style.px(26)
             color: Colors.text
         }
     }
@@ -185,7 +185,7 @@ WlSessionLockSurface {
                 anchors.centerIn: parent
                 visible: art.status !== Image.Ready
                 text: "󰝚"
-                font.pixelSize: 34
+                font.pixelSize: Style.px(34)
                 color: Colors.outline
             }
         }
@@ -195,7 +195,7 @@ WlSessionLockSurface {
             StyledText {
                 Layout.fillWidth: true
                 text: Players.active?.trackTitle || "Unknown title"
-                font.pixelSize: 20
+                font.pixelSize: Style.px(20)
                 elide: Text.ElideRight
             }
             StyledText {
@@ -266,7 +266,7 @@ WlSessionLockSurface {
                     anchors.centerIn: parent
                     visible: face.status !== Image.Ready
                     text: "󰀄"
-                    font.pixelSize: 34
+                    font.pixelSize: Style.px(34)
                     color: Colors.textOnPrimaryContainer
                 }
             }
@@ -274,12 +274,12 @@ WlSessionLockSurface {
                 spacing: 0
                 StyledText {
                     text: Profile.name
-                    font.pixelSize: 22
+                    font.pixelSize: Style.px(22)
                 }
                 StyledText {
                     text: "Locked"
                     color: Colors.textVariant
-                    font.pixelSize: 14
+                    font.pixelSize: Style.px(14)
                 }
             }
         }
@@ -311,7 +311,7 @@ WlSessionLockSurface {
                     passwordCharacter: "●"
                     color: Colors.text
                     font.family: Style.font
-                    font.pixelSize: 18
+                    font.pixelSize: Style.px(18)
                     clip: true
                     enabled: !Lock.busy
                     Accessible.role: Accessible.EditableText
@@ -329,7 +329,7 @@ WlSessionLockSurface {
                         visible: input.text === ""
                         text: Lock.error !== "" ? `${Lock.error}${Lock.attempts > 0 ? `  ·  ${Lock.attempts} failed` : ""}` : Lock.busy ? "Checking…" : Lock.phoneWaiting ? "Approve on your phone…" : "Enter password"
                         color: Lock.error !== "" ? Colors.error : Colors.outline
-                        font.pixelSize: 16
+                        font.pixelSize: Style.px(16)
                     }
                 }
                 Icon {
@@ -356,7 +356,7 @@ WlSessionLockSurface {
             visible: Lock.capsLock
             text: "󰘲  Caps Lock is on"
             color: Colors.tertiary
-            font.pixelSize: 14
+            font.pixelSize: Style.px(14)
         }
     }
 }

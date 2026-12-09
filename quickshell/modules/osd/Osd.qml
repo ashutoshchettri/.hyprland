@@ -90,7 +90,7 @@ Item {
                 Layout.topMargin: 14
                 Layout.alignment: Qt.AlignHCenter
                 text: Math.round(root.value * 100)
-                font.pixelSize: 15
+                font.pixelSize: Style.px(15)
             }
             Rectangle {
                 Layout.fillHeight: true

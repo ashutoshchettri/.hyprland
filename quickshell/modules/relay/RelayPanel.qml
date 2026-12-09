@@ -78,7 +78,7 @@ DropPanel {
             Icon {
                 anchors.centerIn: parent
                 text: Relay.connected ? "󰄜" : "󱇱"
-                font.pixelSize: 26
+                font.pixelSize: Style.px(26)
                 color: Relay.connected ? Colors.textOnPrimaryContainer : Colors.outline
             }
         }
@@ -88,7 +88,7 @@ DropPanel {
             StyledText {
                 Layout.fillWidth: true
                 text: Relay.paired ? Relay.phone.name : "No phone paired"
-                font.pixelSize: 18
+                font.pixelSize: Style.px(18)
                 elide: Text.ElideRight
             }
             StyledText {
@@ -98,7 +98,7 @@ DropPanel {
                     : !Relay.connected ? "Not on this network"
                     : Relay.battery >= 0 ? `Connected  ·  ${Relay.charging ? "󰂄" : "󰁹"} ${Relay.battery}%` : "Connected"
                 color: Relay.connected ? Colors.primary : Colors.textVariant
-                font.pixelSize: 14
+                font.pixelSize: Style.px(14)
                 elide: Text.ElideRight
             }
         }
@@ -140,7 +140,7 @@ DropPanel {
                         anchors.centerIn: parent
                         visible: cover.status !== Image.Ready
                         text: "󰝚"
-                        font.pixelSize: 26
+                        font.pixelSize: Style.px(26)
                         color: Colors.outline
                     }
                 }
@@ -151,7 +151,7 @@ DropPanel {
                         Layout.fillWidth: true
                         text: media.player?.identity ?? ""
                         color: Colors.textVariant
-                        font.pixelSize: 12
+                        font.pixelSize: Style.px(12)
                         elide: Text.ElideRight
                     }
                     StyledText {
@@ -164,7 +164,7 @@ DropPanel {
                         text: media.player?.trackArtist ?? ""
                         visible: text !== ""
                         color: Colors.textVariant
-                        font.pixelSize: 13
+                        font.pixelSize: Style.px(13)
                         elide: Text.ElideRight
                     }
                 }
@@ -223,14 +223,14 @@ DropPanel {
                 Layout.alignment: Qt.AlignHCenter
                 text: Relay.pairing ? `${Relay.pairing.code.slice(0, 3)} ${Relay.pairing.code.slice(3)}` : ""
                 color: Colors.primary
-                font.pixelSize: 34
+                font.pixelSize: Style.px(34)
                 font.family: "monospace"
             }
             StyledText {
                 Layout.fillWidth: true
                 text: "Pair only if the phone shows the same code."
                 color: Colors.textVariant
-                font.pixelSize: 13
+                font.pixelSize: Style.px(13)
                 wrapMode: Text.WordWrap
             }
             RowLayout {
@@ -274,7 +274,7 @@ DropPanel {
                 Layout.fillWidth: true
                 text: Relay.terminal ? "The phone can open a shell here (fingerprint required)" : "Off: the phone can't open a shell"
                 color: Colors.textVariant
-                font.pixelSize: 13
+                font.pixelSize: Style.px(13)
                 wrapMode: Text.WordWrap
             }
         }
@@ -290,7 +290,7 @@ DropPanel {
         visible: Relay.connected
         text: "Copying here also copies on the phone. Files from the phone go to ~/Downloads."
         color: Colors.outline
-        font.pixelSize: 12
+        font.pixelSize: Style.px(12)
         wrapMode: Text.WordWrap
     }
 }

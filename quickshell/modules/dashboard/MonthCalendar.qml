@@ -34,12 +34,12 @@ ColumnLayout {
             spacing: 0
             StyledText {
                 text: grid.locale.standaloneMonthName(root.month)
-                font.pixelSize: 22
+                font.pixelSize: Style.px(22)
             }
             StyledText {
                 text: root.year
                 color: Colors.textVariant
-                font.pixelSize: 14
+                font.pixelSize: Style.px(14)
             }
         }
         Item { Layout.fillWidth: true }
@@ -75,7 +75,7 @@ ColumnLayout {
             text: shortName.slice(0, 2)
             horizontalAlignment: Text.AlignHCenter
             color: day === Qt.Saturday || day === Qt.Sunday ? Colors.outline : Colors.textVariant
-            font.pixelSize: 13
+            font.pixelSize: Style.px(13)
         }
     }
 
@@ -105,7 +105,7 @@ ColumnLayout {
             StyledText {
                 anchors.centerIn: parent
                 text: cell.model.day
-                font.pixelSize: 15
+                font.pixelSize: Style.px(15)
                 color: cell.model.today ? Colors.textOnPrimary
                     : !cell.inMonth ? Colors.alpha(Colors.outline, 0.45)
                     : cell.weekend ? Colors.textVariant : Colors.text

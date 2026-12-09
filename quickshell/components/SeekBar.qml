@@ -54,13 +54,13 @@ ColumnLayout {
         StyledText {
             text: root.fmt(seek.pressed ? track.frac * root.player.length : root.player?.position ?? 0)
             color: root.dim
-            font.pixelSize: 13
+            font.pixelSize: Style.px(13)
         }
         Item { Layout.fillWidth: true }
         StyledText {
             text: root.fmt(root.player?.length ?? 0)
             color: root.dim
-            font.pixelSize: 13
+            font.pixelSize: Style.px(13)
         }
     }
 }

@@ -50,12 +50,12 @@ DropPanel {
             Layout.preferredWidth: 28 // fixed slot: the font's glyphs have different widths
             text: root.icon
             color: Colors.primary
-            font.pixelSize: 22
+            font.pixelSize: Style.px(22)
         }
         StyledText {
             Layout.fillWidth: true
             text: root.title
-            font.pixelSize: 18
+            font.pixelSize: Style.px(18)
         }
     }
 
@@ -84,7 +84,7 @@ DropPanel {
                     Layout.preferredWidth: 28
                     text: item.modelData.icon
                     color: item.active ? Colors.primary : Colors.text
-                    font.pixelSize: 20
+                    font.pixelSize: Style.px(20)
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -98,13 +98,13 @@ DropPanel {
                         visible: text !== ""
                         text: item.modelData.subtitle ?? ""
                         color: Colors.textVariant
-                        font.pixelSize: 13
+                        font.pixelSize: Style.px(13)
                     }
                 }
                 StyledText {
                     text: item.index + 1
                     color: Colors.outline
-                    font.pixelSize: 13
+                    font.pixelSize: Style.px(13)
                 }
             }
             MouseArea {

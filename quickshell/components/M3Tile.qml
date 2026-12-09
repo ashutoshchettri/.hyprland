@@ -43,7 +43,7 @@ Rectangle {
         spacing: 14
         Icon {
             text: root.icon
-            font.pixelSize: 24
+            font.pixelSize: Style.px(24)
             color: root.on ? Colors.textOnPrimary : Colors.textVariant
         }
         ColumnLayout {

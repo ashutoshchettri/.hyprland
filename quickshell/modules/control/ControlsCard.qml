@@ -24,7 +24,7 @@ Card {
         spacing: 10
         StyledText {
             id: label
-            font.pixelSize: 12
+            font.pixelSize: Style.px(12)
             color: Colors.textVariant
         }
         Rectangle {
@@ -72,7 +72,7 @@ Card {
             StyledText {
                 visible: meter.caption !== ""
                 text: meter.caption
-                font.pixelSize: 11
+                font.pixelSize: Style.px(11)
                 color: Colors.textVariant
             }
             Item {
@@ -112,7 +112,7 @@ Card {
             Layout.preferredWidth: 38
             horizontalAlignment: Text.AlignRight
             text: `${Math.round(meter.value * 100)}%`
-            font.pixelSize: 12
+            font.pixelSize: Style.px(12)
         }
     }
 
@@ -151,14 +151,14 @@ Card {
                 StyledText {
                     Layout.fillWidth: true
                     text: sw.label
-                    font.pixelSize: 14
+                    font.pixelSize: Style.px(14)
                     elide: Text.ElideRight
                 }
                 StyledText {
                     Layout.fillWidth: true
                     visible: sw.status !== ""
                     text: sw.status
-                    font.pixelSize: 11
+                    font.pixelSize: Style.px(11)
                     color: Colors.textVariant
                     elide: Text.ElideRight
                 }
@@ -352,12 +352,12 @@ Card {
                         spacing: 6
                         Icon {
                             text: stop.modelData.icon
-                            font.pixelSize: 15
+                            font.pixelSize: Style.px(15)
                             color: stop.active ? Colors.textOnPrimary : Colors.textVariant
                         }
                         StyledText {
                             text: stop.modelData.label
-                            font.pixelSize: 13
+                            font.pixelSize: Style.px(13)
                             color: stop.active ? Colors.textOnPrimary : Colors.text
                         }
                     }
@@ -409,12 +409,12 @@ Card {
                     spacing: 6
                     Icon {
                         text: /bluez|bluetooth/i.test(chip.modelData.name) ? "󰋋" : "󰓃"
-                        font.pixelSize: 14
+                        font.pixelSize: Style.px(14)
                         color: chip.active ? Colors.primary : Colors.textVariant
                     }
                     StyledText {
                         text: chip.modelData.nickname || chip.modelData.description
-                        font.pixelSize: 13
+                        font.pixelSize: Style.px(13)
                     }
                 }
                 MouseArea {

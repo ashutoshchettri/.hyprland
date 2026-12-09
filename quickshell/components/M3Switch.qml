@@ -39,7 +39,7 @@ Rectangle {
             anchors.centerIn: parent
             visible: root.checked
             text: "󰄬"
-            font.pixelSize: 14
+            font.pixelSize: Style.px(14)
             color: Colors.primary
         }
     }

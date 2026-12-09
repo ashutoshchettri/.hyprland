@@ -60,12 +60,12 @@ DropPanel {
         Icon {
             text: Networking.wifiEnabled ? "󰤨" : "󰤭"
             color: Colors.primary
-            font.pixelSize: 22
+            font.pixelSize: Style.px(22)
         }
         StyledText {
             Layout.fillWidth: true
             text: "Wi-Fi"
-            font.pixelSize: 20
+            font.pixelSize: Style.px(20)
         }
         // On/off switch
         Rectangle {
@@ -185,14 +185,14 @@ DropPanel {
                         // rows that resize after layout leave the list scrolled past them.
                         StyledText {
                             text: row.busy ? "Connecting…" : row.modelData.connected ? "Connected" : row.modelData.known ? "Saved" : ""
-                            font.pixelSize: 14
+                            font.pixelSize: Style.px(14)
                             color: Colors.textVariant
                         }
                     }
                     Icon {
                         visible: row.modelData.security !== WifiSecurityType.Open
                         text: "󰌾"
-                        font.pixelSize: 15
+                        font.pixelSize: Style.px(15)
                         color: Colors.textVariant
                     }
                     IconButton {
@@ -227,7 +227,7 @@ DropPanel {
                             echoMode: TextInput.Password
                             color: Colors.text
                             font.family: Style.font
-                            font.pixelSize: 16
+                            font.pixelSize: Style.px(16)
                             clip: true
                             Accessible.role: Accessible.EditableText
                             Accessible.name: `Password for ${row.modelData.name}`
@@ -280,7 +280,7 @@ DropPanel {
             spacing: 8
             Icon {
                 text: "󰒓"
-                font.pixelSize: 16
+                font.pixelSize: Style.px(16)
                 color: Colors.textVariant
             }
             StyledText {

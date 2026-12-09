@@ -9,7 +9,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    property string current: "" // "" or a drawer name: launcher, dashboard, notifications, control, network, bluetooth, relay, power, sysmon, screenshot, edit, overview
+    property string current: "" // "" or a drawer name: launcher, dashboard, notifications, control, network, bluetooth, relay, power, screenshot, edit, overview
     readonly property bool launcher: current === "launcher"
     readonly property bool dashboard: current === "dashboard"
     readonly property bool notifications: current === "notifications"
@@ -18,7 +18,7 @@ Singleton {
     readonly property bool bluetooth: current === "bluetooth"
     readonly property bool relay: current === "relay"
     readonly property bool power: current === "power"
-    readonly property bool sysmon: current === "sysmon"
+    property string dashTab: "overview" // overview | system: which tab the dashboard shows
 
     property bool settingsOpen: false // the Settings window, separate from the drawers
     property double settingsClearedAt: 0 // when a click outside closed it
@@ -91,12 +91,6 @@ Singleton {
         target: "power"
         function toggle(): void {
             root.toggle("power");
-        }
-    }
-    IpcHandler {
-        target: "sysmon"
-        function toggle(): void {
-            root.toggle("sysmon");
         }
     }
     IpcHandler {
