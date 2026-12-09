@@ -49,7 +49,6 @@ RowLayout {
                 anchors.centerIn: parent
                 text: cell.wsId
                 font.pixelSize: 13
-                font.weight: cell.isActive || cell.ws ? Font.Bold : Font.Normal
                 color: cell.isActive ? Colors.surface : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? Colors.text : Colors.alpha(root.muted, 0.8))
             }
             HoverHandler {

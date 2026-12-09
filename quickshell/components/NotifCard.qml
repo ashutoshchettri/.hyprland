@@ -97,7 +97,6 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.rightMargin: root.showApp ? 0 : 32 // clear of the corner dismiss button
                 text: root.n?.summary ?? ""
-                font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight

@@ -78,7 +78,6 @@ DropPanel {
             StyledText {
                 text: "System"
                 font.pixelSize: 20
-                font.weight: Font.Bold
             }
             StyledText {
                 text: `Up ${root.since(SysStats.uptime)}`

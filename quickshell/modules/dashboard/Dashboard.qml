@@ -63,7 +63,6 @@ DropPanel {
                         text: `${parts[0]}:<font color="${Colors.primary}">${parts[1]}</font>`
                         textFormat: Text.StyledText
                         font.pixelSize: 104
-                        font.weight: Font.ExtraBold
                         font.letterSpacing: -5
                     }
                     StyledText {
@@ -72,7 +71,6 @@ DropPanel {
                         text: Qt.formatDateTime(clock.date, "AP")
                         color: Colors.primary
                         font.pixelSize: 22
-                        font.weight: Font.Bold
                     }
                 }
                 StyledText {
@@ -107,7 +105,6 @@ DropPanel {
                             StyledText {
                                 text: `${Weather.temp}°`
                                 font.pixelSize: 32
-                                font.weight: Font.Bold
                             }
                             StyledText {
                                 text: Weather.desc
@@ -227,7 +224,6 @@ DropPanel {
                         text: root.player?.trackTitle || "Unknown title"
                         color: "white"
                         font.pixelSize: 22
-                        font.weight: Font.Bold
                         elide: Text.ElideRight
                     }
                     StyledText {

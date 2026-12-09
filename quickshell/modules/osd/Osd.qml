@@ -91,7 +91,6 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 text: Math.round(root.value * 100)
                 font.pixelSize: 15
-                font.weight: Font.DemiBold
             }
             Rectangle {
                 Layout.fillHeight: true

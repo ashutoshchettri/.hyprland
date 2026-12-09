@@ -35,7 +35,6 @@ ColumnLayout {
             StyledText {
                 text: grid.locale.standaloneMonthName(root.month)
                 font.pixelSize: 22
-                font.weight: Font.Bold
             }
             StyledText {
                 text: root.year
@@ -77,7 +76,6 @@ ColumnLayout {
             horizontalAlignment: Text.AlignHCenter
             color: day === Qt.Saturday || day === Qt.Sunday ? Colors.outline : Colors.textVariant
             font.pixelSize: 13
-            font.weight: Font.DemiBold
         }
     }
 
@@ -108,7 +106,6 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: cell.model.day
                 font.pixelSize: 15
-                font.weight: cell.model.today ? Font.Bold : Font.Normal
                 color: cell.model.today ? Colors.textOnPrimary
                     : !cell.inMonth ? Colors.alpha(Colors.outline, 0.45)
                     : cell.weekend ? Colors.textVariant : Colors.text

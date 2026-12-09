@@ -54,7 +54,6 @@ DropPanel {
             anchors.centerIn: parent
             text: btn.label
             color: btn.filled ? Colors.textOnPrimary : Colors.text
-            font.weight: Font.Bold
         }
         MouseArea {
             id: mouse
@@ -89,7 +88,6 @@ DropPanel {
                 Layout.fillWidth: true
                 text: Relay.paired ? Relay.phone.name : "No phone paired"
                 font.pixelSize: 18
-                font.weight: Font.Bold
                 elide: Text.ElideRight
             }
             StyledText {
@@ -158,7 +156,6 @@ DropPanel {
                     StyledText {
                         Layout.fillWidth: true
                         text: media.player?.trackTitle || "Unknown title"
-                        font.weight: Font.Bold
                         elide: Text.ElideRight
                     }
                     StyledText {
@@ -219,7 +216,6 @@ DropPanel {
             StyledText {
                 Layout.fillWidth: true
                 text: `Pair with ${Relay.pairing?.name ?? ""}?`
-                font.weight: Font.Bold
                 elide: Text.ElideRight
             }
             StyledText {
@@ -227,7 +223,6 @@ DropPanel {
                 text: Relay.pairing ? `${Relay.pairing.code.slice(0, 3)} ${Relay.pairing.code.slice(3)}` : ""
                 color: Colors.primary
                 font.pixelSize: 34
-                font.weight: Font.Bold
                 font.family: "monospace"
             }
             StyledText {
@@ -273,7 +268,6 @@ DropPanel {
             spacing: 2
             StyledText {
                 text: "Terminal access"
-                font.weight: Font.Bold
             }
             StyledText {
                 Layout.fillWidth: true

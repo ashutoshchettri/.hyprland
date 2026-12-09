@@ -538,7 +538,6 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         readonly property string path: root.walls[carousel.currentIndex] ?? ""
                         text: path.slice(path.lastIndexOf("/") + 1)
-                        font.weight: Font.Bold
                         textFormat: Text.PlainText
                     }
                     StyledText {
@@ -571,7 +570,6 @@ Item {
                             anchors.centerIn: parent
                             text: root.mode === "avatar" ? "↵  Set picture" : "↵  Apply"
                             color: Colors.textOnPrimary
-                            font.weight: Font.Bold
                             font.pixelSize: 14
                         }
                         MouseArea {

@@ -9,7 +9,6 @@ Card {
         Layout.fillWidth: true
         StyledText {
             text: "Notifications"
-            font.weight: Font.DemiBold
         }
         StyledText {
             visible: Notifs.history.length > 0
@@ -123,7 +122,6 @@ Card {
                 StyledText {
                     text: group.modelData.app
                     font.pixelSize: 14
-                    font.weight: Font.DemiBold
                     color: Colors.textVariant
                 }
                 Rectangle {

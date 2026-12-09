@@ -65,7 +65,6 @@ DropPanel {
             Layout.fillWidth: true
             text: "Wi-Fi"
             font.pixelSize: 20
-            font.weight: Font.Bold
         }
         // On/off switch
         Rectangle {

@@ -82,7 +82,6 @@ Scope {
                         StyledText {
                             text: "Authentication required"
                             font.pixelSize: 18
-                            font.weight: Font.Bold
                         }
                         StyledText {
                             Layout.fillWidth: true
@@ -192,7 +191,6 @@ Scope {
                             anchors.centerIn: parent
                             text: "Authenticate"
                             color: Colors.textOnPrimary
-                            font.weight: Font.DemiBold
                         }
                         MouseArea {
                             anchors.fill: parent

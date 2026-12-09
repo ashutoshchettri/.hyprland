@@ -75,7 +75,6 @@ WlSessionLockSurface {
             StyledText {
                 text: `${Weather.temp}°  ${Weather.desc}`
                 font.pixelSize: 28
-                font.weight: Font.DemiBold
             }
             StyledText {
                 text: `󰍎 ${Weather.area}  ·  ↑ ${Weather.high}°  ↓ ${Weather.low}°`
@@ -131,18 +130,15 @@ WlSessionLockSurface {
             StyledText {
                 text: root.time[0]
                 font.pixelSize: 220
-                font.weight: Font.Bold
             }
             StyledText {
                 text: ":"
                 font.pixelSize: 220
-                font.weight: Font.Bold
                 color: Colors.alpha(Colors.text, 0.5)
             }
             StyledText {
                 text: root.time[1]
                 font.pixelSize: 220
-                font.weight: Font.Bold
                 color: Colors.primary
             }
             StyledText {
@@ -151,7 +147,6 @@ WlSessionLockSurface {
                 Layout.leftMargin: 14
                 text: root.time[2] ?? ""
                 font.pixelSize: 34
-                font.weight: Font.DemiBold
                 color: Colors.primary
             }
         }
@@ -201,7 +196,6 @@ WlSessionLockSurface {
                 Layout.fillWidth: true
                 text: Players.active?.trackTitle || "Unknown title"
                 font.pixelSize: 20
-                font.weight: Font.Bold
                 elide: Text.ElideRight
             }
             StyledText {
@@ -281,7 +275,6 @@ WlSessionLockSurface {
                 StyledText {
                     text: Profile.name
                     font.pixelSize: 22
-                    font.weight: Font.Bold
                 }
                 StyledText {
                     text: "Locked"

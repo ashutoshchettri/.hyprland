@@ -56,7 +56,6 @@ DropPanel {
             Layout.fillWidth: true
             text: root.title
             font.pixelSize: 18
-            font.weight: Font.Bold
         }
     }
 
