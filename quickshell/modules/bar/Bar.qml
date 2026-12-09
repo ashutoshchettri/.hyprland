@@ -106,7 +106,7 @@ Item {
         }
     }
 
-    // ---------- right: controls, network + bluetooth + battery, clock, power, notifications ----------
+    // ---------- right: controls, network + bluetooth + battery, clock, power ----------
     Row {
         anchors.right: parent.right
         spacing: Style.barGap
@@ -196,23 +196,6 @@ Item {
                 text: "󰐥"
                 font.pixelSize: root.endGlyphSize
                 color: root.redInk
-            }
-        }
-        Seg {
-            tooltip: `${Notifs.history.length || "No"} notification${Notifs.history.length === 1 ? "" : "s"}${Notifs.dnd ? "  ·  silent" : ""}  ·  right-click: silent`
-            id: bell
-            readonly property bool unread: Notifs.history.length > 0
-            round: true
-            interactive: true
-            // Light red while there are notifications, the normal pill otherwise.
-            color: unread ? root.redInk : Colors.alpha(Colors.surface, Style.panelAlpha)
-            Behavior on color { CAnim {} }
-            Accessible.role: Accessible.Button
-            Accessible.name: "Notifications"
-            onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
-            BarText {
-                text: Notifs.dnd ? "󰂛" : "󰂚"
-                color: bell.unread ? Colors.textOnError : root.sandInk
             }
         }
     }

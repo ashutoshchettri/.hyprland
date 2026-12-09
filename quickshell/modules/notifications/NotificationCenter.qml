@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.components
 
-// Opened from the bell: notification history.
+// Opened by dragging from the top-right screen edge (Drawers.qml): notification history.
 DropPanel {
     origin: Item.TopRight
 

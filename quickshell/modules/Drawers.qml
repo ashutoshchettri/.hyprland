@@ -62,6 +62,32 @@ Scope {
         }
     }
 
+    // Invisible strip down the top-right screen edge: drag it down or inwards to pull
+    // the notifications drawer out. Thin, so it only costs the last few pixels there.
+    PanelWindow {
+        screen: root.modelData
+        anchors.top: true
+        anchors.right: true
+        implicitWidth: 4
+        implicitHeight: 120
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        WlrLayershell.namespace: "qs-notif-edge"
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
+            property point start
+            onPressed: e => start = Qt.point(e.x, e.y)
+            onPositionChanged: e => {
+                if (!pressed || (Visibility.notifications && Visibility.screen === root.modelData))
+                    return;
+                if (e.y - start.y > 40 || start.x - e.x > 40)
+                    Visibility.toggle("notifications", root.modelData);
+            }
+        }
+    }
+
     // Drop-down drawers, one window each (see DrawerWindow.qml).
     DrawerWindow {
         id: dashWin
