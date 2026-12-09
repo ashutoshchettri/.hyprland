@@ -17,6 +17,9 @@ Seg {
     property string flash: ""
     property bool armed: false
 
+    readonly property var focused: Hyprland.activeToplevel
+    readonly property string appClass: focused?.lastIpcObject?.class ?? focused?.wayland?.appId ?? ""
+    readonly property var appEntry: appClass ? DesktopEntries.heuristicLookup(appClass) : null
     readonly property var player: Players.active
     readonly property bool playing: player?.isPlaying ?? false
     readonly property string track: [player?.trackTitle, player?.trackArtist].filter(s => s).join(" — ")
@@ -95,10 +98,15 @@ Seg {
         }
     }
 
+    IconImage {
+        visible: !root.flash && root.appClass !== ""
+        implicitSize: 16
+        source: Quickshell.iconPath(root.appEntry?.icon ?? root.appClass, "application-x-executable")
+    }
     BarText {
         color: root.ink
-        // The focused window's title; the clock lives at the right end of the bar.
-        text: root.flash || root.trunc(Hyprland.activeToplevel?.title || "Desktop", 40)
+        // The focused app's name (e.g. "Foot"); the clock lives at the right end of the bar.
+        text: root.flash || root.trunc(root.appEntry?.name ?? (root.appClass || "Desktop"), 40)
     }
     BarText {
         visible: Idle.awake
