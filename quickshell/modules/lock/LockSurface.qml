@@ -237,6 +237,36 @@ WlSessionLockSurface {
         }
     }
 
+    // ---------- bottom-center: notifications ----------
+    // The newest few, read-only (the card's tap and buttons do nothing here). Hidden with Do Not Disturb.
+    ColumnLayout {
+        id: notes
+        readonly property var shown: Notifs.dnd ? [] : Notifs.history.slice(0, 3)
+        visible: shown.length > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 56
+        width: 420
+        spacing: 10
+
+        Repeater {
+            model: notes.shown
+            delegate: NotifCard {
+                Layout.fillWidth: true
+                enabled: false
+                dismissable: false
+                fill: Colors.alpha(Colors.surfaceContainerHigh, 0.92)
+            }
+        }
+        StyledText {
+            Layout.alignment: Qt.AlignHCenter
+            visible: !Notifs.dnd && Notifs.history.length > notes.shown.length
+            text: `+${Notifs.history.length - notes.shown.length} more`
+            color: Colors.textVariant
+            font.pixelSize: Style.px(14)
+        }
+    }
+
     // ---------- bottom-right: user and password ----------
     ColumnLayout {
         id: login

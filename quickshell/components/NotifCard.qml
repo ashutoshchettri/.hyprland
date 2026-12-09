@@ -17,6 +17,7 @@ Rectangle {
     property bool hovered: hover.hovered
     property color fill: Colors.surfaceContainer
     property bool showApp: true // off inside app groups, whose header already names the app
+    property bool dismissable: true // off on the lock screen, where the card is read-only
     signal activated
 
     readonly property string iconSource: {
@@ -87,6 +88,7 @@ Rectangle {
                     elide: Text.ElideRight
                 }
                 IconButton {
+                    visible: root.dismissable
                     size: 28
                     icon: "󰅖"
                     label: "Dismiss"
@@ -199,7 +201,7 @@ Rectangle {
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: 10
-        visible: !root.showApp
+        visible: !root.showApp && root.dismissable
         size: 28
         icon: "󰅖"
         label: "Dismiss"
