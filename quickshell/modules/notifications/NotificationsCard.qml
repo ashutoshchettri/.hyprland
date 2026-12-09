@@ -29,7 +29,7 @@ Card {
                 id: clearLabel
                 anchors.centerIn: parent
                 text: "Clear all"
-                font.pixelSize: 15
+                font.pixelSize: Style.px(15)
             }
             MouseArea {
                 id: clearMouse
@@ -63,7 +63,7 @@ Card {
             Icon {
                 text: "󰂚"
                 color: Colors.outline
-                font.pixelSize: 25
+                font.pixelSize: Style.px(25)
             }
             StyledText {
                 text: "All caught up"
@@ -104,7 +104,8 @@ Card {
         boundsBehavior: Flickable.StopAtBounds
         model: ScriptModel {
             values: list.groups
-            objectProp: "app" // keep each group's delegate (and its expanded state) across updates
+            // No objectProp: it reorders groups via endMoveRows, which segfaulted Quickshell
+            // (and the lock screen with it). Expanded state lives in list.expanded, not the delegate.
         }
         delegate: ColumnLayout {
             id: group
@@ -121,7 +122,7 @@ Card {
                 spacing: 8
                 StyledText {
                     text: group.modelData.app
-                    font.pixelSize: 14
+                    font.pixelSize: Style.px(14)
                     color: Colors.textVariant
                 }
                 Rectangle {
@@ -134,7 +135,7 @@ Card {
                         id: countLabel
                         anchors.centerIn: parent
                         text: group.count
-                        font.pixelSize: 12
+                        font.pixelSize: Style.px(12)
                         color: Colors.textOnPrimaryContainer
                     }
                 }
@@ -169,7 +170,7 @@ Card {
                 Layout.leftMargin: 4
                 visible: !group.open && group.count > 1
                 text: `+${group.count - 1} more`
-                font.pixelSize: 13
+                font.pixelSize: Style.px(13)
                 color: Colors.outline
                 MouseArea {
                     anchors.fill: parent
