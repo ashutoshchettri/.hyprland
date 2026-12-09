@@ -36,9 +36,8 @@ Scope {
         onCleared: Visibility.closeAll()
     }
 
-    // Darkens everything under the bar while a drawer is open, so the drawer does not blend into
-    // the window behind it. Mapped only while visible; clicks pass through on Hyprland, and close
-    // the drawer on niri (which has no focus grab).
+    // niri has no focus grab, so while a drawer is open a transparent layer under it catches the
+    // click that should close it. Not mapped on Hyprland (its focus grab above does this).
     PanelWindow {
         screen: root.modelData
         anchors.top: true
@@ -47,22 +46,12 @@ Scope {
         anchors.bottom: true
         margins.top: Style.barStrip
         exclusionMode: ExclusionMode.Ignore
-        visible: dim.opacity > 0.001
+        visible: Niri.active && root.drawerOpen
         color: "transparent"
-        mask: Niri.active ? null : noInput
         WlrLayershell.namespace: "qs-backdrop"
 
-        Region { id: noInput }
-        Rectangle {
-            id: dim
-            anchors.fill: parent
-            color: "black"
-            opacity: root.drawerOpen ? 0.45 : 0
-            Behavior on opacity { NumberAnimation { duration: 200 } }
-        }
         MouseArea {
             anchors.fill: parent
-            enabled: Niri.active
             onPressed: Visibility.closeAll()
         }
     }
@@ -197,7 +186,7 @@ Scope {
         color: "transparent"
         mask: Region { item: launcher.panel }
         WlrLayershell.namespace: "qs-launcher"
-        WlrLayershell.layer: WlrLayer.Overlay // above the dimmed backdrop
+        WlrLayershell.layer: WlrLayer.Overlay // above the click-catching backdrop
         WlrLayershell.keyboardFocus: want ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         Launcher {

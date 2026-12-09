@@ -38,7 +38,7 @@ PanelWindow {
     // No input mask: the panel slides in by a transform, which a Region does not follow, so a
     // mask taken from the panel ends up outside the window and nothing is clickable.
     WlrLayershell.namespace: `qs-${name}`
-    WlrLayershell.layer: WlrLayer.Overlay // above the dimmed backdrop (Drawers.qml)
+    WlrLayershell.layer: WlrLayer.Overlay // above the click-catching backdrop (Drawers.qml)
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     onPanelChanged: {
