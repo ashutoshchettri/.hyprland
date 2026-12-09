@@ -73,7 +73,7 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32
                 text: root.on ? "󰂯" : "󰂲"
-                font.pixelSize: 26
+                font.pixelSize: Style.px(26)
                 color: root.on ? Colors.textOnPrimaryContainer : Colors.textVariant
             }
             Column {
@@ -166,7 +166,7 @@ ColumnLayout {
                     Icon {
                         Layout.preferredWidth: 28
                         text: root.icon(row.modelData.icon)
-                        font.pixelSize: 22
+                        font.pixelSize: Style.px(22)
                         color: row.modelData.connected ? Colors.textOnPrimaryContainer : Colors.text
                     }
                     ColumnLayout {
@@ -224,7 +224,7 @@ ColumnLayout {
             spacing: 10
             Icon {
                 text: "󰒓"
-                font.pixelSize: 18
+                font.pixelSize: Style.px(18)
                 color: Colors.textOnSecondaryContainer
             }
             StyledText {

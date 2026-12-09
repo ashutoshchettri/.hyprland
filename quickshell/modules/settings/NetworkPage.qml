@@ -75,7 +75,7 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32
                 text: Networking.wifiEnabled ? "󰤨" : "󰤭"
-                font.pixelSize: 26
+                font.pixelSize: Style.px(26)
                 color: Networking.wifiEnabled ? Colors.textOnPrimaryContainer : Colors.textVariant
             }
             Column {
@@ -176,7 +176,7 @@ ColumnLayout {
                         Icon {
                             Layout.preferredWidth: 28
                             text: root.icon(row.modelData.signalStrength)
-                            font.pixelSize: 22
+                            font.pixelSize: Style.px(22)
                             color: row.modelData.connected ? Colors.textOnPrimaryContainer : Colors.text
                         }
                         ColumnLayout {
@@ -200,7 +200,7 @@ ColumnLayout {
                         Icon {
                             visible: row.modelData.security !== WifiSecurityType.Open
                             text: "󰌾"
-                            font.pixelSize: 16
+                            font.pixelSize: Style.px(16)
                             color: row.modelData.connected ? Colors.textOnPrimaryContainer : Colors.textVariant
                         }
                         IconButton {
@@ -234,7 +234,7 @@ ColumnLayout {
                                 echoMode: TextInput.Password
                                 color: Colors.text
                                 font.family: Style.fontText
-                                font.pixelSize: 16
+                                font.pixelSize: Style.px(16)
                                 clip: true
                                 Accessible.role: Accessible.EditableText
                                 Accessible.name: `Password for ${row.modelData.name}`
@@ -293,7 +293,7 @@ ColumnLayout {
             spacing: 10
             Icon {
                 text: "󰒓"
-                font.pixelSize: 18
+                font.pixelSize: Style.px(18)
                 color: Colors.textOnSecondaryContainer
             }
             StyledText {

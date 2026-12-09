@@ -18,6 +18,9 @@ FloatingWindow {
         { icon: "󰂯", label: "Bluetooth" },
         { icon: "󰕾", label: "Sound" },
         { icon: "󰃠", label: "Display" },
+        { icon: "󰏘", label: "Colors" },
+        { icon: "󰛖", label: "Typography" },
+        { icon: "󰹑", label: "Interface" },
         { icon: "󰁹", label: "Power" },
         { icon: "󰄜", label: "Devices" }
     ]
@@ -29,93 +32,10 @@ FloatingWindow {
     implicitHeight: 640
     color: Colors.surface
 
-    // A rounded group of settings rows (Material 3 Expressive grouped list).
-    component Group: Rectangle {
-        default property alias rows: column.data
-        Layout.fillWidth: true
-        implicitHeight: column.implicitHeight
-        radius: Style.shapeXL
-        color: Colors.surfaceContainerHigh
-        ColumnLayout {
-            id: column
-            anchors.left: parent.left
-            anchors.right: parent.right
-            spacing: 0
-        }
-    }
-
-    // One row: name and hint on the left, control on the right, hairline above all but the first.
-    component Line: Item {
-        id: line
-        property string label
-        property string hint
-        default property alias control: slot.data
-        Layout.fillWidth: true
-        implicitHeight: 68
-        Rectangle {
-            visible: line.y > 0
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: 24
-            anchors.rightMargin: 24
-            height: 1
-            color: Colors.surfaceContainerHighest
-        }
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 24
-            anchors.rightMargin: 24
-            spacing: 16
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 1
-                StyledText {
-                    Layout.fillWidth: true
-                    text: line.label
-                    font.pixelSize: Style.textBody + 2
-                    elide: Text.ElideRight
-                }
-                StyledText {
-                    Layout.fillWidth: true
-                    visible: line.hint !== ""
-                    text: line.hint
-                    font.pixelSize: Style.textLabel + 1
-                    color: Colors.textVariant
-                    elide: Text.ElideRight
-                }
-            }
-            RowLayout {
-                id: slot
-                spacing: 8
-            }
-        }
-    }
-
-    // A page: large headline, then its content.
-    component Page: ColumnLayout {
-        property string heading
-        default property alias content: body.data
-        spacing: 24
-        StyledText {
-            Layout.topMargin: 8
-            text: parent.heading
-            font.pixelSize: Style.textHeadline
-        }
-        ColumnLayout {
-            id: body
-            Layout.fillWidth: true
-            spacing: 16
-        }
-        Item {
-            Layout.fillHeight: true
-        }
-    }
-
     // A click anywhere outside the window closes it.
     HyprlandFocusGrab {
         windows: [win]
-        active: win.visible
+        active: win.visible && !Niri.active // no focus grab on niri: close with Escape
         onCleared: {
             Visibility.settingsClearedAt = Date.now();
             Visibility.settingsOpen = false;
@@ -173,7 +93,7 @@ FloatingWindow {
                         Icon {
                             Layout.preferredWidth: 28
                             text: item.modelData.icon
-                            font.pixelSize: 22
+                            font.pixelSize: Style.px(22)
                             color: item.active ? Colors.textOnSecondaryContainer : Colors.textVariant
                         }
                         StyledText {
@@ -353,6 +273,10 @@ FloatingWindow {
                         onMoved: v => NightLight.setFraction(v)
                     }
                 }
+
+                ColorsPage {}
+                TypographyPage {}
+                InterfacePage {}
 
                 Page {
                     heading: "Power"
