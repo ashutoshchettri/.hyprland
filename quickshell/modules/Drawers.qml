@@ -15,7 +15,6 @@ import qs.modules.osd
 import qs.modules.overview
 import qs.modules.power
 import qs.modules.relay
-import qs.modules.sysmon
 
 // Per screen: the bar strip, plus one small window per drawer that is only
 // mapped while that drawer is visible. Nothing covers the whole screen, so
@@ -32,9 +31,40 @@ Scope {
 
     // Clicks on the bar or an open drawer keep it open; anything else closes it.
     HyprlandFocusGrab {
-        windows: [barWin, dashWin, notifWin, controlWin, networkWin, bluetoothWin, relayWin, powerWin, sysmonWin, screenshotWin, editWin, overviewWin, launcherWin]
-        active: root.drawerOpen
+        windows: [barWin, dashWin, notifWin, controlWin, networkWin, bluetoothWin, relayWin, powerWin, screenshotWin, editWin, overviewWin, launcherWin]
+        active: root.drawerOpen && !Niri.active // niri has no focus grab: the backdrop below catches the click
         onCleared: Visibility.closeAll()
+    }
+
+    // Darkens everything under the bar while a drawer is open, so the drawer does not blend into
+    // the window behind it. Mapped only while visible; clicks pass through on Hyprland, and close
+    // the drawer on niri (which has no focus grab).
+    PanelWindow {
+        screen: root.modelData
+        anchors.top: true
+        anchors.left: true
+        anchors.right: true
+        anchors.bottom: true
+        margins.top: Style.barStrip
+        exclusionMode: ExclusionMode.Ignore
+        visible: dim.opacity > 0.001
+        color: "transparent"
+        mask: Niri.active ? null : noInput
+        WlrLayershell.namespace: "qs-backdrop"
+
+        Region { id: noInput }
+        Rectangle {
+            id: dim
+            anchors.fill: parent
+            color: "black"
+            opacity: root.drawerOpen ? 0.45 : 0
+            Behavior on opacity { NumberAnimation { duration: 200 } }
+        }
+        MouseArea {
+            anchors.fill: parent
+            enabled: Niri.active
+            onPressed: Visibility.closeAll()
+        }
     }
 
     PanelWindow {
@@ -43,9 +73,15 @@ Scope {
         anchors.top: true
         anchors.left: true
         anchors.right: true
-        implicitHeight: Style.barHeight + Style.barMargin
-        exclusiveZone: Style.barHeight + Style.barMargin + Style.barClearance
-        color: "transparent"
+        implicitHeight: Style.barStrip
+        exclusiveZone: Style.barStrip
+        color: "transparent" // only the pills are drawn; the strip just reserves their room
+        // Clicks in the gaps between the pills reach the windows below.
+        mask: Region {
+            Region { item: bar.pillsLeft }
+            Region { item: bar.pillsCenter }
+            Region { item: bar.pillsRight }
+        }
         WlrLayershell.namespace: "qs-bar"
 
         IdleInhibitor {
@@ -54,37 +90,15 @@ Scope {
         }
 
         Bar {
+            id: bar
             screen: root.modelData
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: Style.barMargin
-        }
-    }
-
-    // Invisible strip down the top-right screen edge: drag it down or inwards to pull
-    // the notifications drawer out. Thin, so it only costs the last few pixels there.
-    PanelWindow {
-        screen: root.modelData
-        anchors.top: true
-        anchors.right: true
-        implicitWidth: 4
-        implicitHeight: 120
-        exclusionMode: ExclusionMode.Ignore
-        color: "transparent"
-        WlrLayershell.namespace: "qs-notif-edge"
-
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.LeftButton
-            property point start
-            onPressed: e => start = Qt.point(e.x, e.y)
-            onPositionChanged: e => {
-                if (!pressed || (Visibility.notifications && Visibility.screen === root.modelData))
-                    return;
-                if (e.y - start.y > 40 || start.x - e.x > 40)
-                    Visibility.toggle("notifications", root.modelData);
-            }
+            anchors.topMargin: Style.barPad
+            // Lines up with the tiled windows, which sit a gap from the edge.
+            anchors.leftMargin: Style.barMargin
+            anchors.rightMargin: Style.barMargin
         }
     }
 
@@ -100,10 +114,7 @@ Scope {
         screen: root.modelData
         name: "notifications"
         alignRight: true
-        // Fixed size: resizing a layer surface every animation frame stutters
-        // (Clear all collapses the list). Tallest panel: 2 * 20 padding + card 2 * 20
-        // + header 35 + spacing 10 + list cap 420 = 545.
-        implicitHeight: 560
+        tall: true // slides in from the right frame, full height
         NotificationCenter {}
     }
     DrawerWindow {
@@ -162,20 +173,15 @@ Scope {
         centered: true
         EditMenu {}
     }
-    DrawerWindow {
-        id: sysmonWin
-        screen: root.modelData
-        name: "sysmon"
-        alignLeft: true
-        SysMonitor {}
-    }
 
     PanelWindow {
         id: launcherWin
         screen: root.modelData
-        exclusionMode: ExclusionMode.Ignore
-        // Fixed size: resizing a layer surface every animation frame stutters.
-        implicitWidth: launcher.panel.width
+        // On top of the bottom frame strip. Fixed size, wide enough for the wallpaper
+        // carousel and the fillets: resizing a layer surface every animation frame stutters.
+        anchors.bottom: true
+        exclusionMode: ExclusionMode.Normal
+        implicitWidth: 1100 + 2 * Style.radius
         implicitHeight: 860
         // Same as DrawerWindow: map first, start the animation once the window has drawn.
         readonly property bool want: Visibility.launcher && root.here
@@ -191,6 +197,7 @@ Scope {
         color: "transparent"
         mask: Region { item: launcher.panel }
         WlrLayershell.namespace: "qs-launcher"
+        WlrLayershell.layer: WlrLayer.Overlay // above the dimmed backdrop
         WlrLayershell.keyboardFocus: want ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         Launcher {

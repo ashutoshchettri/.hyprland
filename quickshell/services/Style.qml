@@ -7,43 +7,47 @@ Singleton {
     // One font for text and icons: the Nerd Font build carries the glyphs.
     readonly property string font: "JetBrainsMono Nerd Font Propo"
     // Text uses Google Sans Flex (Material 3 Expressive); icon glyphs fall back to the Nerd Font through fontconfig.
-    readonly property string fontText: "Google Sans Flex"
+    readonly property string fontText: Settings.fontFamily
+    // Text size in px after the user's size setting.
+    function px(n) {
+        return Math.round(n * Settings.fontScale);
+    }
 
     // Bar pills float barMargin px from the screen edge (= Hyprland gaps_out).
-    readonly property int barHeight: 34
-    readonly property int barGap: 6
-    readonly property int barMargin: 3
-    // Extra space under the bar, on top of Hyprland's gaps_out.
-    readonly property int barClearance: 3
-    readonly property int radius: 24
-    readonly property int radiusSmall: 15
+    readonly property int barHeight: Settings.barHeight
+    readonly property int barGap: Settings.barGap
+    readonly property int barMargin: Settings.barMargin
+    readonly property int barPad: barMargin // space above the pills, like the gap at their sides; Hyprland's gap adds the same below
+    readonly property int barStrip: barHeight + barPad
+    readonly property int radius: Math.round(24 * Settings.radiusScale)
+    readonly property int radiusSmall: Math.round(15 * Settings.radiusScale)
     readonly property int spacing: 8
     readonly property int padding: 20
-    readonly property int textSize: 16
-    readonly property int iconSize: 20
+    readonly property int textSize: px(16)
+    readonly property int iconSize: px(20)
 
     // Opaque backgrounds (alpha 1). Lower these to bring translucency back; Hyprland blurs behind (hypr/conf/rules.lua).
-    readonly property real panelAlpha: 1 // panel background
-    readonly property real cardAlpha: 1 // cards and fields on top of a panel
+    readonly property real panelAlpha: Settings.panelAlpha // panel background
+    readonly property real cardAlpha: Settings.panelAlpha // cards and fields on top of a panel
 
     // Material 3 Expressive shape scale.
-    readonly property int shapeXS: 4
-    readonly property int shapeS: 8
-    readonly property int shapeM: 12
-    readonly property int shapeL: 16
-    readonly property int shapeXL: 28
+    readonly property int shapeXS: Math.round(4 * Settings.radiusScale)
+    readonly property int shapeS: Math.round(8 * Settings.radiusScale)
+    readonly property int shapeM: Math.round(12 * Settings.radiusScale)
+    readonly property int shapeL: Math.round(16 * Settings.radiusScale)
+    readonly property int shapeXL: Math.round(28 * Settings.radiusScale)
     // Type scale (px). Emphasized weights are applied where used.
-    readonly property int textLabel: 12
-    readonly property int textBody: 14
-    readonly property int textTitle: 18
-    readonly property int textHeadline: 28
+    readonly property int textLabel: px(12)
+    readonly property int textBody: px(14)
+    readonly property int textTitle: px(18)
+    readonly property int textHeadline: px(28)
     // State layers on top of a container (hover / pressed).
     readonly property real stateHover: 0.08
     readonly property real statePress: 0.12
 
-    readonly property int animFast: 160
-    readonly property int anim: 320
-    readonly property int animSlow: 480
+    readonly property int animFast: Math.round(160 * Settings.animScale)
+    readonly property int anim: Math.round(320 * Settings.animScale)
+    readonly property int animSlow: Math.round(480 * Settings.animScale)
     // Material 3 motion curves, for Easing.BezierSpline
     readonly property list<real> emphasized: [0.05, 0.7, 0.1, 1, 1, 1]
     // Expressive spatial spring: overshoots slightly, then settles. Used for shape and position.

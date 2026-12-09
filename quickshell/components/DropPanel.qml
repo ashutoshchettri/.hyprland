@@ -2,20 +2,27 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Floating card that drops out of the bar with Material 3 motion: fades in
-// while sliding down from the bar and scaling from 96% (standard easing,
-// 350 ms), and leaves faster (standard accelerate, 200 ms). Only opacity,
-// scale and position animate, so nothing is re-laid-out per frame.
+// Panel that drops out from under the bar. Attached (the default for drawers, set by
+// DrawerWindow): the surface color with no border; it slides down from under the bar
+// (standard easing, 350 ms in, 200 ms out). A panel flush with the right screen edge
+// (flushRight) has a square top-right corner and a fillet below it; a full-height one
+// (side) slides in from that edge instead.
+// Not attached (centered menus): a floating card that fades in while scaling from 96%.
+// Only opacity, scale and position animate, so nothing is re-laid-out per frame.
 // Children go into a ColumnLayout; Escape closes every drawer.
 Item {
     id: root
 
     property bool open: false
-    property int origin: Item.Top // Top, TopLeft, TopRight or Center (scale origin)
+    property bool attached: false
+    property bool flushRight: false
+    property bool side: false // full height between the frame strips; slides in from the right (needs flushRight)
+    property int origin: Item.Top // Top, TopLeft, TopRight or Center (scale origin, not attached)
     property alias spacing: column.spacing
     property int padding: Style.padding // 0 for edge-to-edge content
     default property alias content: column.data
     readonly property Item panel: panelRect
+    readonly property int fillet: Style.radius
     // True while any part of the panel is on screen; the window maps only then.
     readonly property bool shown: progress > 0.001
 
@@ -31,8 +38,9 @@ Item {
         }
     }
 
-    implicitWidth: panelRect.width
-    implicitHeight: panelRect.height
+    // Attached panels leave room for their fillets (the window is sized from these).
+    implicitWidth: attached ? panelRect.width + fillet * (flushRight ? 1 : 2) : panelRect.width
+    implicitHeight: side ? 0 : attached && flushRight ? panelRect.height + fillet : panelRect.height
 
     onOpenChanged: if (open)
         panelRect.forceActiveFocus()
@@ -40,28 +48,53 @@ Item {
     Rectangle {
         id: panelRect
 
+        x: root.attached ? root.fillet : 0
         width: column.implicitWidth + root.padding * 2
-        height: column.implicitHeight + root.padding * 2
+        height: root.side ? root.height : column.implicitHeight + root.padding * 2
         // Stays "visible" at opacity 0, so its content is prepared for the GPU while
         // the window settles, not on the first animation frame (that cost ~25 ms
         // and made the first frame jump).
-        opacity: root.progress
-        scale: 0.96 + 0.04 * root.progress
+        opacity: root.attached ? 1 : root.progress
+        scale: root.attached ? 1 : 0.96 + 0.04 * root.progress
         transformOrigin: root.origin
-        // Drop-downs slide down out of the bar; centered panels only scale.
+        // Attached: slides out from under the bar (the window clips it there). Floating
+        // drop-downs slide down 12 px; centered panels only scale.
         transform: Translate {
-            y: root.origin === Item.Center ? 0 : -12 * (1 - root.progress)
+            x: root.side ? (panelRect.width + root.fillet) * (1 - root.progress) : 0
+            y: root.side ? 0 : root.attached ? -(panelRect.height + root.fillet) * (1 - root.progress)
+                : root.origin === Item.Center ? 0 : -12 * (1 - root.progress)
         }
-        color: Colors.alpha(Colors.surface, Style.panelAlpha)
+        color: root.attached ? Colors.surface : Colors.alpha(Colors.surface, Style.panelAlpha) // attached: same as the frame
         radius: Style.radius
-        border.width: 1
+        topRightRadius: root.attached && root.flushRight ? 0 : radius // flush with the right screen edge
+        bottomLeftRadius: root.side ? 0 : radius
+        bottomRightRadius: root.attached && root.flushRight ? 0 : radius
+        border.width: root.attached ? 0 : 1
         border.color: Colors.surfaceContainerHighest
 
         Keys.onEscapePressed: Visibility.closeAll()
 
+        // Fillets, drawn outside the panel's own bounds so they move with it.
+        InvertedCorner {
+            visible: root.attached && root.flushRight && !root.side
+            size: root.fillet
+            x: panelRect.width - root.fillet
+            y: panelRect.height
+            rotation: 90 // against the panel's bottom edge and the right screen edge
+        }
+        InvertedCorner {
+            visible: root.side
+            size: root.fillet
+            x: -root.fillet
+            y: panelRect.height - root.fillet
+            rotation: 180 // against the bottom screen edge and the panel's left edge
+        }
+
         ColumnLayout {
             id: column
             anchors.centerIn: parent
+            width: root.side ? parent.width - root.padding * 2 : implicitWidth
+            height: root.side ? parent.height - root.padding * 2 : implicitHeight
             spacing: 12
         }
     }

@@ -15,6 +15,7 @@ PanelWindow {
     property bool alignLeft: false
     property bool alignRight: false
     property bool centered: false // middle of the screen, not under the bar
+    property bool tall: false // right drawer that fills the height between the frame strips
     default property DropPanel panel
 
     // Fixed at creation: `open` decides `visible`, and mapping the window re-notifies
@@ -24,20 +25,20 @@ PanelWindow {
     readonly property bool open: Visibility.current === name && Visibility.screen?.name === screenName
 
     anchors.top: !centered
+    margins.top: centered ? 0 : Style.barMargin // the same gap under the bar as around it
+    anchors.bottom: tall
     anchors.left: alignLeft
     anchors.right: alignRight
-    margins.top: Style.barMargin
-    margins.left: Style.barMargin
-    margins.right: Style.barMargin
     // Auto would reserve its height and push windows down; centered menus sit over everything.
     exclusionMode: centered ? ExclusionMode.Ignore : ExclusionMode.Normal
     implicitWidth: panel.implicitWidth
-    implicitHeight: panel.implicitHeight
+    implicitHeight: tall ? 0 : panel.implicitHeight
     visible: open || panel.shown
     color: "transparent"
-    // Only the visible panel takes input; the room left for the pop-out overshoot doesn't.
-    mask: Region { item: root.panel.panel }
+    // No input mask: the panel slides in by a transform, which a Region does not follow, so a
+    // mask taken from the panel ends up outside the window and nothing is clickable.
     WlrLayershell.namespace: `qs-${name}`
+    WlrLayershell.layer: WlrLayer.Overlay // above the dimmed backdrop (Drawers.qml)
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     onPanelChanged: {
@@ -70,5 +71,21 @@ PanelWindow {
         target: root.panel
         property: "open"
         value: root.open && root.ready
+    }
+    // Drawers hang from the frame (flush with the strips they sit against); centered menus float.
+    Binding {
+        target: root.panel
+        property: "attached"
+        value: !root.centered
+    }
+    Binding {
+        target: root.panel
+        property: "flushRight"
+        value: root.alignRight
+    }
+    Binding {
+        target: root.panel
+        property: "side"
+        value: root.tall
     }
 }
