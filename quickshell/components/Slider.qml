@@ -1,7 +1,8 @@
 import QtQuick
 import qs.services
 
-// Thick M3-style slider. `value` is 0..1; emits moved() and leaves storing the value to the caller.
+// Material 3 Expressive slider: a thick track split at the value, a gap, and a
+// pill handle. `value` is 0..1; emits moved() and leaves storing the value to the caller.
 Item {
     id: root
 
@@ -14,32 +15,55 @@ Item {
         return Math.max(0, Math.min(1, v));
     }
 
-    implicitHeight: 45
+    // Active part ends at activeW, then a 4 px gap, the 4 px handle, another gap.
+    readonly property real activeW: Math.max(height, Math.round(width * clamp(value)) - 10)
+
+    implicitHeight: 48
     Accessible.role: Accessible.Slider
     Accessible.name: label
 
+    // Active part: from the left edge to just before the handle.
     Rectangle {
-        id: track
-        anchors.fill: parent
+        width: root.activeW
+        height: parent.height
         radius: height / 2
-        color: Colors.surfaceContainerHighest
-
-        Rectangle {
-            height: parent.height
-            width: Math.max(height, track.width * root.clamp(root.value))
-            radius: height / 2
-            color: Colors.primary
-            Behavior on width {
-                enabled: !area.pressed
-                Anim { duration: Style.animFast }
-            }
+        topRightRadius: Style.shapeXS
+        bottomRightRadius: Style.shapeXS
+        color: Colors.primary
+        Behavior on width {
+            enabled: !area.pressed
+            Anim { duration: Style.animFast }
+        }
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            x: (root.height - width) / 2
+            text: root.icon
+            color: Colors.textOnPrimary
         }
     }
-    Icon {
+    // Inactive part: after the handle to the right edge.
+    Rectangle {
+        x: root.activeW + 12
+        width: Math.max(0, root.width - x)
+        height: parent.height
+        radius: height / 2
+        topLeftRadius: Style.shapeXS
+        bottomLeftRadius: Style.shapeXS
+        color: Colors.secondaryContainer
+        visible: width > 0
+        Behavior on x {
+            enabled: !area.pressed
+            Anim { duration: Style.animFast }
+        }
+    }
+    // Handle.
+    Rectangle {
+        x: root.activeW + 4
         anchors.verticalCenter: parent.verticalCenter
-        x: (root.height - width) / 2
-        text: root.icon
-        color: Colors.textOnPrimary
+        width: area.pressed ? 2 : 4
+        height: root.height + 8
+        radius: width / 2
+        color: Colors.primary
     }
     MouseArea {
         id: area

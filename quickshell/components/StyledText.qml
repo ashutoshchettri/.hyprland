@@ -3,7 +3,7 @@ import qs.services
 
 Text {
     color: Colors.text
-    font.family: Style.font
+    font.family: Style.fontText
     font.pixelSize: Style.textSize
     verticalAlignment: Text.AlignVCenter
 }
