@@ -58,11 +58,11 @@ Singleton {
         return Qt.rgba(c.r, c.g, c.b, a);
     }
 
-    // Pure black surfaces; Highest stays a faint gray so active/hover states remain visible.
+    // Pure black panels; High and Highest are dark grays so hover, selection and cards stay visible.
     property color surface: "#000000"
     property color surfaceContainer: "#000000"
-    property color surfaceContainerHigh: "#000000"
-    property color surfaceContainerHighest: "#1a1a1a"
+    property color surfaceContainerHigh: "#1a1a1a" // hover, selection and cards: must differ from the black panels
+    property color surfaceContainerHighest: "#262626"
     property color text: role("on_surface", "#d7dcd9")
     property color textVariant: role("on_surface_variant", "#9aa5a6")
     property color outline: role("outline", "#5d6a6e")
