@@ -120,8 +120,8 @@ Item {
         anchors.right: parent.right
         spacing: Style.barGap
 
-        // The paired phone (Elara Link): battery while connected, red while it has notifications,
-        // accent while it asks to pair.
+        // The paired phone (Elara Link): battery while connected, accent while it asks to pair.
+        // Its notifications only show in the tooltip.
         Seg {
             id: phone
             readonly property bool alert: Notifs.phoneCount > 0
@@ -131,19 +131,19 @@ Item {
                 : `${Relay.phone.name}${Relay.battery >= 0 ? `  ·  ${Relay.battery}%${Relay.charging ? " charging" : ""}` : ""}`}${alert ? `  ·  ${Notifs.phoneCount} notification${Notifs.phoneCount === 1 ? "" : "s"}` : ""}`
             interactive: true
             spacing: 5
-            color: alert ? root.alertRed : Relay.pairing ? root.acc : Colors.surfaceContainer
+            color: Relay.pairing ? root.acc : Colors.surfaceContainer
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Phone"
             onClicked: Visibility.toggle("relay", root.screen)
             BarText {
                 text: Relay.connected ? (Relay.charging ? "󱊥" : "󰄜") : "󱇱"
-                color: phone.alert ? root.alertInk : Relay.pairing ? root.ink : Relay.connected ? root.paleTeal : root.muted
+                color: Relay.pairing ? root.ink : Relay.connected ? root.paleTeal : root.muted
             }
             BarText {
                 visible: Relay.connected && Relay.battery >= 0
                 text: `${Relay.battery}%`
-                color: phone.alert ? root.alertInk : Relay.pairing ? root.ink : Relay.battery <= 15 ? root.redInk : Colors.text
+                color: Relay.pairing ? root.ink : Relay.battery <= 15 ? root.redInk : Colors.text
             }
         }
         // Network, bluetooth and battery share one pill; network and bluetooth are still clickable.
