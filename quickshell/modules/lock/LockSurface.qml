@@ -57,29 +57,57 @@ WlSessionLockSurface {
         }
     }
 
-    // ---------- top-left: weather ----------
-    RowLayout {
+    // ---------- top-left: notification count, then weather ----------
+    ColumnLayout {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.margins: 56
-        spacing: 18
-        visible: Weather.ready
+        spacing: 28
 
-        Icon {
-            text: Weather.icon(Weather.code, root.hour < 6 || root.hour >= 18)
-            font.pixelSize: Style.px(64)
-            color: Colors.primary
-        }
-        ColumnLayout {
-            spacing: 0
-            StyledText {
-                text: `${Weather.temp}°  ${Weather.desc}`
-                font.pixelSize: Style.px(28)
+        // Only that something arrived, not what it says. Hidden with Do Not Disturb.
+        Rectangle {
+            readonly property int count: Notifs.dnd ? 0 : Notifs.history.length
+            visible: count > 0
+            implicitWidth: pillRow.implicitWidth + 32
+            implicitHeight: 48
+            radius: 24
+            color: Colors.alpha(Colors.surfaceContainerHigh, 0.92)
+            RowLayout {
+                id: pillRow
+                anchors.centerIn: parent
+                spacing: 10
+                Icon {
+                    text: "󰂚"
+                    font.pixelSize: Style.px(22)
+                    color: Colors.primary
+                }
+                StyledText {
+                    text: parent.parent.count
+                    font.pixelSize: Style.px(18)
+                }
             }
-            StyledText {
-                text: `󰍎 ${Weather.area}  ·  ↑ ${Weather.high}°  ↓ ${Weather.low}°`
-                color: Colors.textVariant
-                font.pixelSize: Style.px(15)
+        }
+
+        RowLayout {
+            spacing: 18
+            visible: Weather.ready
+
+            Icon {
+                text: Weather.icon(Weather.code, root.hour < 6 || root.hour >= 18)
+                font.pixelSize: Style.px(64)
+                color: Colors.primary
+            }
+            ColumnLayout {
+                spacing: 0
+                StyledText {
+                    text: `${Weather.temp}°  ${Weather.desc}`
+                    font.pixelSize: Style.px(28)
+                }
+                StyledText {
+                    text: `󰍎 ${Weather.area}  ·  ↑ ${Weather.high}°  ↓ ${Weather.low}°`
+                    color: Colors.textVariant
+                    font.pixelSize: Style.px(15)
+                }
             }
         }
     }
@@ -234,36 +262,6 @@ WlSessionLockSurface {
                     onClicked: Players.active.next()
                 }
             }
-        }
-    }
-
-    // ---------- bottom-center: notifications ----------
-    // The newest few, read-only (the card's tap and buttons do nothing here). Hidden with Do Not Disturb.
-    ColumnLayout {
-        id: notes
-        readonly property var shown: Notifs.dnd ? [] : Notifs.history.slice(0, 3)
-        visible: shown.length > 0
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 56
-        width: 420
-        spacing: 10
-
-        Repeater {
-            model: notes.shown
-            delegate: NotifCard {
-                Layout.fillWidth: true
-                enabled: false
-                dismissable: false
-                fill: Colors.alpha(Colors.surfaceContainerHigh, 0.92)
-            }
-        }
-        StyledText {
-            Layout.alignment: Qt.AlignHCenter
-            visible: !Notifs.dnd && Notifs.history.length > notes.shown.length
-            text: `+${Notifs.history.length - notes.shown.length} more`
-            color: Colors.textVariant
-            font.pixelSize: Style.px(14)
         }
     }
 
