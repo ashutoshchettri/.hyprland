@@ -11,20 +11,58 @@ Singleton {
     id: root
 
     readonly property string file: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/colors.json"
-    property var scheme: ({})
+    property var scheme: ({}) // from the wallpaper (colors.json)
+    property var customScheme: ({}) // generated from Settings.accent by matugen
 
     function role(name, fallback) {
-        const r = scheme[name];
-        return r ? r.dark.color : fallback;
+        const r = (Settings.colorSource === "custom" ? customScheme : scheme)[name];
+        return r ? r[Settings.dark ? "dark" : "light"].color : fallback;
     }
+
+    // Rebuild the custom palette a moment after the seed color or scheme type stops changing.
+    function regenerate() {
+        if (Settings.colorSource === "custom")
+            debounce.restart();
+    }
+    Connections {
+        target: Settings
+        function onColorSourceChanged() { root.regenerate(); }
+        function onAccentChanged() { root.regenerate(); }
+        function onSchemeChanged() { root.regenerate(); }
+        function onContrastChanged() { root.regenerate(); }
+    }
+    Timer {
+        id: debounce
+        interval: 250
+        onTriggered: {
+            if (!/^#[0-9a-fA-F]{6}$/.test(Settings.accent))
+                return;
+            gen.command = ["matugen", "color", "hex", Settings.accent, "-m", "dark", "-t", Settings.scheme, "--contrast", String(Settings.contrast), "--json", "hex", "--dry-run"];
+            gen.running = true;
+        }
+    }
+    Process {
+        id: gen
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.customScheme = JSON.parse(text).colors;
+                } catch (e) {
+                    console.warn(`Colors: matugen gave unreadable output for ${Settings.accent}: ${e}`);
+                }
+            }
+        }
+    }
+    Component.onCompleted: regenerate()
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
     }
 
-    property color surface: role("surface", "#121618")
-    property color surfaceContainer: role("surface_container", "#1a1f22")
-    property color surfaceContainerHigh: role("surface_container_high", "#252c30")
-    property color surfaceContainerHighest: role("surface_container_highest", "#2e363a")
+    // Pure black surfaces; Highest stays a faint gray so active/hover states remain visible.
+    property color surface: "#000000"
+    property color surfaceContainer: "#000000"
+    property color surfaceContainerHigh: "#000000"
+    property color surfaceContainerHighest: "#1a1a1a"
     property color text: role("on_surface", "#d7dcd9")
     property color textVariant: role("on_surface_variant", "#9aa5a6")
     property color outline: role("outline", "#5d6a6e")
