@@ -49,25 +49,22 @@ RowLayout {
             readonly property var ws: root.info(wsId)
             readonly property bool isActive: wsId === root.activeId
 
-            implicitWidth: cell.isActive ? 42 : 26
+            implicitWidth: cell.isActive ? 38 : 22
             implicitHeight: Style.barHeight
             Behavior on implicitWidth { Anim { duration: Style.animFast } }
             Accessible.role: Accessible.Button
             Accessible.name: `Workspace ${wsId}`
 
+            // A dot per workspace: a wide accent capsule when active, a bright dot when it has
+            // windows, a dim one when empty, tinted when urgent.
             Rectangle {
                 anchors.centerIn: parent
-                width: parent.width - 4
-                height: 22
+                width: cell.isActive ? 24 : 8
+                height: 8
                 radius: height / 2
-                color: cell.isActive ? Colors.surfaceContainerHighest : "transparent"
+                color: cell.isActive ? root.active : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? root.subtext : Colors.alpha(root.muted, 0.45))
+                Behavior on width { Anim { duration: Style.animFast } }
                 Behavior on color { CAnim {} }
-            }
-            BarText {
-                anchors.centerIn: parent
-                text: cell.wsId
-                font.pixelSize: Style.px(14)
-                color: cell.isActive ? root.active : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? Colors.text : Colors.alpha(root.muted, 0.8))
             }
             HoverHandler {
                 id: hover
