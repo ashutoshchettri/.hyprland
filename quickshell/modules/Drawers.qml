@@ -134,12 +134,9 @@ Scope {
         alignRight: true
         RelayPanel {}
     }
-    DrawerWindow {
+    PowerMenu {
         id: powerWin
         screen: root.modelData
-        name: "power"
-        centered: true
-        PowerMenu {}
     }
     DrawerWindow {
         id: overviewWin

@@ -1,112 +1,216 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.services
 import qs.components
 
-// Opened from the power button: a row of big tiles in the middle of the screen.
-// ←/→ (or H/L, Tab) or hover to pick, Enter or click to run, 1-4 to run directly, Esc to close.
-DropPanel {
+// Opened from the power button: the screen dims and a row of round buttons appears in the middle,
+// under your avatar and the time. ←/→ (or H/L, Tab) or hover to pick, Enter or click to run,
+// 1-6 to pick directly, Esc or a click on the dim area to close.
+// Reboot and Shut down ask for a second Enter or click first.
+PanelWindow {
     id: root
 
     readonly property var actions: [
-        { icon: "󰌾", label: "Lock", cmd: ["loginctl", "lock-session"] },
-        { icon: "󰍃", label: "Log out", cmd: Niri.active ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : ["hyprctl", "dispatch", "hl.dsp.exit()"] },
-        { icon: "󰜉", label: "Reboot", cmd: ["systemctl", "reboot"], danger: true },
-        { icon: "⏻", label: "Shut down", cmd: ["systemctl", "poweroff"], danger: true }
+        { icon: "󰌾", label: "Lock", hint: "Lock the screen", cmd: ["loginctl", "lock-session"] },
+        { icon: "󰒲", label: "Suspend", hint: "Sleep, and wake on a key press", cmd: ["systemctl", "suspend"] },
+        { icon: "󰋊", label: "Hibernate", hint: "Save to disk and power off", cmd: ["systemctl", "hibernate"] },
+        { icon: "󰍃", label: "Log out", hint: "End this session", cmd: Niri.active ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { icon: "󰜉", label: "Reboot", hint: "Restart the computer", cmd: ["systemctl", "reboot"], danger: true },
+        { icon: "⏻", label: "Shut down", hint: "Power off the computer", cmd: ["systemctl", "poweroff"], danger: true }
     ]
-    property int current: 0 // the highlighted tile; the first one each time the menu opens
+    property int current: 0 // the highlighted button; the first one each time the menu opens
+    property int armed: -1 // a dangerous action waiting for its second Enter or click
 
-    function run(i) {
+    // Fixed at creation: mapping the window re-notifies `screen`, so reading it in `open` loops.
+    property string screenName: ""
+    Component.onCompleted: screenName = screen?.name ?? ""
+    readonly property bool open: Visibility.current === "power" && Visibility.screen?.name === screenName
+    property real progress: open ? 1 : 0
+    Behavior on progress { Anim {} }
+
+    function pick(i) {
+        current = i;
+        if (actions[i].danger && armed !== i) {
+            armed = i;
+            return;
+        }
         Visibility.closeAll();
         Quickshell.execDetached(actions[i].cmd);
     }
-
-    origin: Item.Center
-    padding: 20
-    onOpenChanged: if (open)
-        current = 0
-
-    Keys.onPressed: e => {
-        if (e.key === Qt.Key_Right || e.key === Qt.Key_Tab || e.key === Qt.Key_L)
-            current = (current + 1) % actions.length;
-        else if (e.key === Qt.Key_Left || e.key === Qt.Key_Backtab || e.key === Qt.Key_H)
-            current = (current - 1 + actions.length) % actions.length;
-        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
-            run(current);
-        else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_4)
-            run(e.key - Qt.Key_1);
-        else
-            return;
-        e.accepted = true;
+    function move(step) {
+        current = (current + step + actions.length) % actions.length;
+        armed = -1;
     }
 
-    RowLayout {
-        spacing: 14
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
+    anchors.right: true
+    exclusionMode: ExclusionMode.Ignore
+    visible: open || progress > 0.001
+    color: "transparent"
+    WlrLayershell.namespace: "qs-power"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-        Repeater {
-            model: root.actions
-            delegate: Rectangle {
-                id: tile
-                required property var modelData
-                required property int index
-                readonly property bool active: root.current === index
-                readonly property color accent: modelData.danger ? Colors.error : Colors.primary
+    onOpenChanged: {
+        if (open) {
+            current = 0;
+            armed = -1;
+            keys.forceActiveFocus();
+        }
+    }
 
-                implicitWidth: 132
-                implicitHeight: 148
-                radius: Style.radius
-                color: active ? Colors.surfaceContainerHigh : "transparent"
-                border.width: active ? 2 : 0
-                border.color: Colors.alpha(accent, 0.7)
-                scale: active ? 1.04 : 1
-                Behavior on color { CAnim {} }
-                Behavior on scale { Anim { duration: Style.animFast } }
-                Accessible.role: Accessible.Button
-                Accessible.name: modelData.label
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
 
-                ColumnLayout {
-                    anchors.centerIn: parent
+    // The dim area: a click anywhere outside the buttons closes the menu.
+    Rectangle {
+        anchors.fill: parent
+        color: Qt.rgba(0, 0, 0, 0.84)
+        opacity: root.progress
+        MouseArea {
+            anchors.fill: parent
+            onPressed: Visibility.closeAll()
+        }
+    }
+
+    Item {
+        id: keys
+        anchors.fill: parent
+        focus: true
+        Keys.onEscapePressed: Visibility.closeAll()
+        Keys.onPressed: e => {
+            if (e.key === Qt.Key_Right || e.key === Qt.Key_Tab || e.key === Qt.Key_L)
+                root.move(1);
+            else if (e.key === Qt.Key_Left || e.key === Qt.Key_Backtab || e.key === Qt.Key_H)
+                root.move(-1);
+            else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
+                root.pick(root.current);
+            else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_6)
+                root.pick(e.key - Qt.Key_1);
+            else
+                return;
+            e.accepted = true;
+        }
+    }
+
+    ColumnLayout {
+        anchors.centerIn: parent
+        spacing: 0
+        opacity: root.progress
+        scale: 0.94 + 0.06 * root.progress
+
+        ClippingRectangle {
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: 96
+            implicitHeight: 96
+            radius: 48
+            color: Colors.primaryContainer
+            Image {
+                id: face
+                anchors.fill: parent
+                source: Profile.avatar
+                cache: false
+                fillMode: Image.PreserveAspectCrop
+                sourceSize.width: 192
+                visible: status === Image.Ready
+            }
+            Icon {
+                anchors.centerIn: parent
+                visible: face.status !== Image.Ready
+                text: "󰀄"
+                font.pixelSize: Style.px(48)
+                color: Colors.textOnPrimaryContainer
+            }
+        }
+        StyledText {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 16
+            text: Profile.name
+            font.pixelSize: Style.px(26)
+        }
+        StyledText {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 4
+            text: Qt.formatDateTime(clock.date, "dddd, d MMMM  ·  hh:mm AP")
+            color: Colors.textVariant
+            font.pixelSize: Style.px(15)
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 56
+            spacing: 32
+
+            Repeater {
+                model: root.actions
+                delegate: ColumnLayout {
+                    id: btn
+                    required property var modelData
+                    required property int index
+                    readonly property bool active: root.current === index
+                    readonly property color accent: modelData.danger ? Colors.error : Colors.primary
+
                     spacing: 14
+                    scale: active ? 1.08 : 1
+                    Behavior on scale { Anim { duration: Style.animFast } }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: modelData.label
 
-                    // The icon sits in a circle that fills with the accent color when the tile is picked.
                     Rectangle {
                         Layout.alignment: Qt.AlignHCenter
-                        implicitWidth: 64
-                        implicitHeight: 64
-                        radius: width / 2
-                        color: tile.active ? tile.accent : Colors.surfaceContainerHigh
+                        implicitWidth: 96
+                        implicitHeight: 96
+                        radius: 48
+                        color: btn.active ? btn.accent : Colors.surfaceContainerHigh
                         Behavior on color { CAnim {} }
                         Icon {
                             anchors.centerIn: parent
-                            text: tile.modelData.icon
-                            color: tile.active ? Colors.surface : tile.accent
-                            font.pixelSize: Style.px(28)
+                            text: btn.modelData.icon
+                            color: btn.active ? Colors.surface : btn.accent
+                            font.pixelSize: Style.px(36)
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onPositionChanged: {
+                                if (root.current !== btn.index)
+                                    root.armed = -1;
+                                root.current = btn.index;
+                            }
+                            onPressed: root.pick(btn.index)
                         }
                     }
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: tile.modelData.label
-                        font.pixelSize: Style.px(16)
-                        color: tile.active ? Colors.text : Colors.textVariant
+                        text: btn.modelData.label
+                        font.pixelSize: Style.px(15)
+                        color: btn.active ? Colors.text : Colors.textVariant
+                    }
+                    StyledText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: btn.index + 1
+                        color: Colors.outline
+                        font.pixelSize: Style.px(12)
                     }
                 }
-                StyledText {
-                    anchors.top: parent.top
-                    anchors.right: parent.right
-                    anchors.margins: 10
-                    text: tile.index + 1
-                    color: Colors.outline
-                    font.pixelSize: Style.px(12)
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onPositionChanged: root.current = tile.index
-                    onClicked: root.run(tile.index)
-                }
             }
+        }
+
+        // What the highlighted button does, or the confirmation prompt for a dangerous one.
+        StyledText {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 36
+            text: root.armed === root.current ? `Press Enter again to ${root.actions[root.current].label.toLowerCase()}` : root.actions[root.current].hint
+            color: root.armed === root.current ? Colors.error : Colors.textVariant
+            font.pixelSize: Style.px(16)
         }
     }
 }
