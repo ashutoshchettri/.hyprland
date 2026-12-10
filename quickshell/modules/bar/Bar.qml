@@ -139,7 +139,7 @@ Item {
                 color: Relay.pairing ? root.ink : Relay.battery <= 15 ? root.redInk : Colors.text
             }
         }
-        // Network, bluetooth and battery share one pill; network and bluetooth are still clickable.
+        // Brightness, volume, mic, network, bluetooth and battery share one pill; each one is clickable.
         Seg {
             tooltip: [
                 root.wired ? "Wired connection" : root.wifi ? `${root.networkName} · ${Math.round(root.signal * 100)}%` : "Wi-Fi disconnected",
@@ -147,6 +147,51 @@ Item {
                 root.battery?.isLaptopBattery ? root.batteryTip : ""
             ].filter(s => s).join("\n")
             spacing: 14
+            // Brightness, volume and microphone: icon and percentage each; a click opens the control center.
+            MouseArea {
+                visible: Brightness.available
+                implicitWidth: brightRow.implicitWidth
+                implicitHeight: brightRow.implicitHeight
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: "Brightness"
+                onClicked: Visibility.toggle("control", root.screen)
+                Row {
+                    id: brightRow
+                    spacing: 5
+                    BarText { text: "󰃠"; color: root.paleTeal }
+                    BarText { text: `${Math.round(Brightness.raw * 100)}%` }
+                }
+            }
+            MouseArea {
+                implicitWidth: volRow.implicitWidth
+                implicitHeight: volRow.implicitHeight
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: "Volume"
+                onClicked: Visibility.toggle("control", root.screen)
+                Row {
+                    id: volRow
+                    spacing: 5
+                    BarText { text: Audio.icon; color: Audio.muted ? root.muted : root.paleTeal }
+                    BarText { text: `${Math.round(Audio.volume * 100)}%`; color: Audio.muted ? root.muted : Colors.text }
+                }
+            }
+            MouseArea {
+                visible: Audio.source !== null
+                implicitWidth: micRow.implicitWidth
+                implicitHeight: micRow.implicitHeight
+                cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button
+                Accessible.name: "Microphone"
+                onClicked: Visibility.toggle("control", root.screen)
+                Row {
+                    id: micRow
+                    spacing: 5
+                    BarText { text: Audio.micMuted ? "󰍭" : "󰍬"; color: Audio.micMuted ? root.muted : root.paleTeal }
+                    BarText { text: `${Math.round(Audio.micVolume * 100)}%`; color: Audio.micMuted ? root.muted : Colors.text }
+                }
+            }
             MouseArea {
                 implicitWidth: netIcon.implicitWidth
                 implicitHeight: netIcon.implicitHeight
