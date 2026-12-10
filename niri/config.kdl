@@ -80,7 +80,6 @@ spawn-at-startup "hypridle"
 spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
 spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
 spawn-at-startup "blueman-applet"
-spawn-at-startup "mcontrolcenter"
 
 // Minimal blur for the shell: xray blurs only the wallpaper (cheap, no per-frame re-blur of windows),
 // and the shell supplies the exact region per panel.
