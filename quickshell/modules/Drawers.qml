@@ -97,23 +97,6 @@ Scope {
         }
     }
 
-    // The dashboard and notification panel blur the whole screen behind them, not just a patch.
-    // Blur-only: it takes no input, and exists only while one of them is open (niri blurs the
-    // whole surface of a namespace listed in its layer-rule).
-    PanelWindow {
-        screen: root.modelData
-        anchors.top: true
-        anchors.left: true
-        anchors.right: true
-        anchors.bottom: true
-        margins.top: Style.barStrip
-        exclusionMode: ExclusionMode.Ignore
-        visible: root.here && (Visibility.current === "dashboard" || Visibility.current === "notifications")
-        color: "transparent"
-        mask: Region {}
-        WlrLayershell.namespace: "qs-blur"
-    }
-
     // Drop-down drawers, one window each (see DrawerWindow.qml).
     DrawerWindow {
         id: dashWin
