@@ -71,6 +71,12 @@ Scope {
             Region { item: bar.pillsCenter }
             Region { item: bar.pillsRight }
         }
+        // Compositor blur behind the pills only, not the strip between them.
+        BackgroundEffect.blurRegion: Region {
+            Region { item: bar.pillsLeft; radius: Style.radius }
+            Region { item: bar.pillsCenter; radius: Style.radius }
+            Region { item: bar.pillsRight; radius: Style.radius }
+        }
         WlrLayershell.namespace: "qs-bar"
 
         IdleInhibitor {

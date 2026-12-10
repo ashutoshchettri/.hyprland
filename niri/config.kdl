@@ -89,7 +89,8 @@ spawn-at-startup "mcontrolcenter"
 // Minimal blur for the shell: xray blurs only the wallpaper (cheap, no per-frame re-blur of windows),
 // and the shell supplies the exact region per panel.
 layer-rule {
-    match namespace="^qs-"
+    // Only surfaces that give an exact blur region; others (backdrop, launcher, popups, osd) would blur whole.
+    match namespace="^qs-(bar|dashboard|notifications|control|network|bluetooth|relay|overview|screenshot|edit)$"
     background-effect {
         blur true
         xray true
@@ -100,7 +101,7 @@ layer-rule {
 window-rule {
     geometry-corner-radius 13
     clip-to-geometry true
-    opacity 0.85 // every window translucent, like the shell panels (Settings.panelAlpha)
+    opacity 0.95 // every window translucent, like the shell panels (Settings.panelAlpha)
     background-effect {
         blur true
         xray true
