@@ -116,13 +116,14 @@ window-rule {
     open-floating true
 }
 
-// Named workspaces ws1-ws5: one pool shared by all monitors, like Hyprland's 1-5 (see scripts/ws).
-// They start on the first monitor. Everything looks them up by name: niri's stacking order is not reliable.
-workspace "ws1"
-workspace "ws2"
-workspace "ws3"
-workspace "ws4"
-workspace "ws5"
+// Named workspaces ws1-ws5, like Hyprland's 1-5. Odd ones live on the laptop, even ones on the external
+// monitor; with no monitor connected, niri keeps all of them on the laptop. Everything looks them up by
+// name: niri's stacking order of named workspaces is not reliable.
+workspace "ws1" { open-on-output "eDP-1"; }
+workspace "ws2" { open-on-output "DP-1"; }
+workspace "ws3" { open-on-output "eDP-1"; }
+workspace "ws4" { open-on-output "DP-1"; }
+workspace "ws5" { open-on-output "eDP-1"; }
 
 window-rule {
     match app-id="^foot$" title="^main$"
@@ -202,31 +203,31 @@ binds {
     Mod+Alt+K hotkey-overlay-title="Resize shorter" { set-window-height "-5%"; }
 
     // Workspaces 1-9 (key 0 = 10); niri workspaces are per monitor
-    Mod+1 hotkey-overlay-title="Workspace 1" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws focus 1"; }
-    Mod+2 hotkey-overlay-title="Workspace 2" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws focus 2"; }
-    Mod+3 hotkey-overlay-title="Workspace 3" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws focus 3"; }
-    Mod+4 hotkey-overlay-title="Workspace 4" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws focus 4"; }
-    Mod+5 hotkey-overlay-title="Workspace 5" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws focus 5"; }
+    Mod+1 hotkey-overlay-title="Workspace 1" { focus-workspace "ws1"; }
+    Mod+2 hotkey-overlay-title="Workspace 2" { focus-workspace "ws2"; }
+    Mod+3 hotkey-overlay-title="Workspace 3" { focus-workspace "ws3"; }
+    Mod+4 hotkey-overlay-title="Workspace 4" { focus-workspace "ws4"; }
+    Mod+5 hotkey-overlay-title="Workspace 5" { focus-workspace "ws5"; }
     Mod+6 hotkey-overlay-title="Workspace 6" { focus-workspace 6; }
     Mod+7 hotkey-overlay-title="Workspace 7" { focus-workspace 7; }
     Mod+8 hotkey-overlay-title="Workspace 8" { focus-workspace 8; }
     Mod+9 hotkey-overlay-title="Workspace 9" { focus-workspace 9; }
     Mod+0 hotkey-overlay-title="Workspace 10" { focus-workspace 10; }
-    Mod+Shift+1 hotkey-overlay-title="Move to workspace 1" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws move 1"; }
-    Mod+Shift+2 hotkey-overlay-title="Move to workspace 2" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws move 2"; }
-    Mod+Shift+3 hotkey-overlay-title="Move to workspace 3" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws move 3"; }
-    Mod+Shift+4 hotkey-overlay-title="Move to workspace 4" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws move 4"; }
-    Mod+Shift+5 hotkey-overlay-title="Move to workspace 5" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws move 5"; }
+    Mod+Shift+1 hotkey-overlay-title="Move to workspace 1" { move-window-to-workspace "ws1"; }
+    Mod+Shift+2 hotkey-overlay-title="Move to workspace 2" { move-window-to-workspace "ws2"; }
+    Mod+Shift+3 hotkey-overlay-title="Move to workspace 3" { move-window-to-workspace "ws3"; }
+    Mod+Shift+4 hotkey-overlay-title="Move to workspace 4" { move-window-to-workspace "ws4"; }
+    Mod+Shift+5 hotkey-overlay-title="Move to workspace 5" { move-window-to-workspace "ws5"; }
     Mod+Shift+6 hotkey-overlay-title="Move to workspace 6" { move-window-to-workspace 6; }
     Mod+Shift+7 hotkey-overlay-title="Move to workspace 7" { move-window-to-workspace 7; }
     Mod+Shift+8 hotkey-overlay-title="Move to workspace 8" { move-window-to-workspace 8; }
     Mod+Shift+9 hotkey-overlay-title="Move to workspace 9" { move-window-to-workspace 9; }
     Mod+Shift+0 hotkey-overlay-title="Move to workspace 10" { move-window-to-workspace 10; }
-    Mod+Alt+1 hotkey-overlay-title="Send to workspace 1" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws send 1"; }
-    Mod+Alt+2 hotkey-overlay-title="Send to workspace 2" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws send 2"; }
-    Mod+Alt+3 hotkey-overlay-title="Send to workspace 3" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws send 3"; }
-    Mod+Alt+4 hotkey-overlay-title="Send to workspace 4" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws send 4"; }
-    Mod+Alt+5 hotkey-overlay-title="Send to workspace 5" { spawn "sh" "-c" "$HOME/.config/niri/scripts/ws send 5"; }
+    Mod+Alt+1 hotkey-overlay-title="Send to workspace 1" { move-window-to-workspace "ws1" focus=false; }
+    Mod+Alt+2 hotkey-overlay-title="Send to workspace 2" { move-window-to-workspace "ws2" focus=false; }
+    Mod+Alt+3 hotkey-overlay-title="Send to workspace 3" { move-window-to-workspace "ws3" focus=false; }
+    Mod+Alt+4 hotkey-overlay-title="Send to workspace 4" { move-window-to-workspace "ws4" focus=false; }
+    Mod+Alt+5 hotkey-overlay-title="Send to workspace 5" { move-window-to-workspace "ws5" focus=false; }
     Mod+WheelScrollDown cooldown-ms=150 hotkey-overlay-title="Next workspace" { focus-workspace-down; }
     Mod+WheelScrollUp cooldown-ms=150 hotkey-overlay-title="Previous workspace" { focus-workspace-up; }
     Mod+TouchpadScrollLeft cooldown-ms=150 hotkey-overlay-title="Focus left" { focus-column-left; }

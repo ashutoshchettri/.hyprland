@@ -17,8 +17,8 @@ RowLayout {
     required property color urgent
 
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
-    // niri workspaces belong to one monitor each, so 1-5 are the named workspaces ws1-ws5, a pool every
-    // monitor can show (niri/scripts/ws moves them around). Pill `id` is the one named ws<id>, on any monitor.
+    // niri workspaces belong to one monitor each, so 1-5 are the named workspaces ws1-ws5 (odd on the laptop, even
+    // on the external monitor, niri/config.kdl). Pill `id` is the one named ws<id>, on any monitor.
     function niriFor(id) {
         return Niri.workspaces.find(w => w.name === `ws${id}`);
     }
@@ -68,7 +68,7 @@ RowLayout {
             }
             TapHandler {
                 // Hyprland runs the Lua config, so dispatches are Lua expressions.
-                onTapped: Niri.active ? Quickshell.execDetached([Quickshell.env("HOME") + "/.config/niri/scripts/ws", "focus", String(cell.wsId), root.screen.name]) : Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
+                onTapped: Niri.active ? Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", `ws${cell.wsId}`]) : Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
             }
         }
     }
