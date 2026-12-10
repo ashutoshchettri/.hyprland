@@ -189,7 +189,31 @@ Scope {
         color: "transparent"
         mask: Region { item: launcher.panel }
         // Compositor blur behind the panel; panelRect.y is animated (not a transform), so the region follows it.
-        BackgroundEffect.blurRegion: Region { item: launcher.panel; radius: Style.radius }
+        BackgroundEffect.blurRegion: Region {
+            item: launcher.panel
+            radius: Style.radius
+            // The concave corners where the panel meets the bottom edge are blurred too (a square minus its circle).
+            Region {
+                x: launcher.panel.x - launcher.fillet; y: launcher.panel.y + launcher.panel.height - launcher.fillet
+                width: launcher.fillet; height: launcher.fillet
+                Region {
+                    x: launcher.panel.x - 2 * launcher.fillet; y: launcher.panel.y + launcher.panel.height - 2 * launcher.fillet
+                    width: 2 * launcher.fillet; height: 2 * launcher.fillet
+                    shape: RegionShape.Ellipse
+                    intersection: Intersection.Subtract
+                }
+            }
+            Region {
+                x: launcher.panel.x + launcher.panel.width; y: launcher.panel.y + launcher.panel.height - launcher.fillet
+                width: launcher.fillet; height: launcher.fillet
+                Region {
+                    x: launcher.panel.x + launcher.panel.width; y: launcher.panel.y + launcher.panel.height - 2 * launcher.fillet
+                    width: 2 * launcher.fillet; height: 2 * launcher.fillet
+                    shape: RegionShape.Ellipse
+                    intersection: Intersection.Subtract
+                }
+            }
+        }
         WlrLayershell.namespace: "qs-launcher"
         WlrLayershell.layer: WlrLayer.Overlay // above the click-catching backdrop
         WlrLayershell.keyboardFocus: want ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None

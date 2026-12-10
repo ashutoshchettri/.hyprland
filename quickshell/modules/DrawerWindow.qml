@@ -46,7 +46,35 @@ PanelWindow {
         id: panelBlur
         item: blurRect
         radius: Style.radius
+
+        // The concave fillets (DropPanel) are blurred too, or their color differs from the panel. Each is
+        // the corner square minus the circle that rounds it, so the blur follows the curve.
+        Region {
+            readonly property bool on: root.panel.attached && root.panel.flushRight && !root.panel.side
+            x: root.fx + root.panel.panel.width - root.fillet; y: root.fy + root.panel.panel.height
+            width: on ? root.fillet : 0; height: on ? root.fillet : 0
+            Region {
+                x: root.fx + root.panel.panel.width - 2 * root.fillet; y: root.fy + root.panel.panel.height
+                width: 2 * root.fillet; height: 2 * root.fillet
+                shape: RegionShape.Ellipse
+                intersection: Intersection.Subtract
+            }
+        }
+        Region {
+            readonly property bool on: root.panel.side
+            x: root.fx - root.fillet; y: root.fy + root.panel.panel.height - root.fillet
+            width: on ? root.fillet : 0; height: on ? root.fillet : 0
+            Region {
+                x: root.fx - 2 * root.fillet; y: root.fy + root.panel.panel.height - 2 * root.fillet
+                width: 2 * root.fillet; height: 2 * root.fillet
+                shape: RegionShape.Ellipse
+                intersection: Intersection.Subtract
+            }
+        }
     }
+    readonly property real fillet: Style.radius
+    readonly property real fx: root.panel.panel.x + root.panel.slideX // the card's left edge, as it slides
+    readonly property real fy: root.panel.panel.y + root.panel.slideY // the card's top edge
     // Tracks the card as it slides; the panel Item itself is the whole window and never moves.
     property Item blurRect: Item {
         parent: root.contentItem
