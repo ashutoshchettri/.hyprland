@@ -20,9 +20,6 @@ Item {
     readonly property int fillet: Style.radius
     readonly property bool shown: panelRect.y < root.height - 0.5 // the window maps only while any of it is on screen
     readonly property string mode: Visibility.launcherMode
-    readonly property string emptyText: imageGrid && wallFiles.length === 0 ? (mode === "avatar" ? "No images in ~/Pictures" : "No images in ~/Pictures/Wallpapers")
-        : mode === "clipboard" && clipLines.length === 0 ? "Clipboard history is empty"
-        : "No results"
     readonly property bool imageGrid: mode === "wallpapers" || mode === "avatar"
     readonly property string home: Quickshell.env("HOME")
     readonly property string query: search.text.trim().toLowerCase()
@@ -408,105 +405,91 @@ Item {
             }
 
             // ---------- windows, clipboard, emoji, keybinds: list ----------
-            // Fixed room for 8 rows, so searching never resizes the panel; the rows sit at the bottom, by the search box.
-            Item {
+            ListView {
+                id: list
                 Layout.fillWidth: true
-                Layout.preferredHeight: 8 * 65
-                visible: !root.imageGrid
-
-                StyledText {
-                    anchors.centerIn: parent
-                    visible: list.count === 0
-                    text: root.emptyText
-                    color: Colors.textVariant
+                Layout.preferredHeight: Math.min(count, 8) * 65
+                visible: !root.imageGrid && count > 0
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                highlightMoveDuration: Style.animFast
+                model: ScriptModel {
+                    values: root.items
                 }
-                ListView {
-                    id: list
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    height: Math.min(count, 8) * 65
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    highlightMoveDuration: Style.animFast
-                    model: ScriptModel {
-                        values: root.items
-                    }
-                    highlight: Rectangle {
-                        radius: Style.radiusSmall
-                        color: Colors.alpha(Colors.text, 0.12) // a light tint: stays visible on the translucent panel
-                    }
-                    delegate: Item {
-                        id: row
-                        required property var modelData
-                        required property int index
-                        width: list.width
-                        height: 65
-                        Accessible.role: Accessible.ListItem
-                        Accessible.name: modelData.title
+                highlight: Rectangle {
+                    radius: Style.radiusSmall
+                    color: Colors.alpha(Colors.text, 0.12) // a light tint: stays visible on the translucent panel
+                }
+                delegate: Item {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    width: list.width
+                    height: 65
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: modelData.title
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 16
-                            spacing: 14
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 16
+                        spacing: 14
 
-                            Item {
-                                implicitWidth: 40
-                                implicitHeight: 40
-                                IconImage {
-                                    anchors.fill: parent
-                                    visible: row.modelData.image !== undefined
-                                    source: row.modelData.image ?? ""
-                                    asynchronous: true
-                                }
-                                Icon {
-                                    anchors.centerIn: parent
-                                    visible: row.modelData.glyph !== undefined
-                                    text: row.modelData.glyph ?? ""
-                                    color: Colors.primary
-                                    font.pixelSize: Style.px(22)
-                                }
-                                Text {
-                                    anchors.centerIn: parent
-                                    visible: row.modelData.emoji !== undefined
-                                    text: row.modelData.emoji ?? ""
-                                    font.pixelSize: Style.px(28)
-                                }
+                        Item {
+                            implicitWidth: 40
+                            implicitHeight: 40
+                            IconImage {
+                                anchors.fill: parent
+                                visible: row.modelData.image !== undefined
+                                source: row.modelData.image ?? ""
+                                asynchronous: true
                             }
-                            ColumnLayout {
+                            Icon {
+                                anchors.centerIn: parent
+                                visible: row.modelData.glyph !== undefined
+                                text: row.modelData.glyph ?? ""
+                                color: Colors.primary
+                                font.pixelSize: Style.px(22)
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                visible: row.modelData.emoji !== undefined
+                                text: row.modelData.emoji ?? ""
+                                font.pixelSize: Style.px(28)
+                            }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            StyledText {
                                 Layout.fillWidth: true
-                                spacing: 0
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    text: row.modelData.title
-                                    elide: Text.ElideRight
-                                    textFormat: Text.PlainText
-                                }
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    visible: text !== ""
-                                    text: row.modelData.subtitle ?? ""
-                                    color: Colors.textVariant
-                                    font.pixelSize: Style.px(14)
-                                    elide: Text.ElideRight
-                                    textFormat: Text.PlainText
-                                }
+                                text: row.modelData.title
+                                elide: Text.ElideRight
+                                textFormat: Text.PlainText
                             }
                             StyledText {
+                                Layout.fillWidth: true
                                 visible: text !== ""
-                                text: row.modelData.hint ?? ""
+                                text: row.modelData.subtitle ?? ""
                                 color: Colors.textVariant
                                 font.pixelSize: Style.px(14)
+                                elide: Text.ElideRight
+                                textFormat: Text.PlainText
                             }
                         }
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onEntered: list.currentIndex = row.index
-                            onClicked: row.modelData.run()
+                        StyledText {
+                            visible: text !== ""
+                            text: row.modelData.hint ?? ""
+                            color: Colors.textVariant
+                            font.pixelSize: Style.px(14)
                         }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: list.currentIndex = row.index
+                        onClicked: row.modelData.run()
                     }
                 }
             }
@@ -515,8 +498,10 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 8
                 Layout.bottomMargin: 8
-                visible: root.imageGrid && carousel.count === 0
-                text: root.emptyText
+                visible: root.imageGrid ? carousel.count === 0 : list.count === 0
+                text: root.imageGrid && root.wallFiles.length === 0 ? (root.mode === "avatar" ? "No images in ~/Pictures" : "No images in ~/Pictures/Wallpapers")
+                    : root.mode === "clipboard" && root.clipLines.length === 0 ? "Clipboard history is empty"
+                    : "No results"
                 color: Colors.textVariant
             }
 
