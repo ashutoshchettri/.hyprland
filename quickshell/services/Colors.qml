@@ -53,22 +53,55 @@ Singleton {
             }
         }
     }
-    // niri includes this file (niri/config.kdl) for the focus ring; it live-reloads when the file changes.
-    // primary animates for 700 ms, so write once it settles.
-    onPrimaryChanged: niriSync.restart()
+    // Palette files for the rest of the desktop, rewritten when the palette changes:
+    // niri (focus ring, included by niri/config.kdl, live-reloads), GTK 3/4 (@define-color, imported by
+    // gtk.css) and Qt (qt6ct color scheme). The colors animate for 700 ms, so write once they settle.
+    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell"
+    onPrimaryChanged: themeSync.restart()
+    onTextChanged: themeSync.restart()
+    onErrorChanged: themeSync.restart()
     Timer {
-        id: niriSync
+        id: themeSync
         interval: 900
-        onTriggered: niriColors.setText(`layout {\n    focus-ring { active-color "${root.primary}"; }\n}\n`)
+        onTriggered: {
+            niriColors.setText(`layout {\n    focus-ring { active-color "${root.primary}"; }\n}\n`);
+            const gtk = {
+                accent_color: primary, accent_bg_color: primary, accent_fg_color: textOnPrimary,
+                window_bg_color: surface, window_fg_color: text,
+                view_bg_color: surface, view_fg_color: text,
+                headerbar_bg_color: surface, headerbar_fg_color: text,
+                dialog_bg_color: surface, dialog_fg_color: text,
+                popover_bg_color: surfaceContainerHigh, popover_fg_color: text,
+                card_bg_color: surfaceContainerHigh, card_fg_color: text,
+                sidebar_bg_color: surface, sidebar_fg_color: text,
+                destructive_bg_color: error, destructive_fg_color: textOnError
+            };
+            gtkColors.setText(Object.keys(gtk).map(k => `@define-color ${k} ${gtk[k]};\n`).join(""));
+            // QPalette order: WindowText Button Light Midlight Dark Mid Text BrightText ButtonText Base Window
+            // Shadow Highlight HighlightedText Link LinkVisited AlternateBase ToolTipBase ToolTipText PlaceholderText Accent
+            const qt = [text, surfaceContainerHigh, surfaceContainerHighest, surfaceContainerHigh, surface, surfaceContainerHigh, text, text, text, surface, surface,
+                surface, primary, textOnPrimary, primary, textVariant, surfaceContainerHigh, surfaceContainerHigh, text, textVariant, primary].join(", ");
+            qtColors.setText(`[ColorScheme]\nactive_colors=${qt}\ninactive_colors=${qt}\ndisabled_colors=${qt.replace(new RegExp(String(text), "g"), String(textVariant))}\n`);
+        }
     }
     FileView {
         id: niriColors
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/niri-colors.kdl"
+        path: root.stateDir + "/niri-colors.kdl"
+        printErrors: false
+    }
+    FileView {
+        id: gtkColors
+        path: root.stateDir + "/gtk-colors.css"
+        printErrors: false
+    }
+    FileView {
+        id: qtColors
+        path: root.stateDir + "/qt-colors.conf"
         printErrors: false
     }
     Component.onCompleted: {
         regenerate();
-        niriSync.restart();
+        themeSync.restart();
     }
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
