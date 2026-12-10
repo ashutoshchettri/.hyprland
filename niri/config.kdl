@@ -16,6 +16,7 @@ input {
         scroll-factor 0.5
     }
     mouse { accel-profile "flat"; }
+    workspace-auto-back-and-forth // pressing the current workspace's key returns to the previous one, like Hyprland
     focus-follows-mouse // hovering a window focuses it, like Hyprland's follow_mouse
 }
 
