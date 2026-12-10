@@ -15,6 +15,7 @@ PanelWindow {
     property bool alignLeft: false
     property bool alignRight: false
     property bool centered: false // middle of the screen, not under the bar
+    property bool blur: true // ask the compositor to blur behind the panel
     property bool tall: false // right drawer that fills the height between the frame strips
     default property DropPanel panel
 
@@ -40,7 +41,9 @@ PanelWindow {
     WlrLayershell.namespace: `qs-${name}`
     // Compositor blur behind the panel only (ext-background-effect); the panel slides by a transform, so the
     // region trails it during the ~300 ms slide.
-    BackgroundEffect.blurRegion: Region {
+    BackgroundEffect.blurRegion: blur ? panelBlur : null
+    Region {
+        id: panelBlur
         item: root.panel
         radius: Style.radius
     }
