@@ -36,9 +36,9 @@ Item {
     Behavior on progress {
         // Eases in and out evenly (see Style.standard); closing is a little faster than opening.
         NumberAnimation {
-            duration: root.open ? 380 : 260
+            duration: root.open ? 460 : 260
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Style.standard
+            easing.bezierCurve: root.open ? Style.drawerSpring : Style.standard
         }
     }
 
