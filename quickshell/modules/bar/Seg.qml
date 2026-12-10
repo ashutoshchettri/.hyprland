@@ -18,7 +18,6 @@ Rectangle {
     property bool round: false // icon-only: a fixed-width pill with the glyph centered
     property int iconPillExtra: 13 // extra width that makes icon-only pills capsules, not circles
     property string tooltip: "" // shown under the pill after a short hover
-    property bool clickedHover: false // no hover highlight after a click, until the pointer leaves
     signal clicked(var mouse)
     signal wheel(var wheel)
 
@@ -37,7 +36,7 @@ Rectangle {
         anchors.fill: parent
         radius: parent.radius
         color: Colors.text
-        opacity: root.interactive && mouse.containsMouse && !root.clickedHover ? 0.08 : 0
+        opacity: root.interactive && mouse.containsMouse && Visibility.current === "" ? 0.08 : 0
         Behavior on opacity { Anim { duration: Style.animFast } }
     }
     Item {
@@ -57,15 +56,12 @@ Rectangle {
         acceptedButtons: root.interactive ? root.buttons : Qt.NoButton
         cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
         onContainsMouseChanged: {
-            if (!containsMouse)
-                root.clickedHover = false;
             containsMouse && root.tooltip ? tipDelay.restart() : (tipDelay.stop(), tip.visible = false);
         }
         // Acts on press, not on click: while a drawer is open the compositor cancels the pointer
         // grab right after the press, so the release never arrives and no click is emitted.
         onPressed: e => {
             tip.visible = false;
-            root.clickedHover = true;
             root.clicked(e);
         }
         onWheel: e => root.wheel(e)

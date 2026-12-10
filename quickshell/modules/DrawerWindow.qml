@@ -41,7 +41,7 @@ PanelWindow {
     // Compositor blur behind the panel only (ext-background-effect); the panel slides by a transform, so the
     // region trails it during the ~300 ms slide.
     BackgroundEffect.blurRegion: Region {
-        item: root.panel
+        item: root.name === "dashboard" ? null : root.panel // the dashboard is not blurred behind
         radius: Style.radius
     }
     WlrLayershell.layer: WlrLayer.Overlay // above the click-catching backdrop (Drawers.qml)

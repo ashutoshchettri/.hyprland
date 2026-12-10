@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.services
 
 // Track progress with elapsed / total time. Click or drag to seek; the
 // seek is applied on release so dragging doesn't stutter the player.
