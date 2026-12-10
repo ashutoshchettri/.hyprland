@@ -70,7 +70,7 @@ WlSessionLockSurface {
             visible: count > 0
             implicitWidth: pillRow.implicitWidth + 32
             implicitHeight: 48
-            radius: 24
+            radius: Style.radius
             color: Colors.alpha(Colors.surfaceContainerHigh, 0.92)
             RowLayout {
                 id: pillRow

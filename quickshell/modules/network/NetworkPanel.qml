@@ -213,7 +213,7 @@ DropPanel {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 42
-                        radius: 21
+                        radius: Style.radius
                         color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
                         border.width: 1
                         border.color: root.failure ? Colors.error : Colors.outline
@@ -270,7 +270,7 @@ DropPanel {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 42
-        radius: 21
+        radius: Style.radius
         color: settingsMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHigh, Style.cardAlpha) : "transparent"
         Behavior on color { CAnim {} }
         Accessible.role: Accessible.Button

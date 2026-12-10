@@ -182,7 +182,7 @@ DropPanel {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 42
-        radius: 21
+        radius: Style.radius
         color: settingsMouse.containsMouse ? Colors.alpha(Colors.surfaceContainerHigh, Style.cardAlpha) : "transparent"
         Behavior on color { CAnim {} }
         Accessible.role: Accessible.Button

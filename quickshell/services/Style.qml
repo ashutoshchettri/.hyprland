@@ -19,8 +19,8 @@ Singleton {
     readonly property int barMargin: Settings.barMargin
     readonly property int barPad: barMargin // space above the pills, like the gap at their sides; Hyprland's gap adds the same below
     readonly property int barStrip: barHeight + barPad
-    readonly property int radius: Math.round(24 * Settings.radiusScale)
-    readonly property int radiusSmall: Math.round(15 * Settings.radiusScale)
+    readonly property int radius: Math.round(10 * Settings.radiusScale)
+    readonly property int radiusSmall: Math.round(10 * Settings.radiusScale)
     readonly property int spacing: 8
     readonly property int padding: 20
     readonly property int textSize: px(16)
@@ -33,9 +33,9 @@ Singleton {
     // Material 3 Expressive shape scale.
     readonly property int shapeXS: Math.round(4 * Settings.radiusScale)
     readonly property int shapeS: Math.round(8 * Settings.radiusScale)
-    readonly property int shapeM: Math.round(12 * Settings.radiusScale)
-    readonly property int shapeL: Math.round(16 * Settings.radiusScale)
-    readonly property int shapeXL: Math.round(28 * Settings.radiusScale)
+    readonly property int shapeM: Math.round(10 * Settings.radiusScale)
+    readonly property int shapeL: Math.round(10 * Settings.radiusScale)
+    readonly property int shapeXL: Math.round(10 * Settings.radiusScale)
     // Type scale (px). Emphasized weights are applied where used.
     readonly property int textLabel: px(12)
     readonly property int textBody: px(14)

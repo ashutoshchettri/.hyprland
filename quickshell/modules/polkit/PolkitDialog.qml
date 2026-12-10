@@ -60,7 +60,7 @@ Scope {
                     Rectangle {
                         implicitWidth: 52
                         implicitHeight: 52
-                        radius: 16
+                        radius: Style.radius
                         color: Colors.primaryContainer
                         IconImage {
                             anchors.centerIn: parent

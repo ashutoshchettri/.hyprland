@@ -27,7 +27,7 @@ Card {
             visible: Notifs.history.length > 0
             implicitHeight: 35
             implicitWidth: clearLabel.implicitWidth + 24
-            radius: 18
+            radius: Style.radius
             color: clearMouse.containsMouse ? Colors.primary : Colors.secondaryContainer // M3 tonal button
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button

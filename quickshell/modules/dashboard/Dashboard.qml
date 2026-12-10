@@ -50,7 +50,7 @@ DropPanel {
                     readonly property bool on: Visibility.dashTab === modelData.id
                     implicitWidth: tabLabel.implicitWidth + 32
                     implicitHeight: 36
-                    radius: height / 2
+                    radius: Style.radius
                     color: on ? Colors.secondaryContainer : "transparent"
                     Behavior on color { CAnim {} }
                     Accessible.role: Accessible.Button

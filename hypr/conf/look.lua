@@ -10,7 +10,7 @@ hl.config({
         layout           = "dwindle",
     },
     decoration = {
-        rounding = 16, -- same radius as the bar pills (32 px tall)
+        rounding = 10, -- same radius as the shell (Style.radius)
         shadow   = { enabled = false },
         blur     = { enabled = false }, -- Hyprland's default is on
         -- No borders, so dim unfocused windows to show which one has focus.

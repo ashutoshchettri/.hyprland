@@ -85,9 +85,9 @@ spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
 spawn-at-startup "blueman-applet"
 spawn-at-startup "mcontrolcenter"
 
-// Same 16 px corners as the bar pills.
+// Same 10 px corners as the shell (Style.radius).
 window-rule {
-    geometry-corner-radius 16
+    geometry-corner-radius 10
     clip-to-geometry true
 }
 window-rule {

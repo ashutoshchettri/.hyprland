@@ -375,7 +375,7 @@ Item {
                     Rectangle {
                         implicitHeight: 44
                         implicitWidth: applyLabel.implicitWidth + 40
-                        radius: height / 2
+                        radius: Style.radius
                         color: applyMouse.containsMouse ? Colors.textOnPrimaryContainer : Colors.primary
                         Behavior on color { CAnim {} }
                         Accessible.role: Accessible.Button
@@ -509,7 +509,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 58
-                radius: height / 2
+                radius: Style.radius
                 color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
 
                 RowLayout {

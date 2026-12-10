@@ -125,7 +125,7 @@ Rectangle {
                         required property NotificationAction modelData
                         implicitHeight: 35
                         implicitWidth: actionLabel.implicitWidth + 24
-                        radius: 18
+                        radius: Style.radius
                         color: actionMouse.containsMouse ? Colors.primary : Colors.secondaryContainer
                         Behavior on color { CAnim {} }
                         StyledText {

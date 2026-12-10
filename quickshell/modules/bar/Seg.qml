@@ -29,7 +29,7 @@ Rectangle {
     // Whole pixels, so pill edges stay crisp.
     implicitWidth: round ? root.pillSize + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
     implicitHeight: root.pillSize
-    radius: height / 2
+    radius: Style.radius
     color: Colors.surfaceContainer // the dark gray pill every bar item sits in
 
     Rectangle {
