@@ -139,15 +139,9 @@ Item {
                 color: Relay.pairing ? root.ink : Relay.battery <= 15 ? root.redInk : Colors.text
             }
         }
-        // Brightness, volume, mic, network, bluetooth and battery share one pill; each one is clickable.
+        // Brightness, volume and microphone: one pill, icon and percentage each; a click opens the control center.
         Seg {
-            tooltip: [
-                root.wired ? "Wired connection" : root.wifi ? `${root.networkName} · ${Math.round(root.signal * 100)}%` : "Wi-Fi disconnected",
-                !root.btOn ? "Bluetooth off" : root.btConnected > 0 ? Bluetooth.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : "Bluetooth on · no devices",
-                root.battery?.isLaptopBattery ? root.batteryTip : ""
-            ].filter(s => s).join("\n")
             spacing: 14
-            // Brightness, volume and microphone: icon and percentage each; a click opens the control center.
             MouseArea {
                 visible: Brightness.available
                 implicitWidth: brightRow.implicitWidth
@@ -192,6 +186,15 @@ Item {
                     BarText { text: `${Math.round(Audio.micVolume * 100)}%`; color: Audio.micMuted ? root.muted : Colors.text }
                 }
             }
+        }
+        // Network, bluetooth and battery share one pill; network and bluetooth are still clickable.
+        Seg {
+            tooltip: [
+                root.wired ? "Wired connection" : root.wifi ? `${root.networkName} · ${Math.round(root.signal * 100)}%` : "Wi-Fi disconnected",
+                !root.btOn ? "Bluetooth off" : root.btConnected > 0 ? Bluetooth.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : "Bluetooth on · no devices",
+                root.battery?.isLaptopBattery ? root.batteryTip : ""
+            ].filter(s => s).join("\n")
+            spacing: 14
             MouseArea {
                 implicitWidth: netIcon.implicitWidth
                 implicitHeight: netIcon.implicitHeight
