@@ -32,7 +32,7 @@ output "DP-1" {
 }
 
 layout {
-    gaps 3 // same gap between windows, and from windows to the screen edge and the bar
+    gaps 5 // same gap between windows, and from windows to the screen edge and the bar
     center-focused-column "never"
     default-column-width { proportion 1.0; } // new windows open full width
     preset-column-widths {
