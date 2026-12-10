@@ -19,14 +19,6 @@ Singleton {
         winProc.running = true;
         outProc.running = true;
     }
-    // Focus workspace number `idx` on the monitor `output`.
-    function focusWorkspace(output, idx) {
-        // focus-monitor warps the pointer to the monitor center, so only use it to cross monitors.
-        if (output === focusedOutput)
-            Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", String(idx)]);
-        else
-            Quickshell.execDetached(["sh", "-c", 'niri msg action focus-monitor "$1" && niri msg action focus-workspace "$2"', "sh", output, String(idx)]);
-    }
     function focusWindow(id) {
         Quickshell.execDetached(["niri", "msg", "action", "focus-window", "--id", String(id)]);
     }

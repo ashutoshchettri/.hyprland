@@ -1,0 +1,27 @@
+#!/bin/bash
+# Hyprland-style shared workspaces 1-5 on niri: usage `ws focus|move|send N [OUTPUT]`.
+# Workspaces ws1-ws5 are a pool any monitor can show. An empty one is pulled onto the monitor
+# you ask from (OUTPUT, default the focused one); one with windows stays where it is.
+set -eu
+cmd=$1 n=$2
+out=${3:-$(niri msg -j focused-output | jq -r .name)}
+ref="ws$n"
+
+ws=$(niri msg -j workspaces | jq -c --arg r "$ref" '.[] | select(.name == $r)')
+if [ -n "$ws" ]; then
+    id=$(jq .id <<<"$ws")
+    if [ "$(jq -r .output <<<"$ws")" != "$out" ] &&
+        ! niri msg -j windows | jq -e --argjson id "$id" 'any(.[]; .workspace_id == $id)' >/dev/null; then
+        niri msg action move-workspace-to-monitor --reference "$ref" "$out"
+    fi
+fi
+
+case $cmd in
+focus)
+    # focus-monitor warps the pointer, so only cross monitors when needed
+    [ "$(niri msg -j focused-output | jq -r .name)" = "$out" ] || niri msg action focus-monitor "$out"
+    niri msg action focus-workspace "$ref" ;;
+move) niri msg action move-window-to-workspace "$ref" ;;
+send) niri msg action move-window-to-workspace --focus false "$ref" ;;
+*) echo "usage: ws focus|move|send N [OUTPUT]" >&2; exit 2 ;;
+esac

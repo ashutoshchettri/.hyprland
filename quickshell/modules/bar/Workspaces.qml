@@ -17,18 +17,15 @@ RowLayout {
     required property color urgent
 
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
-    // niri workspaces are numbered per monitor (idx); Hyprland's are global (id).
-    readonly property var niriWs: Niri.workspaces.filter(w => w.output === screen.name)
-    // The pill number of a niri workspace: the 1-5 of its name (ws1-ws5), else its position.
-    function niriNum(w) {
-        return w.name?.startsWith("ws") ? Number(w.name.slice(2)) : w.idx;
-    }
-    // niri's workspace for pill `id`: the one named ws<id>, else an unnamed one at that position.
+    // niri workspaces belong to one monitor each, so 1-5 are the named workspaces ws1-ws5, a pool every
+    // monitor can show (niri/scripts/ws moves them around). Pill `id` is the one named ws<id>, on any monitor.
     function niriFor(id) {
-        return niriWs.find(w => w.name === `ws${id}`) ?? niriWs.find(w => !w.name && w.idx === id);
+        return Niri.workspaces.find(w => w.name === `ws${id}`);
     }
-    readonly property int activeId: Niri.active ? (niriWs.find(w => w.is_active) ? niriNum(niriWs.find(w => w.is_active)) : 1) : (monitor?.activeWorkspace?.id ?? 1)
-    readonly property int count: Niri.active ? Math.max(5, ...niriWs.map(niriNum)) : Math.max(5, ...Hyprland.workspaces.values.filter(w => w.id > 0).map(w => w.id))
+    // The pill of the workspace this monitor shows; none while it shows an unnamed one.
+    readonly property var niriShown: Niri.workspaces.find(w => w.output === screen.name && w.is_active)
+    readonly property int activeId: Niri.active ? (niriShown?.name?.startsWith("ws") ? Number(niriShown.name.slice(2)) : 0) : (monitor?.activeWorkspace?.id ?? 1)
+    readonly property int count: Niri.active ? 5 : Math.max(5, ...Hyprland.workspaces.values.filter(w => w.id > 0).map(w => w.id))
 
     // The workspace's state ({urgent}) if it has windows, else null.
     function info(id) {
@@ -71,7 +68,7 @@ RowLayout {
             }
             TapHandler {
                 // Hyprland runs the Lua config, so dispatches are Lua expressions.
-                onTapped: Niri.active ? Niri.focusWorkspace(root.screen.name, root.niriFor(cell.wsId)?.name ?? cell.wsId) : Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
+                onTapped: Niri.active ? Quickshell.execDetached([Quickshell.env("HOME") + "/.config/niri/scripts/ws", "focus", String(cell.wsId), root.screen.name]) : Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
             }
         }
     }
