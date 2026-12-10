@@ -53,7 +53,23 @@ Singleton {
             }
         }
     }
-    Component.onCompleted: regenerate()
+    // niri includes this file (niri/config.kdl) for the focus ring; it live-reloads when the file changes.
+    // primary animates for 700 ms, so write once it settles.
+    onPrimaryChanged: niriSync.restart()
+    Timer {
+        id: niriSync
+        interval: 900
+        onTriggered: niriColors.setText(`layout {\n    focus-ring { active-color "${root.primary}"; }\n}\n`)
+    }
+    FileView {
+        id: niriColors
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell/niri-colors.kdl"
+        printErrors: false
+    }
+    Component.onCompleted: {
+        regenerate();
+        niriSync.restart();
+    }
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
     }

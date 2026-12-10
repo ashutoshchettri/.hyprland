@@ -40,7 +40,7 @@ layout {
         proportion 0.5
         proportion 0.66667
     }
-    // shortcut: accent hardcoded to the shell's default seed (#8fc7bb), not synced with Settings.accent; template it via matugen if you change accent
+    // active-color is the fallback; the shell writes the live accent to niri-colors.kdl (included at the bottom).
     focus-ring {
         width 2
         active-color "#8fc7bb"
@@ -248,3 +248,6 @@ binds {
     F4 allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn "sh" "-c" "brightnessctl -e4 -n2 set 5%+ && qs ipc call brightness refresh"; }
     F3 allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn "sh" "-c" "brightnessctl -e4 -n2 set 5%- && qs ipc call brightness refresh"; }
 }
+
+// Live accent from the shell (services/Colors.qml). Optional so niri still starts before the shell has run.
+include "~/.local/state/quickshell/niri-colors.kdl" optional=true
