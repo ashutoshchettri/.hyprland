@@ -54,8 +54,8 @@ Singleton {
         }
     }
     // Palette files for the rest of the desktop, rewritten when the palette changes:
-    // niri (focus ring, included by niri/config.kdl, live-reloads), GTK 3/4 (@define-color, imported by
-    // gtk.css) and Qt (qt6ct color scheme). The colors animate for 700 ms, so write once they settle.
+    // GTK 3/4 (@define-color, imported by gtk.css) and Qt (qt6ct color scheme).
+    // The colors animate for 700 ms, so write once they settle.
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell"
     onPrimaryChanged: themeSync.restart()
     onTextChanged: themeSync.restart()
@@ -64,7 +64,6 @@ Singleton {
         id: themeSync
         interval: 900
         onTriggered: {
-            niriColors.setText(`layout {\n    focus-ring { active-color "${root.primary}"; }\n}\n`);
             const gtk = {
                 accent_color: primary, accent_bg_color: primary, accent_fg_color: textOnPrimary,
                 window_bg_color: surface, window_fg_color: text,
@@ -83,11 +82,6 @@ Singleton {
                 surface, primary, textOnPrimary, primary, textVariant, surfaceContainerHigh, surfaceContainerHigh, text, textVariant, primary].join(", ");
             qtColors.setText(`[ColorScheme]\nactive_colors=${qt}\ninactive_colors=${qt}\ndisabled_colors=${qt.replace(new RegExp(String(text), "g"), String(textVariant))}\n`);
         }
-    }
-    FileView {
-        id: niriColors
-        path: root.stateDir + "/niri-colors.kdl"
-        printErrors: false
     }
     FileView {
         id: gtkColors
