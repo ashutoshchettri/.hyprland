@@ -24,7 +24,7 @@ hl.config({
         middle_click_paste       = false,
     },
     binds = {
-        workspace_back_and_forth = true,
+        workspace_back_and_forth = false,
         allow_workspace_cycles   = true,
     },
     cursor = {
