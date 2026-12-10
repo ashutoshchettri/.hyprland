@@ -49,6 +49,7 @@ layout {
 // by-path names are fixed by PCI address, so no udev rule is needed (cardN numbers can swap between boots).
 debug {
     render-drm-device "/dev/dri/by-path/pci-0000:00:02.0-render"
+    disable-cursor-plane // DP-1 scans out on the NVIDIA GPU; its hardware cursor plane lagged, so draw the cursor in software
 }
 
 prefer-no-csd
