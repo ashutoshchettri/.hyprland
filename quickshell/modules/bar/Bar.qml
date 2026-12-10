@@ -65,7 +65,6 @@ Item {
         anchors.left: parent.left
         spacing: Style.barGap
         Seg {
-            tooltip: "Settings  ·  right-click: yazi"
             round: true
             interactive: true
             Accessible.role: Accessible.Button
@@ -78,7 +77,6 @@ Item {
             }
         }
         Seg {
-            tooltip: "Workspaces  ·  right-click: overview"
             interactive: true
             buttons: Qt.RightButton // left clicks go through to the workspace numbers
             onClicked: e => {
@@ -121,14 +119,9 @@ Item {
         spacing: Style.barGap
 
         // The paired phone (Elara Link): battery while connected, accent while it asks to pair.
-        // Its notifications only show in the tooltip.
         Seg {
             id: phone
-            readonly property bool alert: Notifs.phoneCount > 0
             visible: Relay.paired || Relay.pairing !== null
-            tooltip: Relay.pairing ? `${Relay.pairing.name} wants to pair`
-                : `${!Relay.connected ? `${Relay.phone?.name ?? "Phone"}  ·  not connected`
-                : `${Relay.phone.name}${Relay.battery >= 0 ? `  ·  ${Relay.battery}%${Relay.charging ? " charging" : ""}` : ""}`}${alert ? `  ·  ${Notifs.phoneCount} notification${Notifs.phoneCount === 1 ? "" : "s"}` : ""}`
             interactive: true
             spacing: 5
             color: Relay.pairing ? root.acc : Colors.alpha(Colors.surfaceContainer, Style.panelAlpha)
@@ -198,7 +191,6 @@ Item {
         Seg {
             id: bell
             readonly property bool unread: Notifs.history.length > 0
-            tooltip: `${Notifs.history.length || "No"} notification${Notifs.history.length === 1 ? "" : "s"}${Notifs.dnd ? "  ·  silent" : ""}  ·  right-click: silent`
             round: true
             interactive: true
             color: unread ? root.alertRed : Colors.alpha(Colors.surfaceContainer, Style.panelAlpha)
@@ -212,7 +204,6 @@ Item {
             }
         }
         Seg {
-            tooltip: "Power"
             round: true
             interactive: true
             Accessible.role: Accessible.Button

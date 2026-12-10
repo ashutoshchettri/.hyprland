@@ -46,7 +46,6 @@ Seg {
     leftPad: 12
     rightPad: micInUse || sharing || Idle.awake ? 8 : 12
     interactive: true
-    tooltip: root.playing && root.track ? `${root.track}  ·  middle-click: play/pause, scroll: skip` : Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
     // Left: dashboard. Middle: play/pause. Scroll: previous/next track.
     onClicked: e => e.button === Qt.MiddleButton ? player?.togglePlaying() : Visibility.toggle("dashboard", screen)
     onWheel: e => e.angleDelta.y > 0 ? player?.previous() : player?.next()
