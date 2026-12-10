@@ -257,14 +257,17 @@ Item {
         id: panelRect
 
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.open ? root.height - height : root.height + root.fillet
+        // 0 = risen, 1 = sunk into the bottom strip. Only this animates for the slide: `height` follows the
+        // results (animated on its own), and y is derived from it, so the bottom edge and the search box never move.
+        property real hide: root.open ? 0 : 1
+        Behavior on hide { Anim {} }
+        y: root.height - height + hide * (height + root.fillet)
         width: root.imageGrid ? 1100 : 640
         height: content.implicitHeight + Style.padding * 2
         color: Colors.alpha(Colors.surface, Style.panelAlpha) // same as the frame it rises from
         radius: Style.radius
         bottomLeftRadius: 0
         bottomRightRadius: 0
-        Behavior on y { Anim {} }
         Behavior on width { Anim {} }
         Behavior on height { Anim { duration: Style.animFast } }
 
