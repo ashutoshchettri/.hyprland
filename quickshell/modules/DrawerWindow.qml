@@ -38,6 +38,12 @@ PanelWindow {
     // No input mask: the panel slides in by a transform, which a Region does not follow, so a
     // mask taken from the panel ends up outside the window and nothing is clickable.
     WlrLayershell.namespace: `qs-${name}`
+    // Compositor blur behind the panel only (ext-background-effect); the panel slides by a transform, so the
+    // region trails it during the ~300 ms slide.
+    BackgroundEffect.blurRegion: Region {
+        item: root.panel
+        radius: Style.radius
+    }
     WlrLayershell.layer: WlrLayer.Overlay // above the click-catching backdrop (Drawers.qml)
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
