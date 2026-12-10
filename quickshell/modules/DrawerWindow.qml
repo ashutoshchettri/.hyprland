@@ -44,8 +44,16 @@ PanelWindow {
     BackgroundEffect.blurRegion: blur ? panelBlur : null
     Region {
         id: panelBlur
-        item: root.panel
+        item: blurRect
         radius: Style.radius
+    }
+    // Tracks the card as it slides; the panel Item itself is the whole window and never moves.
+    property Item blurRect: Item {
+        parent: root.contentItem
+        x: root.panel.panel.x + root.panel.slideX
+        y: root.panel.panel.y + root.panel.slideY
+        width: root.panel.panel.width
+        height: root.panel.panel.height
     }
     WlrLayershell.layer: WlrLayer.Overlay // above the click-catching backdrop (Drawers.qml)
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None

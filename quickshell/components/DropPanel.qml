@@ -26,6 +26,11 @@ Item {
     // True while any part of the panel is on screen; the window maps only then.
     readonly property bool shown: progress > 0.001
 
+    // The card's slide offset; the blur region in DrawerWindow follows it (a Region ignores transforms).
+    readonly property real slideX: side ? (panelRect.width + fillet) * (1 - progress) : 0
+    readonly property real slideY: side ? 0 : attached ? -(panelRect.height + fillet) * (1 - progress)
+        : origin === Item.Center ? 0 : -12 * (1 - progress)
+
     // 0 = hidden, 1 = shown
     property real progress: open ? 1 : 0
     Behavior on progress {
@@ -59,9 +64,8 @@ Item {
         // Attached: slides out from under the bar (the window clips it there). Floating
         // drop-downs slide down 12 px; centered panels only scale.
         transform: Translate {
-            x: root.side ? (panelRect.width + root.fillet) * (1 - root.progress) : 0
-            y: root.side ? 0 : root.attached ? -(panelRect.height + root.fillet) * (1 - root.progress)
-                : root.origin === Item.Center ? 0 : -12 * (1 - root.progress)
+            x: root.slideX
+            y: root.slideY
         }
         color: Colors.alpha(Colors.surface, Style.panelAlpha)
         radius: Style.radius

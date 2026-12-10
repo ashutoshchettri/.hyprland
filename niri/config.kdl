@@ -86,7 +86,7 @@ spawn-at-startup "mcontrolcenter"
 // and the shell supplies the exact region per panel.
 layer-rule {
     // Only surfaces that give an exact blur region; others (backdrop, launcher, popups, osd) would blur whole.
-    match namespace="^qs-(bar|control|network|bluetooth|relay|overview|screenshot|edit)$"
+    match namespace="^qs-(bar|dashboard|notifications|control|network|bluetooth|relay|overview|screenshot|edit)$"
     background-effect {
         blur true
         xray true

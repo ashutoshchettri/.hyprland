@@ -102,14 +102,12 @@ Scope {
         id: dashWin
         screen: root.modelData
         name: "dashboard"
-        blur: false
         Dashboard {}
     }
     DrawerWindow {
         id: notifWin
         screen: root.modelData
         name: "notifications"
-        blur: false
         alignRight: true
         tall: true // slides in from the right frame, full height
         NotificationCenter {}
