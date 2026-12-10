@@ -418,7 +418,7 @@ Item {
                 }
                 highlight: Rectangle {
                     radius: Style.radiusSmall
-                    color: Colors.surfaceContainerHigh
+                    color: Colors.alpha(Colors.text, 0.12) // a light tint: stays visible on the translucent panel
                 }
                 delegate: Item {
                     id: row
