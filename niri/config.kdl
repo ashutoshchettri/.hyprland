@@ -215,6 +215,8 @@ binds {
     Mod+Alt+5 hotkey-overlay-title="Send to workspace 5" { move-window-to-workspace "ws5" focus=false; }
     Mod+WheelScrollDown cooldown-ms=150 hotkey-overlay-title="Next workspace" { focus-workspace-down; }
     Mod+WheelScrollUp cooldown-ms=150 hotkey-overlay-title="Previous workspace" { focus-workspace-up; }
+    Mod+TouchpadScrollLeft cooldown-ms=150 hotkey-overlay-title="Focus left" { focus-column-left; }
+    Mod+TouchpadScrollRight cooldown-ms=150 hotkey-overlay-title="Focus right" { focus-column-right; }
     Mod+MouseBack hotkey-overlay-title="Focus left" { focus-column-left; }
     Mod+MouseForward hotkey-overlay-title="Focus right" { focus-column-right; }
 
