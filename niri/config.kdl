@@ -57,6 +57,7 @@ debug {
 }
 
 prefer-no-csd
+overview { backdrop-color "#000000"; } // pure black like the shell panels
 hotkey-overlay { skip-at-startup; }
 screenshot-path null // screenshots go through the shell's screenshot menu
 
