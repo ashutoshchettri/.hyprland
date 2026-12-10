@@ -15,7 +15,7 @@ Rectangle {
     readonly property Notification n: modelData
     readonly property bool critical: n?.urgency === NotificationUrgency.Critical
     property bool hovered: hover.hovered
-    property color fill: Colors.surfaceContainer
+    property color fill: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
     property bool showApp: true // off inside app groups, whose header already names the app
     property bool dismissable: true // off on the lock screen, where the card is read-only
     signal activated

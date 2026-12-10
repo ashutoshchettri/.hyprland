@@ -260,7 +260,7 @@ Item {
         y: root.open ? root.height - height : root.height + root.fillet
         width: root.imageGrid ? 1100 : 640
         height: content.implicitHeight + Style.padding * 2
-        color: Colors.surface // same as the frame it rises from
+        color: Colors.alpha(Colors.surface, Style.panelAlpha) // same as the frame it rises from
         radius: Style.radius
         bottomLeftRadius: 0
         bottomRightRadius: 0

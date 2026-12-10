@@ -145,7 +145,7 @@ Card {
                     visible: group.count > 1
                     implicitHeight: 20
                     implicitWidth: countLabel.implicitWidth + 14
-                    radius: 10
+                    radius: Style.radius
                     color: Colors.alpha(Colors.primaryContainer, 0.8)
                     StyledText {
                         id: countLabel

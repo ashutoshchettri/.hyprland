@@ -131,7 +131,7 @@ Item {
                 : `${Relay.phone.name}${Relay.battery >= 0 ? `  ·  ${Relay.battery}%${Relay.charging ? " charging" : ""}` : ""}`}${alert ? `  ·  ${Notifs.phoneCount} notification${Notifs.phoneCount === 1 ? "" : "s"}` : ""}`
             interactive: true
             spacing: 5
-            color: Relay.pairing ? root.acc : Colors.surfaceContainer
+            color: Relay.pairing ? root.acc : Colors.alpha(Colors.surfaceContainer, Style.panelAlpha)
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Phone"
@@ -201,7 +201,7 @@ Item {
             tooltip: `${Notifs.history.length || "No"} notification${Notifs.history.length === 1 ? "" : "s"}${Notifs.dnd ? "  ·  silent" : ""}  ·  right-click: silent`
             round: true
             interactive: true
-            color: unread ? root.alertRed : Colors.surfaceContainer
+            color: unread ? root.alertRed : Colors.alpha(Colors.surfaceContainer, Style.panelAlpha)
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Notifications"

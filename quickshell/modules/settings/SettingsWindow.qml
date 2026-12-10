@@ -30,7 +30,7 @@ FloatingWindow {
     onVisibleChanged: Visibility.settingsOpen = visible
     implicitWidth: 960
     implicitHeight: 640
-    color: Colors.surface
+    color: Colors.alpha(Colors.surface, Style.panelAlpha)
 
     // A click anywhere outside the window closes it.
     HyprlandFocusGrab {
@@ -125,7 +125,7 @@ FloatingWindow {
             Layout.bottomMargin: 12
             Layout.rightMargin: 12
             radius: Style.shapeXL + 8
-            color: Colors.surfaceContainer
+            color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
 
             StackLayout {
                 anchors.fill: parent

@@ -129,7 +129,7 @@ Card {
 
         Layout.fillWidth: true
         implicitHeight: 52
-        radius: 10
+        radius: Style.radius
         color: on ? Colors.alpha(Colors.primary, 0.12) : swMouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
         border.width: 1
         border.color: on ? Colors.alpha(Colors.primary, 0.55) : "transparent"
@@ -318,7 +318,7 @@ Card {
         Layout.fillWidth: true
         visible: PowerProfile.available
         implicitHeight: 40
-        radius: 10
+        radius: Style.radius
         color: Colors.surfaceContainerHigh
 
         Rectangle {

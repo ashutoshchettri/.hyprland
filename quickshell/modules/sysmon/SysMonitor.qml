@@ -159,7 +159,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: procs.implicitHeight + 20
         radius: Style.radiusSmall
-        color: Colors.surfaceContainer
+        color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
 
         ColumnLayout {
             id: procs

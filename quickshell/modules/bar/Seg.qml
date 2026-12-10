@@ -30,7 +30,7 @@ Rectangle {
     implicitWidth: round ? root.pillSize + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
     implicitHeight: root.pillSize
     radius: Style.radius
-    color: Colors.surfaceContainer // the dark gray pill every bar item sits in
+    color: Colors.alpha(Colors.surfaceContainer, Style.panelAlpha) // the dark gray pill every bar item sits in
 
     Rectangle {
         anchors.fill: parent
