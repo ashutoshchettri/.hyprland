@@ -81,14 +81,21 @@ spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
 spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
 spawn-at-startup "blueman-applet"
 
-// Minimal blur for the shell: xray blurs only the wallpaper (cheap, no per-frame re-blur of windows),
-// and the shell supplies the exact region per panel.
+// Blur for the shell, with the exact region per surface given by the shell.
+// The bar is xray (blurs only the wallpaper: cheap, since it is on screen all the time). Popups are not:
+// over a window, xray would show the blurred wallpaper in place of the window behind them.
 layer-rule {
-    // Only surfaces that give an exact blur region; others (backdrop, launcher, popups, osd) would blur whole.
-    match namespace="^qs-(bar|launcher|dashboard|notifications|control|network|bluetooth|relay|overview|screenshot|edit)$"
+    match namespace="^qs-bar$"
     background-effect {
         blur true
         xray true
+    }
+}
+layer-rule {
+    match namespace="^qs-(launcher|dashboard|notifications|control|network|bluetooth|relay|overview|screenshot|edit)$"
+    background-effect {
+        blur true
+        xray false
     }
 }
 
