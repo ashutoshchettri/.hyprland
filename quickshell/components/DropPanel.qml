@@ -63,7 +63,7 @@ Item {
             y: root.side ? 0 : root.attached ? -(panelRect.height + root.fillet) * (1 - root.progress)
                 : root.origin === Item.Center ? 0 : -12 * (1 - root.progress)
         }
-        color: root.attached ? Colors.surface : Colors.alpha(Colors.surface, Style.panelAlpha) // attached: same as the frame
+        color: Colors.alpha(Colors.surface, Style.panelAlpha)
         radius: Style.radius
         topRightRadius: root.attached && root.flushRight ? 0 : radius // flush with the right screen edge
         bottomLeftRadius: root.side ? 0 : radius
@@ -79,6 +79,7 @@ Item {
             size: root.fillet
             x: panelRect.width - root.fillet
             y: panelRect.height
+            color: panelRect.color
             rotation: 90 // against the panel's bottom edge and the right screen edge
         }
         InvertedCorner {
@@ -86,6 +87,7 @@ Item {
             size: root.fillet
             x: -root.fillet
             y: panelRect.height - root.fillet
+            color: panelRect.color
             rotation: 180 // against the bottom screen edge and the panel's left edge
         }
 

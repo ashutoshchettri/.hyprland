@@ -69,10 +69,14 @@ PanelWindow {
         precision: SystemClock.Minutes
     }
 
+    // Blurred behind the whole screen by the compositor, like the panels.
+    BackgroundEffect.blurRegion: Region { item: dim }
+
     // The dim area: a click anywhere outside the buttons closes the menu.
     Rectangle {
+        id: dim
         anchors.fill: parent
-        color: Qt.rgba(0, 0, 0, 0.84)
+        color: Colors.alpha(Colors.surface, Style.panelAlpha)
         opacity: root.progress
         MouseArea {
             anchors.fill: parent
