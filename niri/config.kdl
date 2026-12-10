@@ -97,7 +97,7 @@ layer-rule {
 window-rule {
     geometry-corner-radius 16
     clip-to-geometry true
-    opacity 0.95 // every window translucent, like the shell panels (Settings.panelAlpha)
+    // No window opacity: any opacity below 1 dropped windows on DP-1 (NVIDIA scanout) from 100 to ~60 fps.
     background-effect {
         blur true
         xray true
