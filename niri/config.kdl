@@ -96,10 +96,15 @@ layer-rule {
     }
 }
 
-// Same 10 px corners as the shell (Style.radius).
+// Same 13 px corners as the shell (Style.radius).
 window-rule {
-    geometry-corner-radius 10
+    geometry-corner-radius 13
     clip-to-geometry true
+    opacity 0.85 // every window translucent, like the shell panels (Settings.panelAlpha)
+    background-effect {
+        blur true
+        xray true
+    }
 }
 window-rule {
     match title="^(Authentication Required)$"
