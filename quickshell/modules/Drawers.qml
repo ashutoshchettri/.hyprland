@@ -188,6 +188,8 @@ Scope {
         visible: want || launcher.shown
         color: "transparent"
         mask: Region { item: launcher.panel }
+        // Compositor blur behind the panel; panelRect.y is animated (not a transform), so the region follows it.
+        BackgroundEffect.blurRegion: Region { item: launcher.panel; radius: Style.radius }
         WlrLayershell.namespace: "qs-launcher"
         WlrLayershell.layer: WlrLayer.Overlay // above the click-catching backdrop
         WlrLayershell.keyboardFocus: want ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None

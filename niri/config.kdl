@@ -86,7 +86,7 @@ spawn-at-startup "mcontrolcenter"
 // and the shell supplies the exact region per panel.
 layer-rule {
     // Only surfaces that give an exact blur region; others (backdrop, launcher, popups, osd) would blur whole.
-    match namespace="^qs-(bar|dashboard|notifications|control|network|bluetooth|relay|overview|screenshot|edit)$"
+    match namespace="^qs-(bar|launcher|dashboard|notifications|control|network|bluetooth|relay|overview|screenshot|edit)$"
     background-effect {
         blur true
         xray true
@@ -98,10 +98,6 @@ window-rule {
     geometry-corner-radius 16
     clip-to-geometry true
     // No window opacity: any opacity below 1 dropped windows on DP-1 (NVIDIA scanout) from 100 to ~60 fps.
-    background-effect {
-        blur true
-        xray true
-    }
 }
 window-rule {
     match title="^(Authentication Required)$"
