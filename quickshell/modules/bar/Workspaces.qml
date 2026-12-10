@@ -62,12 +62,11 @@ RowLayout {
                 width: cell.isActive ? 24 : 8
                 height: 8
                 radius: height / 2
-                color: cell.isActive ? root.active : cell.ws?.urgent ? root.urgent : cell.ws ? (hover.hovered ? Colors.text : root.subtext) : (hover.hovered ? root.subtext : Colors.alpha(root.muted, 0.45))
+                color: cell.isActive ? root.active : cell.ws?.urgent ? root.urgent : cell.ws ? root.subtext : Colors.alpha(root.muted, 0.45)
                 Behavior on width { Anim { duration: Style.animFast } }
                 Behavior on color { CAnim {} }
             }
             HoverHandler {
-                id: hover
                 cursorShape: Qt.PointingHandCursor
             }
             TapHandler {

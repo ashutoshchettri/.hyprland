@@ -4,7 +4,7 @@ import Quickshell
 import qs.services
 import qs.components
 
-// One pill on the bar, solid gray. Interactive pills light up on hover.
+// One pill on the bar, solid gray. No hover highlight.
 Rectangle {
     id: root
 
@@ -32,13 +32,6 @@ Rectangle {
     radius: Style.radius
     color: Colors.alpha(Colors.surfaceContainer, Style.panelAlpha) // the dark gray pill every bar item sits in
 
-    Rectangle {
-        anchors.fill: parent
-        radius: parent.radius
-        color: Colors.text
-        opacity: root.interactive && mouse.containsMouse && Visibility.current === "" ? 0.08 : 0
-        Behavior on opacity { Anim { duration: Style.animFast } }
-    }
     Item {
         id: backdrop
         anchors.fill: parent
