@@ -93,9 +93,9 @@ layer-rule {
     }
 }
 
-// Same 13 px corners as the shell (Style.radius).
+// Same 16 px corners as the shell (Style.radius).
 window-rule {
-    geometry-corner-radius 13
+    geometry-corner-radius 16
     clip-to-geometry true
     opacity 0.95 // every window translucent, like the shell panels (Settings.panelAlpha)
     background-effect {
