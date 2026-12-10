@@ -40,7 +40,12 @@ layout {
         proportion 0.5
         proportion 0.66667
     }
-    focus-ring { off; }
+    // shortcut: accent hardcoded to the shell's default seed (#8fc7bb), not synced with Settings.accent; template it via matugen if you change accent
+    focus-ring {
+        width 2
+        active-color "#8fc7bb"
+        inactive-color "#00000000"
+    }
     border { off; }
     shadow { off; }
 }
