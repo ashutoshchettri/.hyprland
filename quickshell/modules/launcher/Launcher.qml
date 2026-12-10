@@ -269,11 +269,11 @@ Item {
         bottomLeftRadius: 0
         bottomRightRadius: 0
         Behavior on width { Anim {} }
-        Behavior on height { Anim { duration: Style.animFast } }
+        Behavior on height { Anim {} }
 
         ColumnLayout {
             id: content
-            anchors.top: parent.top
+            anchors.bottom: parent.bottom // glued to the bottom: the search box stays put while the panel height animates
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: Style.padding
