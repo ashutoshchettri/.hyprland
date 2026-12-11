@@ -45,10 +45,11 @@ layout {
     shadow { off; }
 }
 
-// Hybrid GPU: render on the Intel iGPU, the NVIDIA card only scans out to DP-1.
+// Hybrid GPU: render-gpu.sh (niri.service ExecStartPre) writes render.kdl at login: Intel renders on the
+// laptop alone; with a monitor plugged in, NVIDIA renders (Intel rendering needs a slow copy to DP-1).
 // by-path names are fixed by PCI address, so no udev rule is needed (cardN numbers can swap between boots).
+include "render.kdl"
 debug {
-    render-drm-device "/dev/dri/by-path/pci-0000:00:02.0-render"
     disable-cursor-plane // DP-1 scans out on the NVIDIA GPU; its hardware cursor plane lagged, so draw the cursor in software
 }
 
