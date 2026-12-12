@@ -32,11 +32,11 @@ Scope {
     // Clicks on the bar or an open drawer keep it open; anything else closes it.
     HyprlandFocusGrab {
         windows: [barWin, dashWin, notifWin, controlWin, networkWin, bluetoothWin, relayWin, powerWin, screenshotWin, editWin, overviewWin, launcherWin]
-        active: root.drawerOpen && !Niri.active // niri has no focus grab: the backdrop below catches the click
+        active: root.drawerOpen && !Niri.active && !Mango.active // niri and mango have no focus grab: the backdrop below catches the click
         onCleared: Visibility.closeAll()
     }
 
-    // niri has no focus grab, so while a drawer is open a transparent layer under it catches the
+    // niri and mango have no focus grab, so while a drawer is open a transparent layer under it catches the
     // click that should close it. Not mapped on Hyprland (its focus grab above does this).
     PanelWindow {
         screen: root.modelData
@@ -46,7 +46,7 @@ Scope {
         anchors.bottom: true
         margins.top: Style.barStrip
         exclusionMode: ExclusionMode.Ignore
-        visible: Niri.active && root.drawerOpen
+        visible: (Niri.active || Mango.active) && root.drawerOpen
         color: "transparent"
         WlrLayershell.namespace: "qs-backdrop"
 
