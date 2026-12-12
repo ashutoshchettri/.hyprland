@@ -1,13 +1,10 @@
 #!/bin/sh
-# Session entry for mango: pick the render GPU, then start it (the counterpart of niri/render-gpu.sh).
+# Session entry for mango: render on Intel, copy to NVIDIA for the external monitor.
 # wlroots renders on the first card of WLR_DRM_DEVICES and copies to the others.
-# External monitor on the NVIDIA card (DP/HDMI connector) -> NVIDIA first, so no Intel->NVIDIA copy.
-# Otherwise Intel first and the NVIDIA card can stay asleep.
+# NVIDIA-first (when an external monitor is connected) hung the session on driver 620.85.02.
 intel=$(readlink -f /dev/dri/by-path/pci-0000:00:02.0-card)
 nvidia=$(readlink -f /dev/dri/by-path/pci-0000:01:00.0-card)
-first=$intel second=$nvidia
-for s in /sys/class/drm/card*-DP-*/status /sys/class/drm/card*-HDMI-*/status; do
-    [ "$(cat "$s" 2>/dev/null)" = connected ] && first=$nvidia second=$intel
-done
-export WLR_DRM_DEVICES="$first:$second"
+export WLR_DRM_DEVICES="$intel:$nvidia"
+# Draw the cursor in software: the hardware cursor plane stutters here.
+export WLR_NO_HARDWARE_CURSORS=1
 exec mango -c "$HOME/.config/mango/config.conf"
