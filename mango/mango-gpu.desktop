@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Mango (GPU auto)
+Comment=mango WM, render GPU picked at login
+Exec=/home/zenith/dotfiles/mango/start.sh
+Type=Application
+DesktopNames=mango;wlroots
