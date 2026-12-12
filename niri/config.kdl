@@ -53,6 +53,13 @@ debug {
     disable-cursor-plane // DP-1 scans out on the NVIDIA GPU; its hardware cursor plane lagged, so draw the cursor in software
 }
 
+// Smoother workspace switch: softer spring (default stiffness 1000), critically damped so no bounce.
+animations {
+    workspace-switch {
+        spring damping-ratio=1.0 stiffness=600 epsilon=0.0001
+    }
+}
+
 prefer-no-csd
 overview { backdrop-color "#000000"; } // pure black like the shell panels
 hotkey-overlay { skip-at-startup; }
