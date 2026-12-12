@@ -24,11 +24,13 @@ RowLayout {
     }
     // The pill of the workspace this monitor shows; none while it shows an unnamed one.
     readonly property var niriShown: Niri.workspaces.find(w => w.output === screen.name && w.is_active)
-    readonly property int activeId: Niri.active ? (niriShown?.name?.startsWith("ws") ? Number(niriShown.name.slice(2)) : 0) : (monitor?.activeWorkspace?.id ?? 1)
-    readonly property int count: Niri.active ? 5 : Math.max(5, ...Hyprland.workspaces.values.filter(w => w.id > 0).map(w => w.id))
+    readonly property int activeId: Mango.active ? Mango.activeTag(screen.name) : Niri.active ? (niriShown?.name?.startsWith("ws") ? Number(niriShown.name.slice(2)) : 0) : (monitor?.activeWorkspace?.id ?? 1)
+    readonly property int count: Niri.active || Mango.active ? 5 : Math.max(5, ...Hyprland.workspaces.values.filter(w => w.id > 0).map(w => w.id))
 
     // The workspace's state ({urgent}) if it has windows, else null.
     function info(id) {
+        if (Mango.active)
+            return Mango.tag(id);
         if (!Niri.active)
             return Hyprland.workspaces.values.find(w => w.id === id) ?? null;
         const w = niriFor(id);
@@ -68,7 +70,7 @@ RowLayout {
             }
             TapHandler {
                 // Hyprland runs the Lua config, so dispatches are Lua expressions.
-                onTapped: Niri.active ? Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", `ws${cell.wsId}`]) : Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
+                onTapped: Mango.active ? Quickshell.execDetached(["sh", `${Quickshell.env("HOME")}/.config/mango/ws.sh`, "view", String(cell.wsId)]) : Niri.active ? Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", `ws${cell.wsId}`]) : Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
             }
         }
     }
