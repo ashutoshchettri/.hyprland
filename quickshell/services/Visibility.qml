@@ -32,7 +32,7 @@ Singleton {
 
     property string launcherMode: "apps" // apps | windows | clipboard | emoji | keybinds | wallpapers | avatar
     property ShellScreen screen: focusedScreen
-    readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === (Niri.active ? Niri.focusedOutput : Hyprland.focusedMonitor?.name)) ?? Quickshell.screens[0]
+    readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === (Mango.active ? Mango.focusedOutput : Niri.active ? Niri.focusedOutput : Hyprland.focusedMonitor?.name)) ?? Quickshell.screens[0]
 
     // Closes `name` if it is open on that screen, otherwise opens it there.
     function toggle(name, target) {
