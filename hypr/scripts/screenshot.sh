@@ -15,14 +15,25 @@ ss_sound() {
     paplay "$sound_file"
 }
 
+# grimblast needs hyprctl, so other compositors use grim + slurp.
+capture() {  # capture full|area FILE
+    if [[ -n $HYPRLAND_INSTANCE_SIGNATURE ]]; then
+        if [[ $1 == full ]]; then grimblast copysave screen "$2"; else grimblast --freeze copysave area "$2"; fi
+    elif [[ $1 == full ]]; then
+        grim -o "$(niri msg --json focused-output | jq -r .name)" "$2" && wl-copy <"$2"
+    else
+        grim -g "$(slurp)" "$2" && wl-copy <"$2"
+    fi
+}
+
 # screenshot.sh full|area — picked from the Quickshell screenshot menu (Print).
 case "$1" in
     full)
-        grimblast copysave screen "$temp_screenshot" && ss_sound && \
+        capture full "$temp_screenshot" && ss_sound && \
         satty --filename "$temp_screenshot" --output-filename "$save_dir/$save_file" --early-exit
         ;;
     area)  # drag to snip an area, or click a window
-        grimblast --freeze copysave area "$temp_screenshot" && ss_sound && \
+        capture area "$temp_screenshot" && ss_sound && \
         satty --filename "$temp_screenshot" --output-filename "$save_dir/$save_file" --early-exit
         ;;
     *)
