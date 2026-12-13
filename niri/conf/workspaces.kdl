@@ -1,0 +1,8 @@
+// Named workspaces ws1-ws5, like Hyprland's 1-5. Odd ones live on the laptop, even ones on the external
+// monitor; with no monitor connected, niri keeps all of them on the laptop. Everything looks them up by
+// name: niri's stacking order of named workspaces is not reliable.
+workspace "ws1" { open-on-output "eDP-1"; }
+workspace "ws2" { open-on-output "DP-1"; }
+workspace "ws3" { open-on-output "eDP-1"; }
+workspace "ws4" { open-on-output "DP-1"; }
+workspace "ws5" { open-on-output "eDP-1"; }

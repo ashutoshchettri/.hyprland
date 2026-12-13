@@ -1,0 +1,23 @@
+layout {
+    gaps 5 // same gap between windows, and from windows to the screen edge and the bar
+    center-focused-column "never"
+    default-column-width { proportion 1.0; } // new windows open full width
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    focus-ring { off; }
+    border { off; }
+    shadow { off; }
+}
+
+prefer-no-csd
+overview { backdrop-color "#000000"; } // pure black like the shell panels
+hotkey-overlay { skip-at-startup; }
+screenshot-path null // screenshots go through the shell's screenshot menu
+
+cursor {
+    xcursor-theme "Qogir-Dark"
+    xcursor-size 24
+}

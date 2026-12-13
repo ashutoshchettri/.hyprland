@@ -1,0 +1,30 @@
+binds {
+    // Apps
+    Mod+Return hotkey-overlay-title="Terminal" { spawn "foot" "--title" "main"; }
+    Mod+Shift+Return hotkey-overlay-title="Terminal (floating)" { spawn "foot" "--title" "floating"; }
+    Mod+E hotkey-overlay-title="File manager" { spawn "nemo"; }
+    Mod+Shift+E hotkey-overlay-title="Yazi" { spawn "foot" "--title" "yazi" "yazi"; }
+    Mod+B hotkey-overlay-title="Browser" { spawn "firefox"; }
+    Mod+Shift+B hotkey-overlay-title="Browser (private)" { spawn "firefox" "--private-window"; }
+    Mod+C hotkey-overlay-title="VS Code" { spawn "code"; }
+
+    // Menus
+    Mod+D hotkey-overlay-title="App launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
+    Mod+Shift+D hotkey-overlay-title="Emoji picker" { spawn "qs" "ipc" "call" "launcher" "emoji"; }
+    Mod+Tab hotkey-overlay-title="Window switcher" { spawn "qs" "ipc" "call" "launcher" "windows"; }
+    Mod+Alt+C hotkey-overlay-title="Clipboard history" { spawn "qs" "ipc" "call" "launcher" "clipboard"; }
+    Mod+Shift+H hotkey-overlay-title="Keybind help" { spawn "qs" "ipc" "call" "launcher" "keybinds"; }
+    Mod+Ctrl+E hotkey-overlay-title="Edit dotfiles" { spawn "qs" "ipc" "call" "edit" "toggle"; }
+    Print hotkey-overlay-title="Screenshot" { spawn "qs" "ipc" "call" "screenshot" "toggle"; }
+    Mod+O hotkey-overlay-title="Overview" { toggle-overview; }
+
+    // Wallpaper
+    Mod+W hotkey-overlay-title="Random wallpaper" { spawn "sh" "-c" "$HOME/.config/hypr/scripts/wallpaper.sh random"; }
+    Mod+Shift+W hotkey-overlay-title="Pick wallpaper" { spawn "qs" "ipc" "call" "launcher" "wallpapers"; }
+
+    // Session
+    Mod+X hotkey-overlay-title="Power menu" { spawn "qs" "ipc" "call" "power" "toggle"; }
+    Mod+Shift+L hotkey-overlay-title="Lock screen" { spawn "loginctl" "lock-session"; }
+    Mod+Ctrl+R hotkey-overlay-title="Restart shell" { spawn "sh" "-c" "qs kill; qs -d"; }
+    Ctrl+Escape hotkey-overlay-title="Restart shell" { spawn "sh" "-c" "qs kill; qs -d"; }
+}

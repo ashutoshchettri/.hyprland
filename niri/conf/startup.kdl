@@ -1,0 +1,6 @@
+spawn-at-startup "sh" "-c" "$HOME/.config/hypr/scripts/wallpaper.sh restore"
+spawn-at-startup "qs"
+spawn-at-startup "hypridle"
+spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
+spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
+spawn-at-startup "blueman-applet"

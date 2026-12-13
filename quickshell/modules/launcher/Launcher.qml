@@ -224,8 +224,8 @@ Item {
     }
     Process {
         id: bindProc
-        // niri cannot list its binds, so read the titled ones from the config: `Mod+Q hotkey-overlay-title="Close" {`.
-        command: Niri.active ? ["grep", "hotkey-overlay-title", `${root.home}/.config/niri/config.kdl`] : ["hyprctl", "binds", "-j"]
+        // niri cannot list its binds, so read the titled ones from niri/conf: `Mod+Q hotkey-overlay-title="Close" {`.
+        command: Niri.active ? ["grep", "-rh", "hotkey-overlay-title", `${root.home}/.config/niri/conf`] : ["hyprctl", "binds", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (Niri.active) {

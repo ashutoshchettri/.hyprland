@@ -1,0 +1,35 @@
+binds {
+    // Windows
+    Mod+Q hotkey-overlay-title="Close window" { close-window; }
+    Mod+V hotkey-overlay-title="Toggle floating" { toggle-window-floating; }
+    Mod+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
+    Mod+M hotkey-overlay-title="Maximize column" { maximize-column; }
+    Mod+R hotkey-overlay-title="Cycle column width" { switch-preset-column-width; }
+    Mod+Shift+R hotkey-overlay-title="Reset window height" { reset-window-height; }
+    Mod+G hotkey-overlay-title="Tab column" { toggle-column-tabbed-display; }
+    Alt+Tab hotkey-overlay-title="Previous window" { focus-window-previous; }
+    Mod+BracketLeft hotkey-overlay-title="Pull window into column" { consume-or-expel-window-left; }
+    Mod+BracketRight hotkey-overlay-title="Push window out of column" { consume-or-expel-window-right; }
+
+    // Focus / move / resize (h j k l = left down up right)
+    Mod+H hotkey-overlay-title="Focus left" { focus-column-left; }
+    Mod+J hotkey-overlay-title="Focus down" { focus-window-down; }
+    Mod+K hotkey-overlay-title="Focus up" { focus-window-up; }
+    Mod+L hotkey-overlay-title="Focus right" { focus-column-right; }
+    Mod+Left hotkey-overlay-title="Focus left" { focus-column-left; }
+    Mod+Down hotkey-overlay-title="Focus down" { focus-window-down; }
+    Mod+Up hotkey-overlay-title="Focus up" { focus-window-up; }
+    Mod+Right hotkey-overlay-title="Focus right" { focus-column-right; }
+    Mod+Ctrl+H hotkey-overlay-title="Move window left" { move-column-left; }
+    Mod+Ctrl+J hotkey-overlay-title="Move window down" { move-window-down; }
+    Mod+Ctrl+K hotkey-overlay-title="Move window up" { move-window-up; }
+    Mod+Ctrl+L hotkey-overlay-title="Move window right" { move-column-right; }
+    Mod+Ctrl+Left hotkey-overlay-title="Move window left" { move-column-left; }
+    Mod+Ctrl+Down hotkey-overlay-title="Move window down" { move-window-down; }
+    Mod+Ctrl+Up hotkey-overlay-title="Move window up" { move-window-up; }
+    Mod+Ctrl+Right hotkey-overlay-title="Move window right" { move-column-right; }
+    Mod+Alt+H hotkey-overlay-title="Resize narrower" { set-column-width "-5%"; }
+    Mod+Alt+L hotkey-overlay-title="Resize wider" { set-column-width "+5%"; }
+    Mod+Alt+J hotkey-overlay-title="Resize taller" { set-window-height "+5%"; }
+    Mod+Alt+K hotkey-overlay-title="Resize shorter" { set-window-height "-5%"; }
+}

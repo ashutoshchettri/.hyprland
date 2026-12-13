@@ -1,0 +1,54 @@
+// Blur for the shell, with the exact region per surface given by the shell.
+// The bar is xray (blurs only the wallpaper: cheap, since it is on screen all the time). Popups are not:
+// over a window, xray would show the blurred wallpaper in place of the window behind them.
+layer-rule {
+    match namespace="^qs-bar$"
+    background-effect {
+        blur true
+        xray true
+    }
+}
+layer-rule {
+    match namespace="^qs-(launcher|dashboard|notifications|control|network|bluetooth|relay|overview|screenshot|edit)$"
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// Same 16 px corners as the shell (Style.radius).
+window-rule {
+    geometry-corner-radius 16
+    clip-to-geometry true
+    open-maximized-to-edges false // apps (Firefox) restore a maximized state; that drops the gaps
+    // No window opacity: any opacity below 1 dropped windows on DP-1 (NVIDIA scanout) from 100 to ~60 fps.
+}
+window-rule {
+    match title="^(Authentication Required)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^(xdg-desktop-portal-gtk|pavucontrol|org.pulseaudio.pavucontrol|com.gabm.satty|localsend|org.kde.kcalc)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^(org.quickshell)$" title="^(Settings)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^foot$" title="^(floating|yazi)$"
+    open-floating true
+}
+
+window-rule {
+    match app-id="^foot$" title="^main$"
+    open-on-workspace "ws1"
+}
+window-rule {
+    match app-id="^(firefox|zen|helium)$"
+    open-on-workspace "ws2"
+}
+window-rule {
+    match app-id="^(code|code-url-handler|jetbrains-.+|com.obsproject.Studio)$"
+    open-on-workspace "ws3"
+}
