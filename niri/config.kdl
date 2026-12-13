@@ -31,6 +31,10 @@ output "DP-1" {
     scale 1
 }
 
+// Hybrid GPU: render-gpu.sh (niri.service ExecStartPre) writes render.kdl at login: Intel renders on the
+// laptop alone; with a monitor plugged in, NVIDIA renders (Intel rendering needs a copy to DP-1).
+include "render.kdl"
+
 layout {
     gaps 5 // same gap between windows, and from windows to the screen edge and the bar
     center-focused-column "never"
@@ -45,17 +49,30 @@ layout {
     shadow { off; }
 }
 
-// Hybrid GPU: render-gpu.sh (niri.service ExecStartPre) writes render.kdl at login: Intel renders on the
-// laptop alone; with a monitor plugged in, NVIDIA renders (Intel rendering needs a slow copy to DP-1).
-// by-path names are fixed by PCI address, so no udev rule is needed (cardN numbers can swap between boots).
-include "render.kdl"
 debug {
     disable-cursor-plane // DP-1 scans out on the NVIDIA GPU; its hardware cursor plane lagged, so draw the cursor in software
 }
 
-// No workspace-switch animation: niri slides the wallpaper (background layer) with the workspace.
+// Same timings and ease-out-quint curve as Hyprland (look.lua): open 280 ms, close 200 ms, move 280 ms,
+// workspace switch 320 ms. The awww wallpaper is a normal background layer, so it slides with workspaces
+// (place-within-backdrop would show it only in the overview, leaving workspaces blank).
 animations {
-    workspace-switch { off; }
+    window-open {
+        duration-ms 280
+        curve "cubic-bezier" 0.22 1.0 0.36 1.0
+    }
+    window-close {
+        duration-ms 200
+        curve "cubic-bezier" 0.22 1.0 0.36 1.0
+    }
+    window-movement {
+        duration-ms 280
+        curve "cubic-bezier" 0.22 1.0 0.36 1.0
+    }
+    workspace-switch {
+        duration-ms 320
+        curve "cubic-bezier" 0.22 1.0 0.36 1.0
+    }
 }
 
 prefer-no-csd
