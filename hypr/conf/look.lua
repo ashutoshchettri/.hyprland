@@ -1,4 +1,4 @@
--- Minimal and fast: no borders, no shadows, short animations.
+-- Minimal and fast: no borders, no shadows, smooth ease-out animations.
 -- No compositor blur (CPU/GPU cost at 144 Hz).
 hl.config({
     general = {
@@ -25,12 +25,15 @@ hl.config({
     },
 })
 
-hl.curve("snap", { type = "bezier", points = { { 0.2, 0.9 }, { 0.1, 1.0 } } })
+-- ease-out-quint: fast start, long soft settle (same curve as mango).
+hl.curve("quint", { type = "bezier", points = { { 0.22, 1.0 }, { 0.36, 1.0 } } })
 
-hl.animation({ leaf = "windows",     enabled = 1, speed = 2, bezier = "snap", style = "popin 90%" })
-hl.animation({ leaf = "fade",        enabled = 1, speed = 2, bezier = "snap" })
-hl.animation({ leaf = "workspaces",  enabled = 1, speed = 2, bezier = "snap", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = 1, speed = 2, bezier = "snap", style = "slidevert" })
-hl.animation({ leaf = "layers",      enabled = 1, speed = 2, bezier = "snap", style = "fade" })
+hl.animation({ leaf = "windowsIn",   enabled = 1, speed = 2.8, bezier = "quint", style = "popin 90%" })
+hl.animation({ leaf = "windowsOut",  enabled = 1, speed = 2, bezier = "quint", style = "popin 90%" })
+hl.animation({ leaf = "windowsMove", enabled = 1, speed = 2.8, bezier = "quint" })
+hl.animation({ leaf = "fade",        enabled = 1, speed = 2.4,  bezier = "quint" })
+hl.animation({ leaf = "workspaces",  enabled = 1, speed = 3.2,  bezier = "quint", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = 1, speed = 3.2, bezier = "quint", style = "slidevert" })
+hl.animation({ leaf = "layers",      enabled = 1, speed = 2.4,  bezier = "quint", style = "fade" })
 hl.animation({ leaf = "border",      enabled = 0 })
 hl.animation({ leaf = "borderangle", enabled = 0 })
