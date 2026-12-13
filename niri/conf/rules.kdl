@@ -52,3 +52,9 @@ window-rule {
     match app-id="^(code|code-url-handler|jetbrains-.+|com.obsproject.Studio)$"
     open-on-workspace "ws3"
 }
+
+// Hidden in screen share and screenshots of the screencast.
+window-rule {
+    match app-id="^(org.keepassxc.KeePassXC|Bitwarden|1Password)$"
+    block-out-from "screencast"
+}

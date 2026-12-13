@@ -18,4 +18,16 @@ animations {
         duration-ms 320
         curve "cubic-bezier" 0.22 1.0 0.36 1.0
     }
+    window-resize {
+        duration-ms 280
+        curve "cubic-bezier" 0.22 1.0 0.36 1.0
+    }
+    horizontal-view-movement {
+        duration-ms 320
+        curve "cubic-bezier" 0.22 1.0 0.36 1.0
+    }
+    overview-open-close {
+        duration-ms 320
+        curve "cubic-bezier" 0.22 1.0 0.36 1.0
+    }
 }
