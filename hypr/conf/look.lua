@@ -25,7 +25,7 @@ hl.config({
     },
 })
 
--- ease-out-quint: fast start, long soft settle (same curve as mango).
+-- ease-out-quint: fast start, long soft settle.
 hl.curve("quint", { type = "bezier", points = { { 0.22, 1.0 }, { 0.36, 1.0 } } })
 
 hl.animation({ leaf = "windowsIn",   enabled = 1, speed = 2.8, bezier = "quint", style = "popin 90%" })
