@@ -5,7 +5,7 @@ import Quickshell
 // Shared sizes, fonts and motion. Colors live in Colors.qml.
 Singleton {
     // One font for text and icons: the Nerd Font build carries the glyphs.
-    readonly property string font: "LythMono Nerd Font"
+    readonly property string font: "JetBrainsMono Nerd Font Propo"
     // Text uses Google Sans Flex (Material 3 Expressive); icon glyphs fall back to the Nerd Font through fontconfig.
     readonly property string fontText: Settings.fontFamily
     // Text size in px after the user's size setting.
