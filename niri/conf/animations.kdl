@@ -1,6 +1,6 @@
 // Same timings and ease-out-quint curve as Hyprland (look.lua): open 280 ms, close 200 ms, move 280 ms,
-// workspace switch 320 ms. The awww wallpaper is a normal background layer, so it slides with workspaces
-// (place-within-backdrop would show it only in the overview, leaving workspaces blank).
+// workspace switch 320 ms. The awww wallpaper sits in the overview backdrop (rules.kdl) and shows through
+// the transparent workspace background (layout.kdl), so it stays still while workspaces slide.
 animations {
     window-open {
         duration-ms 280

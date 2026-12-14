@@ -1,5 +1,6 @@
 layout {
     gaps 5 // same gap between windows, and from windows to the screen edge and the bar
+    background-color "transparent" // shows the wallpaper in the overview backdrop (rules.kdl) through the workspaces
     center-focused-column "never"
     default-column-width { proportion 1.0; } // new windows open full width
     preset-column-widths {
