@@ -13,12 +13,6 @@ hl.window_rule({ match = { class = "^(org.kde.kcalc)$" }, float = true, size = "
 hl.window_rule({ match = { class = term, title = "^(floating)$" }, float = true, size = "monitor_w*0.55 monitor_h*0.75" })
 hl.window_rule({ match = { class = term, title = "^(yazi)$" }, float = true, center = true, size = "monitor_w*0.6 monitor_h*0.6" })
 
--- Workspace assignment
-hl.window_rule({ match = { class = term, title = "^(main)$" }, workspace = "1" })
-hl.window_rule({ match = { class = "^(firefox|zen|helium)$" }, workspace = "2" })
-hl.window_rule({ match = { class = "^(code|code-url-handler|jetbrains-.+)$" }, workspace = "3" })
-hl.window_rule({ match = { class = "^(com.obsproject.Studio)$" }, workspace = "3" })
-
 
 -- Keep the screen awake while anything is fullscreen (video, meetings)
 hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
