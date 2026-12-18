@@ -210,17 +210,27 @@ Item {
                 }
             }
             MouseArea {
-                implicitWidth: btIcon.implicitWidth
-                implicitHeight: btIcon.implicitHeight
+                implicitWidth: btRow.implicitWidth
+                implicitHeight: btRow.implicitHeight
                 cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 Accessible.role: Accessible.Button
                 Accessible.name: "Bluetooth"
                 onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
-                BarText {
-                    id: btIcon
-                    text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
-                    color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
+                Row {
+                    id: btRow
+                    spacing: 5
+                    BarText {
+                        id: btIcon
+                        text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
+                        color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
+                    }
+                    BarText {
+                        readonly property var levels: Bluetooth.devices.values.filter(d => d.connected && d.batteryAvailable).map(d => `${Math.round(d.battery * 100)}%`)
+                        visible: levels.length > 0
+                        text: levels.join(" ")
+                        color: Colors.text
+                    }
                 }
             }
             Row {
