@@ -37,6 +37,9 @@ Singleton {
         persistenceSupported: true
 
         onNotification: n => {
+            // blueman-applet connect/disconnect chatter: no popup, no history.
+            if (n.appName.toLowerCase() === "blueman")
+                return;
             n.tracked = true;
             n.closed.connect(() => root.hidePopup(n));
             if (!root.dnd || n.urgency === NotificationUrgency.Critical)
