@@ -60,7 +60,7 @@ Item {
     readonly property Item pillsCenter: centerRow
     readonly property Item pillsRight: rightRow
 
-    // ---------- left: logo, workspaces, tray ----------
+    // ---------- left: logo, workspaces, tray, bluetooth ----------
     Row {
         id: leftRow
         anchors.left: parent.left
@@ -98,10 +98,21 @@ Item {
             visible: Settings.showTray && SystemTray.items.values.length > 0
             Tray {}
         }
+        // Bluetooth: icon opens the dialog, right click the manager; battery levels of connected devices follow.
         Seg {
-            visible: root.btLevels.length > 0
+            interactive: true
+            spacing: 5
+            tooltip: !root.btOn ? "Bluetooth off" : root.btConnected > 0 ? Bluetooth.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : "Bluetooth on · no devices"
+            Accessible.role: Accessible.Button
+            Accessible.name: "Bluetooth"
+            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
             BarText {
-                text: `󰂱 ${root.btLevels.join(" ")}`
+                text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
+                color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
+            }
+            BarText {
+                visible: root.btLevels.length > 0
+                text: root.btLevels.join(" ")
                 color: Colors.text
             }
         }
@@ -120,7 +131,7 @@ Item {
         }
     }
 
-    // ---------- right: phone, network + bluetooth + battery, notifications, power ----------
+    // ---------- right: phone, network + battery, notifications, power ----------
     Row {
         id: rightRow
         anchors.right: parent.right
@@ -195,11 +206,10 @@ Item {
                 }
             }
         }
-        // Network, bluetooth and battery share one pill; network and bluetooth are still clickable.
+        // Network and battery share one pill; network is still clickable.
         Seg {
             tooltip: [
                 root.wired ? "Wired connection" : root.wifi ? `${root.networkName} · ${Math.round(root.signal * 100)}%` : "Wi-Fi disconnected",
-                !root.btOn ? "Bluetooth off" : root.btConnected > 0 ? Bluetooth.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : "Bluetooth on · no devices",
                 root.battery?.isLaptopBattery ? root.batteryTip : ""
             ].filter(s => s).join("\n")
             spacing: 14
@@ -215,20 +225,6 @@ Item {
                     id: netIcon
                     text: root.wired ? "󰈀" : !root.wifi ? "󰖪" : ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(root.signal * 5))]
                     color: root.wired || root.wifi ? root.tealInk : root.muted
-                }
-            }
-            MouseArea {
-                implicitWidth: btIcon.implicitWidth
-                implicitHeight: btIcon.implicitHeight
-                cursorShape: Qt.PointingHandCursor
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                Accessible.role: Accessible.Button
-                Accessible.name: "Bluetooth"
-                onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
-                BarText {
-                    id: btIcon
-                    text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
-                    color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
                 }
             }
             Row {
