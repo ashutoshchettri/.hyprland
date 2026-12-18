@@ -13,7 +13,3 @@ include "conf/binds-apps.kdl"
 include "conf/binds-windows.kdl"
 include "conf/binds-workspaces.kdl"
 include "conf/binds-media.kdl"
-
-// Hybrid GPU: render-gpu.sh (niri.service ExecStartPre) writes render.kdl at login: Intel renders on the
-// laptop alone; with a monitor plugged in, NVIDIA renders (Intel rendering needs a copy to DP-1).
-include "render.kdl"
