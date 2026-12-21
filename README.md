@@ -83,6 +83,6 @@ quickshell/   the shell: modules/ (bar, panels, launcher, lock, ...), services/,
 matugen/      color templates generated from the wallpaper
 pypr/         pyprland: dropdown terminal, zoom, minimize
 logind/       optional: lock on lid close
-udev/         stable GPU names for one hybrid-GPU laptop (machine specific, not installed)
+udev/         optional, machine specific: MSI fan and power-profile rules (not installed)
 install.sh    Arch Linux installer
 ```
