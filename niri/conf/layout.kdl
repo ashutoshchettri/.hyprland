@@ -1,17 +1,34 @@
+
 layout {
-    gaps 5 // same gap between windows, and from windows to the screen edge and the bar
-    background-color "transparent" // shows the wallpaper in the overview backdrop (rules.kdl) through the workspaces
+    gaps 5
+    background-color "transparent"
+
     center-focused-column "never"
-    default-column-width { proportion 1.0; } // new windows open full width
+
+    default-column-width {
+        proportion 1.0
+    }
+
     preset-column-widths {
         proportion 0.33333
         proportion 0.5
         proportion 0.66667
     }
-    focus-ring { off; }
-    border { off; }
-    shadow { off; }
+
+    focus-ring {
+        off
+    }
+
+    border {
+        off
+    }
+
+    shadow {
+        off
+    }
+
     default-column-display "tabbed"
+
     tab-indicator {
         width 4
         gap 6
@@ -21,13 +38,24 @@ layout {
     }
 }
 
+// Open all new windows as maximized columns.
+// Preserves the configured 5px gaps.
+window-rule {
+    open-maximized true
+}
+
 prefer-no-csd
+
 overview {
     zoom 0.5
-    backdrop-color "#000000" // pure black like the shell panels
+    backdrop-color "#000000"
 }
-hotkey-overlay { skip-at-startup; }
-screenshot-path null // screenshots go through the shell's screenshot menu
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path null
 
 cursor {
     xcursor-theme "Qogir-Dark"
