@@ -13,8 +13,3 @@ include "conf/binds-apps.kdl"
 include "conf/binds-windows.kdl"
 include "conf/binds-workspaces.kdl"
 include "conf/binds-media.kdl"
-
-// Test: render on the NVIDIA GPU, which the external port is wired to.
-debug {
-    render-drm-device "/dev/dri/by-path/pci-0000:01:00.0-render"
-}
