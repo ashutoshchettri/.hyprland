@@ -3,7 +3,7 @@ output "eDP-1" {
     position x=0 y=0
     scale 1
 }
-output "DP-1" {
+output "Hikom Co., Ltd. HIKVISION APWB2HA025300" {
     mode "1920x1080@100"
     position x=1920 y=0
     scale 1

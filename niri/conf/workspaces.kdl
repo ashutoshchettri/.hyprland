@@ -2,7 +2,7 @@
 // monitor; with no monitor connected, niri keeps all of them on the laptop. Everything looks them up by
 // name: niri's stacking order of named workspaces is not reliable.
 workspace "ws1" { open-on-output "eDP-1"; }
-workspace "ws2" { open-on-output "DP-1"; }
+workspace "ws2" { open-on-output "Hikom Co., Ltd. HIKVISION APWB2HA025300"; }
 workspace "ws3" { open-on-output "eDP-1"; }
-workspace "ws4" { open-on-output "DP-1"; }
+workspace "ws4" { open-on-output "Hikom Co., Ltd. HIKVISION APWB2HA025300"; }
 workspace "ws5" { open-on-output "eDP-1"; }
