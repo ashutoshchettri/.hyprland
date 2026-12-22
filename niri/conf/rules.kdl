@@ -5,15 +5,8 @@ layer-rule {
 }
 
 // Blur for the shell, with the exact region per surface given by the shell.
-// The bar is xray (blurs only the wallpaper: cheap, since it is on screen all the time). Popups are not:
-// over a window, xray would show the blurred wallpaper in place of the window behind them.
-layer-rule {
-    match namespace="^qs-bar$"
-    background-effect {
-        blur true
-        xray true
-    }
-}
+// The bar asks for none: its pills are opaque.
+// Popups are not xray: over a window, xray would show the blurred wallpaper in place of the window behind them.
 layer-rule {
     match namespace="^qs-(launcher|dashboard|notifications|control|network|bluetooth|relay|overview|screenshot|edit)$"
     background-effect {
