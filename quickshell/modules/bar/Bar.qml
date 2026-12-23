@@ -70,7 +70,7 @@ Item {
             Icon {
                 font.pixelSize: root.iconSize
                 text: "\uf303" // Arch logo (Nerd Font)
-                color: root.tealInk
+                color: Colors.tertiary
             }
         }
         Seg {
@@ -261,7 +261,7 @@ Item {
             Icon {
                 font.pixelSize: root.iconSize
                 text: "⏻" // the glyph the power menu uses for Shut down
-                color: Colors.text
+                color: Colors.error
             }
         }
     }
