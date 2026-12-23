@@ -226,7 +226,7 @@ DropPanel {
                             verticalAlignment: TextInput.AlignVCenter
                             echoMode: TextInput.Password
                             color: Colors.text
-                            font.family: Style.fontText
+                            font.family: Style.font
                             font.pixelSize: Style.px(16)
                             clip: true
                             Accessible.role: Accessible.EditableText

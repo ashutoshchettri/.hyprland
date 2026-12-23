@@ -118,7 +118,7 @@ Scope {
                         echoMode: root.flow?.responseVisible ? TextInput.Normal : TextInput.Password
                         passwordCharacter: "●"
                         color: Colors.text
-                        font.family: Style.fontText
+                        font.family: Style.font
                         font.pixelSize: Style.px(16)
                         clip: true
                         enabled: root.flow?.isResponseRequired ?? false

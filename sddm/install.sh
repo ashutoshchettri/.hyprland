@@ -34,10 +34,6 @@ mkdir "$stage/faces"
 } >"$stage/theme.conf.user"
 [[ -f $HOME/.face ]] && magick "$HOME/.face" -delete 1--1 -resize 256x256^ -gravity center -extent 256x256 "$stage/faces/$USER.png"
 
-# The greeter cannot read ~/.local/share/fonts either.
-sans="$HOME/.local/share/fonts/GoogleSansRounded.ttf"
-[[ -f $sans ]] && sudo install -Dm644 "$sans" /usr/local/share/fonts/GoogleSansRounded.ttf
-
 sudo rm -rf "$dest"
 sudo install -d -m755 "$dest"
 sudo cp -r "$stage"/. "$dest"/

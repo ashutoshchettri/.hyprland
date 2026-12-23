@@ -85,16 +85,6 @@ for name in hypr niri quickshell matugen pypr; do
     ln -s "$repo/$name" "$target"
 done
 
-# Terminal font. Google Sans Rounded, used by the rest of the desktop, is not shipped here.
-fonts="$HOME/.local/share/fonts"
-gfonts=https://raw.githubusercontent.com/google/fonts/main/ofl/googlesanscode
-for style in "" -Italic; do
-    [[ -f $fonts/GoogleSansCode$style.ttf ]] ||
-        curl -fsSL --create-dirs -o "$fonts/GoogleSansCode$style.ttf" "$gfonts/GoogleSansCode$style%5Bwght%5D.ttf"
-done
-fc-cache -f "$fonts"
-[[ -f $fonts/GoogleSansRounded.ttf ]] || say "Put GoogleSansRounded.ttf in $fonts for the desktop font"
-
 # ---------- 3. kitty colors ----------
 # matugen writes the palette to this file on every wallpaper change.
 kitty_conf="$config/kitty/kitty.conf"
@@ -102,7 +92,7 @@ include="include ~/.local/state/matugen/kitty.conf"
 if [[ ! -e $kitty_conf ]]; then
     say "Creating $kitty_conf"
     mkdir -p "$(dirname "$kitty_conf")"
-    printf '%s\nfont_family Google Sans Code\nfont_size 10.0\nwindow_padding_width 12\n' "$include" >"$kitty_conf"
+    printf '%s\nfont_family JetBrainsMono Nerd Font\nfont_size 10.0\nwindow_padding_width 12\n' "$include" >"$kitty_conf"
 elif ! grep -qxF "$include" "$kitty_conf"; then
     say "Adding wallpaper colors to $kitty_conf"
     printf '\n%s\n' "$include" >>"$kitty_conf"

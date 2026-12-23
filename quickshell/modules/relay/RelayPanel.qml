@@ -196,7 +196,7 @@ DropPanel {
                 text: Relay.pairing ? `${Relay.pairing.code.slice(0, 3)} ${Relay.pairing.code.slice(3)}` : ""
                 color: Colors.primary
                 font.pixelSize: Style.px(34)
-                font.family: Style.fontText
+                font.family: "monospace"
             }
             StyledText {
                 Layout.fillWidth: true
