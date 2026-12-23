@@ -65,43 +65,15 @@ DropPanel {
         }
     }
 
-    // ---------- the phone ----------
-    RowLayout {
+    // ---------- the phone: this panel's hero ----------
+    Hero {
         Layout.preferredWidth: 400
-        spacing: 14
-
-        Rectangle {
-            implicitWidth: 52
-            implicitHeight: 52
-            radius: 26
-            color: Relay.connected ? Colors.primaryContainer : Colors.surfaceContainerHigh
-            Icon {
-                anchors.centerIn: parent
-                text: Relay.connected ? "󰄜" : "󱇱"
-                font.pixelSize: Style.px(26)
-                color: Relay.connected ? Colors.textOnPrimaryContainer : Colors.outline
-            }
-        }
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 2
-            StyledText {
-                Layout.fillWidth: true
-                text: Relay.paired ? Relay.phone.name : "No phone paired"
-                font.pixelSize: Style.px(18)
-                elide: Text.ElideRight
-            }
-            StyledText {
-                Layout.fillWidth: true
-                text: !Relay.running ? "relayd is not running"
-                    : !Relay.paired ? "Pair from the Elara Link app on your phone"
-                    : !Relay.connected ? "Not on this network"
-                    : Relay.battery >= 0 ? `Connected  ·  ${Relay.charging ? "󰂄" : "󰁹"} ${Relay.battery}%` : "Connected"
-                color: Relay.connected ? Colors.primary : Colors.textVariant
-                font.pixelSize: Style.px(14)
-                elide: Text.ElideRight
-            }
-        }
+        label: !Relay.running ? "relayd is not running"
+            : !Relay.paired ? "Pair from the Elara Link app on your phone"
+            : !Relay.connected ? "Not on this network"
+            : Relay.battery >= 0 ? `Connected · ${Relay.battery}%${Relay.charging ? " · charging" : ""}` : "Connected"
+        title: Relay.paired ? Relay.phone.name : "No phone"
+        icon: Relay.connected ? "󰄜" : "󱇱"
     }
 
     // ---------- what the phone is playing ----------
@@ -111,8 +83,8 @@ DropPanel {
         Layout.preferredWidth: 400
         visible: Relay.connected && player !== null
         implicitHeight: mediaColumn.implicitHeight + 32
-        radius: Style.radiusSmall
-        color: Colors.surfaceContainerHigh
+        radius: Style.radius
+        color: Colors.surfaceContainer
 
         ColumnLayout {
             id: mediaColumn
