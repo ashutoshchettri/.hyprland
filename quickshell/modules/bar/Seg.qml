@@ -27,7 +27,7 @@ Rectangle {
     readonly property int pillSize: Style.barHeight
 
     // Whole pixels, so pill edges stay crisp.
-    implicitWidth: wide ? root.pillSize + 24 : Math.ceil(row.implicitWidth) + leftPad + rightPad
+    implicitWidth: wide ? root.pillSize + 12 : Math.ceil(row.implicitWidth) + leftPad + rightPad
     implicitHeight: root.pillSize
     radius: height / 2
     color: fill
