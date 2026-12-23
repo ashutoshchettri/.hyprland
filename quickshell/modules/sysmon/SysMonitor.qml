@@ -20,6 +20,7 @@ ColumnLayout {
         return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
     }
 
+    // A flat row with its level under it.
     component Stat: ColumnLayout {
         id: stat
         property string icon
@@ -28,30 +29,22 @@ ColumnLayout {
         property real fraction
         property bool warn: fraction > 0.85
         Layout.fillWidth: true
-        spacing: 6
+        spacing: 2
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 10
-            Icon {
-                text: stat.icon
-                color: Colors.primary
-            }
-            StyledText {
-                text: stat.label
-            }
-            Item { Layout.fillWidth: true }
-            StyledText {
-                text: stat.value
-                color: Colors.textVariant
-                font.pixelSize: Style.px(15)
-            }
+        PillRow {
+            icon: stat.icon
+            title: stat.label
+            supporting: stat.value
+            tint: stat.warn ? Colors.error : Colors.primary
+            interactive: false
         }
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: 6
+            Layout.leftMargin: 64
+            Layout.rightMargin: 12
+            implicitHeight: 8
             radius: 4
-            color: Colors.surfaceContainerHighest
+            color: Colors.secondaryContainer
             Rectangle {
                 height: parent.height
                 radius: 4
@@ -62,29 +55,69 @@ ColumnLayout {
         }
     }
 
-    spacing: 14
+    spacing: 16
+
+    Hero {
+        label: `System · up ${root.since(SysStats.uptime)}`
+        title: `${Math.round(SysStats.cpu * 100)}% CPU · ${Math.round(SysStats.temp)}°C`
+        icon: "󰻠"
+    }
+
+    GridLayout {
+        Layout.fillWidth: true
+        columns: 2
+        columnSpacing: 24
+        rowSpacing: 12
+        uniformCellWidths: true
+
+        Stat {
+            icon: "󰍛"
+            label: "Memory"
+            value: `${root.gib(SysStats.memUsed)} / ${root.gib(SysStats.memTotal)} GiB`
+            fraction: SysStats.memTotal > 0 ? SysStats.memUsed / SysStats.memTotal : 0
+        }
+        Stat {
+            visible: SysStats.swapTotal > 0
+            icon: "󰾴"
+            label: "Swap"
+            value: `${root.gib(SysStats.swapUsed)} / ${root.gib(SysStats.swapTotal)} GiB`
+            fraction: SysStats.swapTotal > 0 ? SysStats.swapUsed / SysStats.swapTotal : 0
+        }
+        Stat {
+            icon: "󰋊"
+            label: "Disk /"
+            value: `${root.gib(SysStats.diskUsed)} / ${root.gib(SysStats.diskTotal)} GiB`
+            fraction: SysStats.diskTotal > 0 ? SysStats.diskUsed / SysStats.diskTotal : 0
+        }
+        Stat {
+            readonly property var bat: UPower.displayDevice
+            readonly property bool charging: bat?.state === UPowerDeviceState.Charging
+            visible: bat?.isLaptopBattery ?? false
+            icon: charging ? "󰂄" : "󰁹"
+            label: "Battery"
+            value: {
+                const pct = `${Math.round((bat?.percentage ?? 0) * 100)}%`;
+                const s = charging ? bat.timeToFull : bat?.timeToEmpty ?? 0;
+                const plugged = bat?.state === UPowerDeviceState.PendingCharge || bat?.state === UPowerDeviceState.FullyCharged;
+                return s > 0 ? `${pct}  ·  ${root.since(s)} ${charging ? "to full" : "left"}` : plugged ? `${pct}  ·  plugged in` : pct;
+            }
+            fraction: bat?.percentage ?? 0
+            warn: !charging && fraction <= 0.15
+        }
+        PillRow {
+            icon: "󰛳"
+            title: "Network"
+            supporting: `↓ ${root.rate(SysStats.rxRate)}   ↑ ${root.rate(SysStats.txRate)}`
+            interactive: false
+        }
+    }
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 12
-        Icon {
-            text: ""
-            font.pixelSize: Style.px(32)
-            color: Colors.primary
+        SectionTitle {
+            Layout.fillWidth: true
+            text: "Top processes"
         }
-        ColumnLayout {
-            spacing: 0
-            StyledText {
-                text: "System"
-                font.pixelSize: Style.px(20)
-            }
-            StyledText {
-                text: `Up ${root.since(SysStats.uptime)}`
-                color: Colors.textVariant
-                font.pixelSize: Style.px(14)
-            }
-        }
-        Item { Layout.fillWidth: true }
         IconButton {
             icon: "󰄨"
             label: "Open btop"
@@ -95,124 +128,37 @@ ColumnLayout {
         }
     }
 
-    Stat {
-        Layout.preferredWidth: 400
-        icon: "󰻠"
-        label: "CPU"
-        value: `${Math.round(SysStats.cpu * 100)}%  ·  ${Math.round(SysStats.temp)}°C`
-        fraction: SysStats.cpu
-    }
-    Stat {
-        icon: "󰍛"
-        label: "Memory"
-        value: `${root.gib(SysStats.memUsed)} / ${root.gib(SysStats.memTotal)} GiB`
-        fraction: SysStats.memTotal > 0 ? SysStats.memUsed / SysStats.memTotal : 0
-    }
-    Stat {
-        visible: SysStats.swapTotal > 0
-        icon: "󰾴"
-        label: "Swap"
-        value: `${root.gib(SysStats.swapUsed)} / ${root.gib(SysStats.swapTotal)} GiB`
-        fraction: SysStats.swapTotal > 0 ? SysStats.swapUsed / SysStats.swapTotal : 0
-    }
-    Stat {
-        icon: "󰋊"
-        label: "Disk /"
-        value: `${root.gib(SysStats.diskUsed)} / ${root.gib(SysStats.diskTotal)} GiB`
-        fraction: SysStats.diskTotal > 0 ? SysStats.diskUsed / SysStats.diskTotal : 0
-    }
-    Stat {
-        readonly property var bat: UPower.displayDevice
-        readonly property bool charging: bat?.state === UPowerDeviceState.Charging
-        visible: bat?.isLaptopBattery ?? false
-        icon: charging ? "󰂄" : "󰁹"
-        label: "Battery"
-        value: {
-            const pct = `${Math.round((bat?.percentage ?? 0) * 100)}%`;
-            const s = charging ? bat.timeToFull : bat?.timeToEmpty ?? 0;
-            const plugged = bat?.state === UPowerDeviceState.PendingCharge || bat?.state === UPowerDeviceState.FullyCharged;
-            return s > 0 ? `${pct}  ·  ${root.since(s)} ${charging ? "to full" : "left"}` : plugged ? `${pct}  ·  plugged in` : pct;
-        }
-        fraction: bat?.percentage ?? 0
-        warn: !charging && fraction <= 0.15
-    }
-
-    RowLayout {
+    // Flat on the page: no card behind lists.
+    ColumnLayout {
         Layout.fillWidth: true
-        spacing: 10
-        Icon {
-            text: "󰛳"
-            color: Colors.primary
-        }
-        StyledText {
-            text: "Network"
-        }
-        Item { Layout.fillWidth: true }
-        StyledText {
-            text: `󰇚 ${root.rate(SysStats.rxRate)}   󰕒 ${root.rate(SysStats.txRate)}`
-            color: Colors.textVariant
-            font.pixelSize: Style.px(15)
-        }
-    }
+        Layout.leftMargin: 4
+        Layout.rightMargin: 12
+        spacing: 6
 
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: procs.implicitHeight + 20
-        radius: Style.radiusSmall
-        color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
-
-        ColumnLayout {
-            id: procs
-            anchors.fill: parent
-            anchors.margins: 10
-            spacing: 4
-
-            RowLayout {
+        Repeater {
+            model: SysStats.procs
+            delegate: RowLayout {
+                id: proc
+                required property var modelData
                 Layout.fillWidth: true
                 StyledText {
                     Layout.fillWidth: true
-                    text: "Top processes"
-                    font.pixelSize: Style.px(14)
-                    color: Colors.textVariant
+                    text: proc.modelData.name
+                    elide: Text.ElideRight
+                    font.pixelSize: Style.textBody
                 }
                 StyledText {
-                    Layout.preferredWidth: 62
+                    Layout.preferredWidth: 90
                     horizontalAlignment: Text.AlignRight
-                    text: "CPU"
-                    font.pixelSize: Style.px(14)
-                    color: Colors.textVariant
+                    text: `${proc.modelData.cpu.toFixed(1)}% CPU`
+                    font.pixelSize: Style.textBody
                 }
                 StyledText {
-                    Layout.preferredWidth: 62
+                    Layout.preferredWidth: 100
                     horizontalAlignment: Text.AlignRight
-                    text: "MEM"
-                    font.pixelSize: Style.px(14)
+                    text: `${proc.modelData.mem.toFixed(1)}% mem`
+                    font.pixelSize: Style.textBody
                     color: Colors.textVariant
-                }
-            }
-            Repeater {
-                model: SysStats.procs
-                delegate: RowLayout {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: parent.modelData.name
-                        elide: Text.ElideRight
-                        font.pixelSize: Style.px(15)
-                    }
-                    StyledText {
-                        Layout.preferredWidth: 62
-                        horizontalAlignment: Text.AlignRight
-                        text: parent.modelData.cpu.toFixed(1) + "%"
-                        font.pixelSize: Style.px(15)
-                    }
-                    StyledText {
-                        Layout.preferredWidth: 62
-                        horizontalAlignment: Text.AlignRight
-                        text: parent.modelData.mem.toFixed(1) + "%"
-                        font.pixelSize: Style.px(15)
-                    }
                 }
             }
         }
