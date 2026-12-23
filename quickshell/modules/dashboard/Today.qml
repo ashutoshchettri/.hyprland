@@ -57,64 +57,9 @@ ColumnLayout {
             Item { Layout.fillHeight: true }
         }
 
-        Tile {
+        WeatherTile {
             Layout.preferredWidth: root.span(5)
-            color: Colors.primaryContainer
-            ink: Colors.textOnPrimaryContainer
-            heading: Weather.area || "Weather"
-            RowLayout {
-                spacing: 16
-                Icon {
-                    text: Weather.ready ? Weather.icon(Weather.code, clock.hours < 6 || clock.hours >= 18) : "cloud"
-                    font.pixelSize: Style.px(56)
-                    color: Colors.textOnPrimaryContainer
-                }
-                ColumnLayout {
-                    spacing: 0
-                    StyledText {
-                        text: Weather.ready ? `${Weather.temp}°` : Weather.failed ? "Unavailable" : "Loading…"
-                        font.pixelSize: Style.px(30)
-                        color: Colors.textOnPrimaryContainer
-                    }
-                    StyledText {
-                        visible: Weather.ready
-                        text: `${Weather.desc} · feels ${Weather.feels}°`
-                        font.pixelSize: Style.textBody
-                        color: Colors.textOnPrimaryContainer
-                    }
-                }
-            }
-            Item { Layout.fillHeight: true }
-            RowLayout {
-                Layout.fillWidth: true
-                uniformCellSizes: true
-                Repeater {
-                    model: Weather.hourly
-                    delegate: ColumnLayout {
-                        id: slot
-                        required property var modelData
-                        Layout.fillWidth: true
-                        spacing: 4
-                        StyledText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: `${slot.modelData.hour % 12 || 12} ${slot.modelData.hour < 12 ? "AM" : "PM"}`
-                            font.pixelSize: Style.textLabel
-                            color: Colors.textOnPrimaryContainer
-                        }
-                        Icon {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: Weather.icon(slot.modelData.code, slot.modelData.hour < 6 || slot.modelData.hour >= 18)
-                            color: Colors.textOnPrimaryContainer
-                        }
-                        StyledText {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: `${slot.modelData.temp}°`
-                            font.pixelSize: Style.textLabel
-                            color: Colors.textOnPrimaryContainer
-                        }
-                    }
-                }
-            }
+            hour: clock.hours
         }
 
         Tile {
