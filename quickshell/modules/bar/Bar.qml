@@ -62,7 +62,7 @@ Item {
         anchors.left: parent.left
         spacing: Style.barGap
         Seg {
-            badge: true
+            wide: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Settings"
@@ -238,7 +238,7 @@ Item {
         Seg {
             id: bell
             readonly property bool unread: Notifs.history.length > 0
-            badge: true
+            wide: true
             fill: unread ? Colors.alert : Colors.surfaceContainer
             interactive: true
             Accessible.role: Accessible.Button
@@ -250,7 +250,7 @@ Item {
             }
         }
         Seg {
-            badge: true
+            wide: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Power"
