@@ -110,7 +110,7 @@ Item {
             Icon {
                 Layout.bottomMargin: 14
                 Layout.alignment: Qt.AlignHCenter
-                text: root.kind === "volume" ? Audio.icon : "󰃠"
+                text: root.kind === "volume" ? Audio.icon : "brightness_6"
                 color: Colors.primary
             }
         }
