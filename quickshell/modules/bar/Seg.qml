@@ -38,7 +38,8 @@ Rectangle {
     }
     RowLayout {
         id: row
-        x: root.wide ? Math.round((root.width - width) / 2) : root.leftPad
+        x: root.wide ? Math.floor((root.width - width) / 2) : root.leftPad // floor: Nerd glyphs lean right
+        anchors.verticalCenterOffset: 1 // the font's line box sits glyphs and digits 1px high
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
     }
