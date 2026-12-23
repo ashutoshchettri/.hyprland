@@ -28,7 +28,7 @@ Singleton {
     property alias animScale: adapter.animScale
 
     function resetAppearance() {
-        adapter.fontFamily = "Google Sans Flex";
+        adapter.fontFamily = "Google Sans";
         adapter.fontScale = 1;
         adapter.dark = true;
         adapter.radiusScale = 1;
@@ -53,7 +53,7 @@ Singleton {
             property real dndUntil: 0
             property var mutedApps: []
             property var recentApps: []
-            property string fontFamily: "Google Sans Flex"
+            property string fontFamily: "Google Sans"
             property real fontScale: 1
             property bool dark: true
             property real radiusScale: 1
