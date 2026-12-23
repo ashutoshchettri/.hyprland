@@ -79,24 +79,52 @@ Card {
         }
     }
 
-    // Do not disturb, with a time limit.
+    // Do not disturb: a switch that shows the state, and shortcuts that say how long.
     Tile {
         Layout.fillWidth: true
         Layout.fillHeight: false
-        color: Colors.primaryContainer
-        ink: Colors.textOnPrimaryContainer
-        icon: Notifs.dnd ? "do_not_disturb_on" : "do_not_disturb_off"
-        heading: !Notifs.dnd ? "Do not disturb" : Settings.dndUntil > 0 ? `Do not disturb until ${Qt.formatTime(new Date(Settings.dndUntil), "h:mm AP")}` : "Do not disturb is on"
+        color: Notifs.dnd ? Colors.primaryContainer : Colors.surfaceContainerHigh
+
         RowLayout {
+            spacing: 12
+            Icon {
+                text: Notifs.dnd ? "notifications_off" : "notifications_active"
+                color: Notifs.dnd ? Colors.textOnPrimaryContainer : Colors.textVariant
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                StyledText {
+                    text: "Do not disturb"
+                    font.pixelSize: Style.textBody
+                    font.weight: Font.Medium
+                    color: Notifs.dnd ? Colors.textOnPrimaryContainer : Colors.text
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    text: !Notifs.dnd ? "Off: popups are shown"
+                        : Settings.dndUntil > 0 ? `On until ${Qt.formatTime(new Date(Settings.dndUntil), "h:mm AP")}: popups are hidden`
+                        : "On until you turn it off: popups are hidden"
+                    font.pixelSize: Style.textLabel
+                    color: Notifs.dnd ? Colors.textOnPrimaryContainer : Colors.textVariant
+                    wrapMode: Text.Wrap
+                }
+            }
+            M3Switch {
+                checked: Notifs.dnd
+                onToggled: Notifs.dnd = !Notifs.dnd
+                Accessible.name: "Do not disturb"
+            }
+        }
+        RowLayout {
+            visible: !Notifs.dnd
             spacing: 8
             PillButton {
-                visible: !Notifs.dnd
-                text: "1 hour"
+                text: "Silence for 1 hour"
                 onClicked: Notifs.silenceFor(3600 * 1000)
             }
             PillButton {
-                visible: !Notifs.dnd
-                text: "Until morning"
+                text: "Silence until 7 AM"
                 onClicked: {
                     const end = new Date();
                     if (end.getHours() >= 7)
@@ -104,11 +132,6 @@ Card {
                     end.setHours(7, 0, 0, 0);
                     Notifs.silenceFor(end.getTime() - Date.now());
                 }
-            }
-            PillButton {
-                visible: Notifs.dnd
-                text: "Turn off"
-                onClicked: Notifs.dnd = false
             }
         }
     }

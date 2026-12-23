@@ -27,6 +27,7 @@ Rectangle {
         radius: parent.radius
         color: root.ink
         opacity: mouse.pressed ? Style.statePress : mouse.containsMouse ? Style.stateHover : 0
+        Behavior on opacity { Anim { duration: Style.animFast; easing.bezierCurve: Style.effects } }
     }
     RowLayout {
         id: row

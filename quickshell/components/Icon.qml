@@ -9,7 +9,11 @@ Text {
     color: Colors.text
     font.family: symbol ? "Material Symbols Rounded" : Style.font
     font.pixelSize: Style.iconSize
-    font.variableAxes: symbol ? ({ FILL: filled ? 1 : 0 }) : ({})
+    // Animated between outline and filled; one decimal, so only ten glyph variants get rasterized.
+    property real fill: filled ? 1 : 0
+    Behavior on fill { Anim { duration: Style.animFast; easing.bezierCurve: Style.effects } }
+    // GRAD -25 thins the strokes, which look heavy on a dark background.
+    font.variableAxes: symbol ? ({ FILL: Number(fill.toFixed(1)), GRAD: -25 }) : ({})
     // Qt's default renderer draws the variable font's overlapping contours as holes.
     renderType: Text.NativeRendering
     horizontalAlignment: Text.AlignHCenter

@@ -56,7 +56,8 @@ Singleton {
     // Ease-in-out: eases in and out evenly. (M3 standard, 0.2/0/0/1, front-loads half the travel in the first
     // fifth of the time, which makes big panels slam in and then crawl.)
     readonly property list<real> standard: [0.4, 0, 0.2, 1, 1, 1]
-    // Drawers opening: a slight overshoot that settles back (Caelestia's spatial spring, toned down so the
-    // panel never leaves a visible gap under the bar).
-    readonly property list<real> drawerSpring: [0.34, 1.06, 0.3, 1, 1, 1]
+    // Drawers opening: an overshoot that settles back (Caelestia's spatial spring, toned down).
+    readonly property list<real> drawerSpring: [0.34, 1.15, 0.3, 1, 1, 1]
+    // Fades (color, opacity): no overshoot, and quicker than movement.
+    readonly property list<real> effects: [0.34, 0.8, 0.34, 1, 1, 1]
 }
