@@ -79,6 +79,7 @@ Singleton {
     property color textOnTertiary: pick("#ffffff", "#492533")
     property color tertiaryContainer: pick("#ffd9e4", "#633b4a")
     property color error: pick("#ba1a1a", "#ffb4ab")
+    property color alert: pick("#ba1a1a", "#93000a") // a solid red fill: error is pale in dark mode
     property color textOnError: pick("#ffffff", "#690005")
 
     // Dark/light switch: crossfade instead of snapping.

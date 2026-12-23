@@ -62,7 +62,7 @@ Item {
         anchors.left: parent.left
         spacing: Style.barGap
         Seg {
-            round: true
+            badge: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Settings"
@@ -139,8 +139,7 @@ Item {
             visible: Relay.paired || Relay.pairing !== null
             interactive: true
             spacing: 5
-            color: Relay.pairing ? root.acc : Colors.surfaceContainer
-            Behavior on color { CAnim {} }
+            fill: Relay.pairing ? root.acc : Colors.surfaceContainer
             Accessible.role: Accessible.Button
             Accessible.name: "Phone"
             onClicked: Visibility.toggle("relay", root.screen)
@@ -239,18 +238,19 @@ Item {
         Seg {
             id: bell
             readonly property bool unread: Notifs.history.length > 0
-            round: true
+            badge: true
+            fill: unread ? Colors.alert : Colors.surfaceContainer
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Notifications"
             onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
             BarText {
                 text: Notifs.dnd ? "󰂛" : "󰂚"
-                color: bell.unread ? root.sandInk : Colors.text
+                color: bell.unread ? "white" : Colors.text
             }
         }
         Seg {
-            round: true
+            badge: true
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Power"

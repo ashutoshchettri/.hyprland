@@ -15,30 +15,34 @@ Rectangle {
     property alias spacing: row.spacing
     property bool interactive: false
     property int buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton // which clicks the pill takes
-    property bool round: false // icon-only: a fixed-width pill with the glyph centered
-    property int iconPillExtra: 0 // extra width that makes icon-only pills capsules, not circles
+    property bool badge: false // icon-only: Elara's soft octagon with the glyph centered
+    property color fill: Colors.surfaceContainer
+    Behavior on fill { CAnim {} }
     property string tooltip: "" // shown under the pill after a short hover
     signal clicked(var mouse)
     signal wheel(var wheel)
 
-    // Every pill gets the same height and fully rounded ends. Icon-only pills
-    // are wider than they are tall (a capsule, never a circle), and all of them
-    // share that width so they match side by side.
+    // Every pill gets the same height and fully rounded ends; icon-only ones are as wide as tall.
     readonly property int pillSize: Style.barHeight
 
     // Whole pixels, so pill edges stay crisp.
-    implicitWidth: round ? root.pillSize + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
+    implicitWidth: badge ? root.pillSize : Math.ceil(row.implicitWidth) + leftPad + rightPad
     implicitHeight: root.pillSize
     radius: height / 2
-    color: Colors.surfaceContainer
+    color: badge ? "transparent" : fill
 
+    SoftOctagon {
+        anchors.fill: parent
+        visible: root.badge
+        color: root.fill
+    }
     Item {
         id: backdrop
         anchors.fill: parent
     }
     RowLayout {
         id: row
-        x: root.round ? Math.round((root.width - width) / 2) : root.leftPad
+        x: root.badge ? Math.round((root.width - width) / 2) : root.leftPad
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
     }
