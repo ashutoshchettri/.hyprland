@@ -1,11 +1,15 @@
 import QtQuick
 import qs.services
 
-// Nerd Font glyph.
+// A Material Symbols name ("wifi"), or a Nerd Font glyph in modules not moved over yet.
 Text {
+    property bool filled: true
+    readonly property bool symbol: /^[a-z0-9_]+$/.test(text)
+
     color: Colors.text
-    font.family: Style.font
+    font.family: symbol ? "Material Symbols Rounded" : Style.font
     font.pixelSize: Style.iconSize
+    font.variableAxes: symbol ? ({ FILL: filled ? 1 : 0 }) : ({})
     horizontalAlignment: Text.AlignHCenter
     verticalAlignment: Text.AlignVCenter
 }
