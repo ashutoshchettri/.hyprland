@@ -21,7 +21,8 @@ DropPanel {
 
     ClippingRectangle {
         implicitWidth: 1000
-        implicitHeight: tabs.height + 36 + (root.tabId === "system" ? sys.implicitHeight : root.tabId === "media" ? media.implicitHeight : today.implicitHeight)
+        // As tall as the tallest tab, always: resizing the window on a tab switch flickers.
+        implicitHeight: tabs.height + 36 + Math.max(sys.implicitHeight, today.implicitHeight, media.implicitHeight)
         radius: Math.round(28 * Settings.radiusScale)
         color: "transparent"
 
@@ -102,7 +103,8 @@ DropPanel {
         Media {
             id: media
             visible: root.tabId === "media"
-            anchors.top: tabs.bottom
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: (tabs.y + tabs.height) / 2
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: 12
