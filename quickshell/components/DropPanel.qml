@@ -51,13 +51,21 @@ Item {
     onOpenChanged: if (open)
         panelRect.forceActiveFocus()
 
-    readonly property bool liquid: blob.status === Loader.Ready
-    Loader {
-        id: blob
+    ShaderEffect {
+        // Runs on past the edges it is attached to, so the spring's overshoot never opens a gap.
+        readonly property real over: 3 * root.fillet
+        readonly property real growLeft: root.flushLeft ? over : 0
+        readonly property real grownWidth: panelRect.width + growLeft + (root.flushRight ? over : 0)
+
         anchors.fill: parent
-        active: root.attached && !root.flushLeft
-        source: "BlobBackground.qml"
-        onLoaded: item.drop = root
+        visible: root.attached
+        fragmentShader: Qt.resolvedUrl("../shaders/panel.frag.qsb")
+        property real fillet: root.fillet
+        property size size: Qt.size(width, height)
+        property vector4d box: Qt.vector4d(panelRect.x + root.slideX - growLeft, root.slideY - over, grownWidth, panelRect.height + over)
+        property point corners: Qt.point(root.side || root.flushLeft ? 0 : Style.radiusPanel, root.flushRight ? 0 : Style.radiusPanel)
+        property vector4d edges: Qt.vector4d(root.flushLeft, 1, root.flushRight, root.side)
+        property color color: panelRect.surface
     }
 
     Rectangle {
@@ -79,7 +87,7 @@ Item {
             y: root.slideY
         }
         readonly property color surface: Colors.alpha(Colors.surface, Style.panelAlpha)
-        color: root.liquid ? "transparent" : surface
+        color: root.attached ? "transparent" : surface
         // Attached: square wherever it meets the frame, round only on its free corners.
         radius: Style.radiusPanel
         topLeftRadius: root.attached ? 0 : radius
@@ -90,43 +98,6 @@ Item {
         border.color: Colors.surfaceContainerHighest
 
         Keys.onEscapePressed: Visibility.closeAll()
-
-        // Fillets, drawn outside the panel's own bounds so they move with it.
-        InvertedCorner {
-            visible: !root.liquid && root.attached && !root.flushLeft
-            size: root.fillet
-            x: -root.fillet
-            color: panelRect.surface
-            rotation: 90 // under the bar, left of the panel
-        }
-        InvertedCorner {
-            visible: !root.liquid && root.attached && !root.flushRight
-            size: root.fillet
-            x: panelRect.width
-            color: panelRect.surface // under the bar, right of the panel
-        }
-        InvertedCorner {
-            visible: !root.liquid && root.attached && root.flushLeft
-            size: root.fillet
-            y: panelRect.height
-            color: panelRect.surface // against the panel's bottom edge and the left frame edge
-        }
-        InvertedCorner {
-            visible: !root.liquid && root.attached && root.flushRight && !root.side
-            size: root.fillet
-            x: panelRect.width - root.fillet
-            y: panelRect.height
-            color: panelRect.surface
-            rotation: 90 // against the panel's bottom edge and the right screen edge
-        }
-        InvertedCorner {
-            visible: !root.liquid && root.side
-            size: root.fillet
-            x: -root.fillet
-            y: panelRect.height - root.fillet
-            color: panelRect.surface
-            rotation: 180 // against the bottom screen edge and the panel's left edge
-        }
 
         ColumnLayout {
             id: column

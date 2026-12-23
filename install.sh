@@ -85,11 +85,6 @@ for name in hypr niri quickshell matugen pypr; do
     ln -s "$repo/$name" "$target"
 done
 
-# Liquid panel backgrounds use Caelestia's blob plugin (chaotic-aur). Optional: panels are flat without it.
-if pacman -Si caelestia-shell &>/dev/null; then
-    sudo pacman -S --needed caelestia-shell
-fi
-
 # ---------- 3. kitty colors ----------
 # matugen writes the palette to this file on every wallpaper change.
 kitty_conf="$config/kitty/kitty.conf"
