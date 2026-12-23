@@ -37,7 +37,6 @@ Item {
     // bluetooth
     readonly property bool btOn: Bluetooth.defaultAdapter?.enabled ?? false
     readonly property int btConnected: Bluetooth.devices.values.filter(d => d.connected).length
-    readonly property var btLevels: Bluetooth.devices.values.filter(d => d.connected && d.batteryAvailable).map(d => `${Math.round(d.battery * 100)}%`)
     // battery
     readonly property var battery: UPower.displayDevice
     readonly property real level: battery?.percentage ?? 0
@@ -109,7 +108,7 @@ Item {
         }
     }
 
-    // ---------- right: phone, bluetooth, levels, network + battery, notifications, power ----------
+    // ---------- right: phone, levels, bluetooth + network + battery, notifications, power ----------
     Row {
         id: rightRow
         anchors.right: parent.right
@@ -134,25 +133,6 @@ Item {
                 visible: Relay.connected && Relay.battery >= 0
                 text: `${Relay.battery}%`
                 color: Relay.pairing ? root.ink : Relay.battery <= 15 ? root.redInk : Colors.text
-            }
-        }
-        // Bluetooth: icon opens the dialog, right click the manager; battery levels of connected devices follow.
-        Seg {
-            interactive: true
-            spacing: 5
-            tooltip: !root.btOn ? "Bluetooth off" : root.btConnected > 0 ? Bluetooth.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : "Bluetooth on · no devices"
-            Accessible.role: Accessible.Button
-            Accessible.name: "Bluetooth"
-            onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
-            Icon {
-                font.pixelSize: root.iconSize
-                text: !root.btOn ? "bluetooth_disabled" : root.btConnected > 0 ? "bluetooth_connected" : "bluetooth"
-                color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
-            }
-            BarText {
-                visible: root.btLevels.length > 0
-                text: root.btLevels.join(" ")
-                color: Colors.text
             }
         }
         // Brightness, volume and microphone: one pill, icon and percentage each; a click opens the control center.
@@ -210,6 +190,22 @@ Item {
                 root.battery?.isLaptopBattery ? root.batteryTip : ""
             ].filter(s => s).join("\n")
             spacing: 14
+            // Bluetooth: click opens the dialog, right click the manager.
+            MouseArea {
+                implicitWidth: btIcon.implicitWidth
+                implicitHeight: btIcon.implicitHeight
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                Accessible.role: Accessible.Button
+                Accessible.name: "Bluetooth"
+                onPressed: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen) // on press: see Seg.qml
+                Icon {
+                    id: btIcon
+                    font.pixelSize: root.iconSize
+                    text: !root.btOn ? "bluetooth_disabled" : root.btConnected > 0 ? "bluetooth_connected" : "bluetooth"
+                    color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
+                }
+            }
             MouseArea {
                 implicitWidth: netIcon.implicitWidth
                 implicitHeight: netIcon.implicitHeight
