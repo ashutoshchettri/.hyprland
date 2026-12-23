@@ -26,7 +26,7 @@ Item {
 
     // The icon-only pills share one glyph size. Icon (not BarText): the Propo font's glyph
     // widths are true, so they sit centered.
-    readonly property int endGlyphSize: Style.px(20)
+    readonly property int endGlyphSize: Style.px(14) // BarText's size
 
     // network
     readonly property var devices: Networking.devices.values

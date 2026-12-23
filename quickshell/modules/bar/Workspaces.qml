@@ -5,7 +5,7 @@ import Quickshell.Hyprland
 import qs.services
 import qs.components
 
-// Workspaces: the active one is a dark pill with its number, the rest dots, bright when
+// Workspaces: the active one is a long primary dot, the rest round dots, bright when
 // occupied, dim when empty, warning color when urgent. Always shows 1-5.
 RowLayout {
     id: root
@@ -46,7 +46,7 @@ RowLayout {
             readonly property var ws: root.info(wsId)
             readonly property bool isActive: wsId === root.activeId
 
-            implicitWidth: cell.isActive ? 44 : 24
+            implicitWidth: cell.isActive ? 38 : 22
             implicitHeight: Style.barHeight
             Behavior on implicitWidth { Anim { duration: Style.animFast } }
             Accessible.role: Accessible.Button
@@ -56,18 +56,12 @@ RowLayout {
             // windows, a dim one when empty, tinted when urgent.
             Rectangle {
                 anchors.centerIn: parent
-                width: cell.isActive ? 44 : 8
-                height: cell.isActive ? Style.barHeight - 8 : 8
+                width: cell.isActive ? 24 : 8
+                height: 8
                 radius: height / 2
-                color: cell.isActive ? Colors.surfaceContainerLowest : cell.ws?.urgent ? root.urgent : cell.ws ? root.subtext : Colors.alpha(root.muted, 0.45)
+                color: cell.isActive ? root.active : cell.ws?.urgent ? root.urgent : cell.ws ? root.subtext : Colors.alpha(root.muted, 0.45)
                 Behavior on width { Anim { duration: Style.animFast } }
                 Behavior on color { CAnim {} }
-                StyledText {
-                    anchors.centerIn: parent
-                    visible: cell.isActive
-                    text: cell.wsId
-                    font.pixelSize: Style.px(13)
-                }
             }
             HoverHandler {
                 cursorShape: Qt.PointingHandCursor
