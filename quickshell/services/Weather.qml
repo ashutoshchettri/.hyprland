@@ -21,22 +21,23 @@ Singleton {
     property string desc: ""
     property string area: ""
     property real fetched: 0
+    property var hourly: [] // next six 3-hour slots: [{ hour, temp, code }]
 
     function refresh() {
         if (ready && Date.now() - fetched < 30 * 60 * 1000)
             return;
         proc.running = true;
     }
-    // Nerd Font glyph for a WWO weather code.
+    // Material Symbols name for a WWO weather code.
     function icon(code, night) {
-        if (code === 113) return night ? "󰖔" : "󰖙";
-        if (code === 116) return night ? "󰼱" : "󰖕";
-        if ([119, 122].includes(code)) return "󰖐";
-        if ([143, 248, 260].includes(code)) return "󰖑";
-        if ([200, 386, 389, 392, 395].includes(code)) return "󰖓";
-        if ([179, 227, 230, 323, 326, 329, 332, 335, 338, 368, 371].includes(code)) return "󰖘";
-        if ([182, 185, 281, 284, 311, 314, 317, 320, 350, 362, 365, 374, 377].includes(code)) return "󰙿";
-        return "󰖗"; // rain and drizzle
+        if (code === 113) return night ? "bedtime" : "sunny";
+        if (code === 116) return night ? "partly_cloudy_night" : "partly_cloudy_day";
+        if ([119, 122].includes(code)) return "cloud";
+        if ([143, 248, 260].includes(code)) return "foggy";
+        if ([200, 386, 389, 392, 395].includes(code)) return "thunderstorm";
+        if ([179, 227, 230, 323, 326, 329, 332, 335, 338, 368, 371].includes(code)) return "weather_snowy";
+        if ([182, 185, 281, 284, 311, 314, 317, 320, 350, 362, 365, 374, 377].includes(code)) return "weather_mix";
+        return "rainy"; // rain and drizzle
     }
 
     Process {
@@ -57,6 +58,9 @@ Singleton {
                     root.high = Number(t.maxtempC);
                     root.low = Number(t.mintempC);
                     root.area = d.nearest_area[0].areaName[0].value;
+                    const now = new Date().getHours() * 100;
+                    const slots = d.weather.slice(0, 2).flatMap((w, day) => w.hourly.map(h => ({ at: day * 2400 + Number(h.time), temp: Number(h.tempC), code: Number(h.weatherCode) })));
+                    root.hourly = slots.filter(x => x.at > now).slice(0, 6).map(x => ({ hour: x.at % 2400 / 100, temp: x.temp, code: x.code }));
                     root.fetched = Date.now();
                     root.ready = true;
                     root.failed = false;

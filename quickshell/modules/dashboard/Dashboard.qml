@@ -131,7 +131,7 @@ DropPanel {
                     readonly property int hour: clock.date.getHours()
                     label: Weather.ready ? `${Weather.desc} · ↑ ${Weather.high}°  ↓ ${Weather.low}°` : "Weather"
                     title: Weather.ready ? `${Weather.temp}°` : Weather.failed ? "Unavailable" : "Loading…"
-                    icon: Weather.ready ? Weather.icon(Weather.code, hour < 6 || hour >= 18) : "󰖐"
+                    icon: Weather.ready ? Weather.icon(Weather.code, hour < 6 || hour >= 18) : "cloud"
                 }
             }
 

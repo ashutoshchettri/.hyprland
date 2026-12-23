@@ -18,5 +18,9 @@ ShellRoot {
     SettingsWindow {}
     PolkitDialog {}
     // Low-battery notifications run from startup, not on first use.
-    Component.onCompleted: BatteryWatch.check()
+    // Screen time counts from startup too.
+    Component.onCompleted: {
+        BatteryWatch.check();
+        ScreenTime.today();
+    }
 }
