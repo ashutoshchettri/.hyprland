@@ -23,3 +23,8 @@ output_path = '~/.local/state/matugen/sddm.conf'
 [templates.kitty]
 input_path = '~/.config/matugen/templates/kitty.conf'
 output_path = '~/.local/state/matugen/kitty.conf'
+
+# foot: ~/.config/foot/foot.ini includes the generated file.
+[templates.foot]
+input_path = '~/.config/matugen/templates/foot.ini'
+output_path = '~/.local/state/matugen/foot.ini'

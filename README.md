@@ -13,7 +13,7 @@ Hyprland, niri or mango desktop with a hand-built [Quickshell](https://quickshel
 - **Launcher**: app icon grid and a wallpaper carousel; open windows, clipboard history, emoji and keybind help each open on their own key.
 - **Lock screen**: a grid of tiles (clock, date, weather, now playing with controls, login) over the blurred wallpaper. Password through PAM, or approve on a paired phone.
 - **Login screen** (SDDM): the Tidepool theme in `sddm/`. Install with `sddm/install.sh`; run it again after changing the wallpaper or `~/.face`.
-- **Theming**: Elara's palette, dark or light (dark surfaces and accents match Caelestia's), for the shell, GTK and Qt apps, the terminal (kitty) and the fallback lock screen. The wallpaper does not change colors.
+- **Theming**: Elara's palette, dark or light (dark surfaces and accents match Caelestia's), for the shell, GTK and Qt apps, the terminals (kitty, foot) and the fallback lock screen. The wallpaper does not change colors.
 - **Also**: notification popups with inline reply, volume and brightness OSD, polkit dialog, screenshot and edit menus, workspace overview, battery warnings.
 
 ## Screenshots
