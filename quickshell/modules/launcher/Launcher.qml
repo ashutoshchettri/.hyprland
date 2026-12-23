@@ -531,7 +531,7 @@ Item {
                         color: Colors.text
                         selectionColor: Colors.primary
                         selectedTextColor: Colors.textOnPrimary
-                        font.family: Style.font
+                        font.family: Style.fontText
                         font.pixelSize: Style.px(18)
                         clip: true
                         Accessible.role: Accessible.EditableText

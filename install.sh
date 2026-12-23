@@ -33,7 +33,7 @@ packages=(
     # compositor and shell
     hyprland niri hypridle hyprlock hyprsunset quickshell polkit
     # theming: wallpaper daemon, colors from the wallpaper, font, image formats
-    awww matugen ttf-jetbrains-mono-nerd qt6-imageformats
+    awww matugen ttf-jetbrains-mono-nerd python-fonttools qt6-imageformats
     # audio, media, visualizer
     pipewire pipewire-pulse wireplumber libpulse playerctl cava pavucontrol
     sound-theme-freedesktop
@@ -85,6 +85,15 @@ for name in hypr niri quickshell matugen pypr; do
     ln -s "$repo/$name" "$target"
 done
 
+# The terminal font is built from your copy of Google Sans Rounded (not shipped here).
+sans="$HOME/.local/share/fonts/GoogleSansRounded.ttf"
+if [[ -f $sans ]]; then
+    "$repo/fonts/mono.py" "$sans" "${sans%.ttf}Mono.ttf"
+    fc-cache -f "${sans%/*}"
+else
+    say "Put GoogleSansRounded.ttf in ~/.local/share/fonts and run this again for the fonts"
+fi
+
 # ---------- 3. kitty colors ----------
 # matugen writes the palette to this file on every wallpaper change.
 kitty_conf="$config/kitty/kitty.conf"
@@ -92,7 +101,7 @@ include="include ~/.local/state/matugen/kitty.conf"
 if [[ ! -e $kitty_conf ]]; then
     say "Creating $kitty_conf"
     mkdir -p "$(dirname "$kitty_conf")"
-    printf '%s\nfont_family JetBrainsMono Nerd Font\nfont_size 10.0\nwindow_padding_width 12\n' "$include" >"$kitty_conf"
+    printf '%s\nfont_family Google Sans Rounded Mono\nfont_size 10.0\nwindow_padding_width 12\n' "$include" >"$kitty_conf"
 elif ! grep -qxF "$include" "$kitty_conf"; then
     say "Adding wallpaper colors to $kitty_conf"
     printf '\n%s\n' "$include" >>"$kitty_conf"
