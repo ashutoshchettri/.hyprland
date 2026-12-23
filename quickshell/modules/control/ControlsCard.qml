@@ -25,15 +25,6 @@ Card {
         Accessible.checked: on
     }
 
-    Hero {
-        visible: Relay.paired
-        interactive: true
-        label: Relay.connected ? (Relay.charging ? "Phone · charging" : "Phone · connected") : "Phone"
-        title: !Relay.connected ? "Not connected" : Relay.battery >= 0 ? `${Relay.battery}%` : "Connected"
-        icon: "󰄜"
-        onClicked: Visibility.toggle("relay")
-    }
-
     Slider {
         Layout.fillWidth: true
         visible: Brightness.available
