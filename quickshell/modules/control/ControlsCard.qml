@@ -17,121 +17,21 @@ Card {
     color: "transparent" // flat on the panel
     spacing: 12
 
-    // Section title (DESIGN.md §6).
-    component Section: StyledText {
-        Layout.topMargin: 8
-        Layout.leftMargin: 4
-        font.pixelSize: Style.textTitle
-    }
-
-    // Flat list row: icon in a soft octagon badge (filled while on), name and status.
-    component Toggle: Rectangle {
-        id: row
-        property string icon
-        property string label
-        property string status
+    // A row that switches something: its badge fills while on.
+    component Toggle: PillRow {
         property bool on: false
-        property bool toggle: true // false: an action or a read-only value
-        readonly property bool lit: toggle && on
-        property bool interactive: true
-        signal clicked
-
-        Layout.fillWidth: true
-        implicitHeight: 56
-        radius: height / 2
-        color: Colors.alpha(Colors.text, area.containsMouse ? Style.stateHover : 0)
-        opacity: enabled ? 1 : 0.55
-        Behavior on color { CAnim {} }
-        Accessible.role: toggle ? Accessible.CheckBox : Accessible.Button
-        Accessible.name: label
+        lit: on
+        Accessible.role: Accessible.CheckBox
         Accessible.checked: on
-        Accessible.onPressAction: row.clicked()
-
-        MouseArea {
-            id: area
-            anchors.fill: parent
-            enabled: row.interactive
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: row.clicked()
-        }
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 4
-            anchors.rightMargin: 4
-            spacing: 16
-            SoftOctagon {
-                color: row.lit ? Colors.primary : Colors.alpha(Colors.primary, 0.12)
-                Icon {
-                    anchors.centerIn: parent
-                    text: row.icon
-                    color: row.lit ? Colors.textOnPrimary : Colors.primary
-                }
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-                StyledText {
-                    Layout.fillWidth: true
-                    text: row.label
-                    elide: Text.ElideRight
-                }
-                StyledText {
-                    Layout.fillWidth: true
-                    visible: row.status !== ""
-                    text: row.status
-                    font.pixelSize: Style.textLabel
-                    color: Colors.textVariant
-                    elide: Text.ElideRight
-                }
-            }
-        }
     }
 
-    // Hero: the paired phone (Elara Link). Opens its panel.
-    Rectangle {
+    Hero {
         visible: Relay.paired
-        Layout.fillWidth: true
-        implicitHeight: 112
-        radius: Style.radiusPanel
-        color: Settings.dark ? Colors.tertiary : Colors.tertiaryContainer
-        readonly property color ink: Settings.dark ? Colors.textOnTertiary : Colors.text
-        Accessible.role: Accessible.Button
-        Accessible.name: "Phone"
-
-        Column {
-            x: 24
-            anchors.verticalCenter: parent.verticalCenter
-            StyledText {
-                text: Relay.connected ? (Relay.charging ? "Phone · charging" : "Phone · connected") : "Phone"
-                font.pixelSize: Style.textBody
-                color: parent.parent.ink
-            }
-            StyledText {
-                text: !Relay.connected ? "Not connected" : Relay.battery >= 0 ? `${Relay.battery}%` : "Connected"
-                font.pixelSize: Style.textHeadline
-                color: parent.parent.ink
-            }
-        }
-        SoftOctagon {
-            anchors.right: parent.right
-            anchors.rightMargin: 16
-            anchors.verticalCenter: parent.verticalCenter
-            implicitWidth: 80
-            implicitHeight: 80
-            color: Colors.alpha(Colors.tertiaryContainer, 0.35)
-            Icon {
-                anchors.centerIn: parent
-                text: "󰄜"
-                font.pixelSize: Style.px(32)
-                color: parent.parent.ink
-            }
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: Visibility.toggle("relay")
-        }
+        interactive: true
+        label: Relay.connected ? (Relay.charging ? "Phone · charging" : "Phone · connected") : "Phone"
+        title: !Relay.connected ? "Not connected" : Relay.battery >= 0 ? `${Relay.battery}%` : "Connected"
+        icon: "󰄜"
+        onClicked: Visibility.toggle("relay")
     }
 
     Slider {
@@ -157,7 +57,7 @@ Card {
         onMoved: v => Audio.setMicVolume(v)
     }
 
-    Section {
+    SectionTitle {
         text: "Switches"
     }
     GridLayout {
@@ -169,73 +69,71 @@ Card {
 
         Toggle {
             icon: "󰖩"
-            label: "Wi-Fi"
-            status: !Networking.wifiEnabled ? "Off" : root.wifiName || "On"
+            title: "Wi-Fi"
+            supporting: !Networking.wifiEnabled ? "Off" : root.wifiName || "On"
             on: Networking.wifiEnabled
             onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
         }
         Toggle {
             icon: "󰂯"
-            label: "Bluetooth"
-            status: !(root.adapter?.enabled ?? false) ? "Off" : root.btConnected > 0 ? `${root.btConnected} connected` : "On"
+            title: "Bluetooth"
+            supporting: !(root.adapter?.enabled ?? false) ? "Off" : root.btConnected > 0 ? `${root.btConnected} connected` : "On"
             enabled: root.adapter !== null
             on: root.adapter?.enabled ?? false
             onClicked: root.adapter.enabled = !root.adapter.enabled
         }
         Toggle {
             icon: Audio.icon
-            label: "Sound"
-            status: Audio.muted ? "Muted" : "On"
+            title: "Sound"
+            supporting: Audio.muted ? "Muted" : "On"
             on: !Audio.muted
             onClicked: Audio.toggleMute()
         }
         Toggle {
             icon: "󰍬"
-            label: "Mic"
-            status: Audio.micMuted ? "Muted" : "On"
+            title: "Mic"
+            supporting: Audio.micMuted ? "Muted" : "On"
             on: !Audio.micMuted
             onClicked: Audio.toggleMic()
         }
         Toggle {
             icon: "󰂛"
-            label: "Silent"
-            status: Notifs.dnd ? "Muted" : "Off"
+            title: "Silent"
+            supporting: Notifs.dnd ? "Muted" : "Off"
             on: Notifs.dnd
             onClicked: Notifs.dnd = !Notifs.dnd
         }
         Toggle {
             icon: "󰖔"
-            label: "Night light"
-            status: NightLight.on ? "On" : "Off"
+            title: "Night light"
+            supporting: NightLight.on ? "On" : "Off"
             on: NightLight.on
             onClicked: NightLight.on = !NightLight.on
         }
         Toggle {
             icon: "󰻂"
-            label: "Record"
-            status: Recorder.recording ? Recorder.clock : "Screen"
+            title: "Record"
+            supporting: Recorder.recording ? Recorder.clock : "Screen"
             on: Recorder.recording
             onClicked: Recorder.toggle()
         }
         Toggle {
             icon: "󰅶"
-            label: "Keep awake"
-            status: Idle.awake ? "On" : "Off"
+            title: "Keep awake"
+            supporting: Idle.awake ? "On" : "Off"
             on: Idle.awake
             onClicked: Idle.awake = !Idle.awake
         }
         Toggle {
             icon: "󰅍"
-            label: "Clipboard"
-            status: "History"
-            toggle: false
+            title: "Clipboard"
+            supporting: "History"
             onClicked: Visibility.toggleLauncher("clipboard")
         }
         Toggle {
             icon: "󰍽"
-            label: "Mouse"
-            status: MouseBattery.ok ? MouseBattery.percent : "Unavailable"
-            toggle: false
+            title: "Mouse"
+            supporting: MouseBattery.ok ? MouseBattery.percent : "Unavailable"
             interactive: false
         }
     }
@@ -306,7 +204,7 @@ Card {
     }
 
     // Output devices: shown when there is more than one.
-    Section {
+    SectionTitle {
         visible: Audio.sinks.length > 1
         text: "Output"
     }
@@ -354,7 +252,7 @@ Card {
     }
 
     // Per-app volume for whatever is playing.
-    Section {
+    SectionTitle {
         visible: Audio.streams.length > 0
         text: "Apps"
     }
@@ -383,7 +281,7 @@ Card {
         }
     }
 
-    Section {
+    SectionTitle {
         visible: NightLight.on
         text: "Night light warmth"
     }
