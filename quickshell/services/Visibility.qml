@@ -32,10 +32,20 @@ Singleton {
 
     property string launcherMode: "apps" // apps | windows | clipboard | emoji | keybinds | wallpapers | avatar
     property ShellScreen screen: focusedScreen
-    readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === (Niri.active ? Niri.focusedOutput : Hyprland.focusedMonitor?.name)) ?? Quickshell.screens[0]
+    // Only Hyprland has focus grabs, and only there does the shell draw its own overview.
+    readonly property bool hyprland: !Niri.active && !Mango.active
+    readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === (Niri.active ? Niri.focusedOutput : Mango.active ? Mango.focusedOutput : Hyprland.focusedMonitor?.name)) ?? Quickshell.screens[0]
 
     // Closes `name` if it is open on that screen, otherwise opens it there.
     function toggle(name, target) {
+        // niri and mango have their own overview.
+        if (name === "overview" && !hyprland) {
+            if (Niri.active)
+                Quickshell.execDetached(["niri", "msg", "action", "toggle-overview"]);
+            else
+                Mango.dispatch("toggleoverview");
+            return;
+        }
         const s = target ?? focusedScreen;
         if (current === name && screen === s) {
             current = "";
@@ -144,11 +154,7 @@ Singleton {
     IpcHandler {
         target: "overview"
         function toggle(): void {
-            // niri has its own overview.
-            if (Niri.active)
-                Quickshell.execDetached(["niri", "msg", "action", "toggle-overview"]);
-            else
-                root.toggle("overview");
+            root.toggle("overview");
         }
     }
 }

@@ -81,6 +81,20 @@ Item {
                     }
                 };
             });
+        } else if (mode === "windows" && Mango.active) {
+            xs = Mango.windows.map(w => {
+                const entry = DesktopEntries.heuristicLookup(w.appid ?? "");
+                return {
+                    image: Quickshell.iconPath(entry?.icon ?? w.appid ?? "", "application-x-executable"),
+                    title: w.title || w.appid,
+                    subtitle: entry?.name ?? w.appid,
+                    hint: `workspace ${w.tags[0] ?? ""}`,
+                    run: () => {
+                        Visibility.closeAll();
+                        Mango.dispatch(`focusid client,${w.id}`);
+                    }
+                };
+            });
         } else if (mode === "windows") {
             xs = Hyprland.toplevels.values.map(t => {
                 const cls = t.lastIpcObject?.class ?? t.wayland?.appId ?? "";
@@ -192,7 +206,13 @@ Item {
         else if (mode === "keybinds")
             bindProc.running = true;
         else if (mode === "windows")
-            Niri.active ? Niri.refresh() : Hyprland.refreshToplevels();
+            {
+            // mango streams its window list, so only the others need asking.
+            if (Niri.active)
+                Niri.refresh();
+            else if (!Mango.active)
+                Hyprland.refreshToplevels();
+        }
         search.forceActiveFocus();
     }
 
@@ -225,9 +245,18 @@ Item {
     Process {
         id: bindProc
         // niri cannot list its binds, so read the titled ones from niri/conf: `Mod+Q hotkey-overlay-title="Close" {`.
-        command: Niri.active ? ["grep", "-rh", "hotkey-overlay-title", `${root.home}/.config/niri/conf`] : ["hyprctl", "binds", "-j"]
+        command: Mango.active ? ["grep", "-h", "-A1", "^#: ", `${root.home}/.config/mango/conf/binds.conf`] : Niri.active ? ["grep", "-rh", "hotkey-overlay-title", `${root.home}/.config/niri/conf`] : ["hyprctl", "binds", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (Mango.active) {
+                    // Pairs of "#: description" and "bind=MODS,KEY,...".
+                    const lines = text.split("\n");
+                    root.binds = lines.map((l, i) => {
+                        const m = l.startsWith("#: ") && (lines[i + 1] ?? "").match(/^bind\w*=([^,]+),([^,]+),/);
+                        return m ? { description: l.slice(3), combo: (m[1] === "NONE" ? m[2] : `${m[1]}+${m[2]}`).replace(/\+/g, " + ") } : null;
+                    }).filter(b => b);
+                    return;
+                }
                 if (Niri.active) {
                     root.binds = text.split("\n").map(l => l.match(/^\s*(\S+).*hotkey-overlay-title="([^"]+)"/)).filter(m => m)
                         .map(m => ({ description: m[2], combo: m[1].replace(/^Mod/, "SUPER").replace(/\+/g, " + ") }));

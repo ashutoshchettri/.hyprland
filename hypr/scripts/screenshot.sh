@@ -19,6 +19,8 @@ ss_sound() {
 capture() {  # capture full|area FILE
     if [[ -n $HYPRLAND_INSTANCE_SIGNATURE ]]; then
         if [[ $1 == full ]]; then grimblast copysave screen "$2"; else grimblast --freeze copysave area "$2"; fi
+    elif [[ -n $MANGO_INSTANCE_SIGNATURE && $1 == full ]]; then
+        grim -o "$(mmsg get all-monitors | jq -r '.monitors[] | select(.active).name')" "$2" && wl-copy <"$2"
     elif [[ $1 == full ]]; then
         grim -o "$(niri msg --json focused-output | jq -r .name)" "$2" && wl-copy <"$2"
     else

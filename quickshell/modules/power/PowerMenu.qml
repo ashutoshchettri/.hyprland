@@ -17,7 +17,7 @@ PanelWindow {
         { icon: "󰌾", label: "Lock", hint: "Lock the screen", cmd: ["loginctl", "lock-session"] },
         { icon: "󰒲", label: "Suspend", hint: "Sleep, and wake on a key press", cmd: ["systemctl", "suspend"] },
         { icon: "󰋊", label: "Hibernate", hint: "Save to disk and power off", cmd: ["systemctl", "hibernate"] },
-        { icon: "󰍃", label: "Log out", hint: "End this session", cmd: Niri.active ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : ["hyprctl", "dispatch", "hl.dsp.exit()"] },
+        { icon: "󰍃", label: "Log out", hint: "End this session", cmd: Mango.active ? ["mmsg", "dispatch", "quit"] : Niri.active ? ["niri", "msg", "action", "quit", "--skip-confirmation"] : ["hyprctl", "dispatch", "hl.dsp.exit()"] },
         { icon: "󰜉", label: "Reboot", hint: "Restart the computer", cmd: ["systemctl", "reboot"], danger: true },
         { icon: "⏻", label: "Shut down", hint: "Power off the computer", cmd: ["systemctl", "poweroff"], danger: true }
     ]

@@ -35,7 +35,7 @@ FloatingWindow {
     // A click anywhere outside the window closes it.
     HyprlandFocusGrab {
         windows: [win]
-        active: win.visible && !Niri.active // no focus grab on niri: close with Escape
+        active: win.visible && Visibility.hyprland // no focus grab elsewhere: close with Escape
         onCleared: {
             Visibility.settingsClearedAt = Date.now();
             Visibility.settingsOpen = false;
