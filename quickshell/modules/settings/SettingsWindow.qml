@@ -20,6 +20,10 @@ FloatingWindow {
         { icon: "palette", label: "Colors" },
         { icon: "text_fields", label: "Typography" },
         { icon: "dashboard", label: "Interface" },
+        { icon: "style", label: "Themes" },
+        { icon: "select_window", label: "Windows" },
+        { icon: "keyboard", label: "Input" },
+        { icon: "monitor", label: "Monitors" },
         { icon: "battery_full", label: "Power" },
         { icon: "smartphone", label: "Devices" }
     ]
@@ -266,6 +270,14 @@ FloatingWindow {
                 ColorsPage {}
                 TypographyPage {}
                 InterfacePage {}
+                ThemesPage {
+                    active: win.visible && win.page === 7
+                }
+                WindowsPage {}
+                InputPage {}
+                MonitorsPage {
+                    active: win.visible && win.page === 10
+                }
 
                 Page {
                     heading: "Power"

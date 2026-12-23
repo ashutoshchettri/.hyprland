@@ -27,6 +27,10 @@ Singleton {
     property alias panelAlpha: adapter.panelAlpha
     property alias animScale: adapter.animScale
 
+    // Desktop overrides, written out by Desktop.qml.
+    property alias wm: adapter.wm
+    property alias monitors: adapter.monitors
+
     function resetAppearance() {
         adapter.fontFamily = "Google Sans";
         adapter.fontScale = 1;
@@ -63,6 +67,8 @@ Singleton {
             property bool showTray: true
             property real panelAlpha: 1
             property real animScale: 1
+            property var wm: ({})
+            property var monitors: ({})
         }
     }
 }

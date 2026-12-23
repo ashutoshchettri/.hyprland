@@ -31,7 +31,7 @@ command -v pacman >/dev/null || die "this installer is for Arch Linux (pacman no
 # ---------- 1. packages ----------
 packages=(
     # compositor and shell
-    hyprland niri mangowm hypridle hyprlock hyprsunset quickshell polkit
+    hyprland niri mangowm wlr-randr hypridle hyprlock hyprsunset quickshell polkit
     # theming: wallpaper daemon, colors from the wallpaper, font, image formats
     awww matugen ttf-jetbrains-mono-nerd qt6-imageformats
     # audio, media, visualizer
