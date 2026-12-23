@@ -5,19 +5,19 @@ import Quickshell.Widgets
 import qs.services
 import qs.components
 
-// The dashboard's Media tab: large cover on the left; player picker, track,
-// seek bar, controls and the player's own volume on the right.
-RowLayout {
+// The dashboard's Media tab: the cover fills the top; player picker, track,
+// seek bar, controls and the player's own volume below it.
+ColumnLayout {
     id: root
 
     readonly property var player: Players.active
-    readonly property int cover: 360
 
     spacing: 8
 
     ClippingRectangle {
-        implicitWidth: root.cover
-        implicitHeight: root.cover
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        implicitHeight: 240
         radius: Math.round(28 * Settings.radiusScale)
         color: Colors.primaryContainer
         Icon {
@@ -29,7 +29,7 @@ RowLayout {
         Image {
             anchors.fill: parent
             source: root.player?.trackArtUrl ?? ""
-            sourceSize.width: root.cover * 2
+            sourceSize.width: 1200
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
         }
@@ -37,6 +37,7 @@ RowLayout {
 
     Tile {
         Layout.fillWidth: true
+        Layout.fillHeight: false
 
         // One chip per player, when there is a choice.
         Row {

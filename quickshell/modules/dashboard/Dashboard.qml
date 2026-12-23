@@ -86,6 +86,7 @@ DropPanel {
             id: sys
             visible: root.tabId === "system"
             anchors.top: tabs.bottom
+            anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: 12
@@ -103,8 +104,8 @@ DropPanel {
         Media {
             id: media
             visible: root.tabId === "media"
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: (tabs.y + tabs.height) / 2
+            anchors.top: tabs.bottom
+            anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: 12

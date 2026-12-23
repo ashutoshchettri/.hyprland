@@ -39,7 +39,9 @@ ColumnLayout {
         onTriggered: root.armed = 0
     }
 
+    // Today sets the dashboard's height; the graph row takes up the difference.
     RowLayout {
+        Layout.fillHeight: false
         spacing: 8
         Gauge {
             Layout.preferredWidth: root.span(3)
@@ -74,6 +76,7 @@ ColumnLayout {
             heading: "CPU, last 60 seconds"
             BarGraph {
                 Layout.fillWidth: true
+                Layout.fillHeight: true
                 Layout.preferredHeight: 96
                 values: SysStats.cpuHistory
                 slots: 30
@@ -84,6 +87,7 @@ ColumnLayout {
             heading: "Per thread"
             BarGraph {
                 Layout.fillWidth: true
+                Layout.fillHeight: true
                 Layout.preferredHeight: 96
                 values: SysStats.cores
             }
@@ -91,9 +95,10 @@ ColumnLayout {
     }
 
     RowLayout {
+        Layout.fillHeight: false
         spacing: 8
         Tile {
-            Layout.preferredWidth: root.span(7)
+            Layout.preferredWidth: root.span(6)
             heading: "Top processes"
             Repeater {
                 model: SysStats.procs
@@ -143,7 +148,7 @@ ColumnLayout {
             }
         }
         Tile {
-            Layout.preferredWidth: root.span(5)
+            Layout.preferredWidth: root.span(6)
             heading: "Network"
             RowLayout {
                 spacing: 24
