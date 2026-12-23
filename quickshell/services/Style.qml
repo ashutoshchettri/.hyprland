@@ -18,7 +18,7 @@ Singleton {
     readonly property int barGap: Settings.barGap
     readonly property int frame: Settings.barMargin
     readonly property int gap: Mango.active ? 3 : 5 // the compositor's outer window gap
-    readonly property int barPad: 8 // around the pills, so they float inside the frame's top edge
+    readonly property int barPad: 10 // around the pills, so they float inside the frame's top edge (as in Caelestia)
     readonly property int barStrip: barHeight + 2 * barPad
     readonly property int radius: Math.round(16 * Settings.radiusScale) // frame corners and fillets: the same as window rounding (hypr/conf/look.lua)
     readonly property int radiusPanel: Math.round(40 * Settings.radiusScale) // free corners of panels (DESIGN.md §4)
