@@ -45,8 +45,9 @@ ColumnLayout {
                 text: row.modelData
                 selected: row.modelData === root.value
                 onClicked: {
-                    root.open = false;
+                    // Closing destroys this row: send the pick first.
                     root.picked(row.modelData);
+                    root.open = false;
                 }
             }
         }

@@ -55,6 +55,11 @@ Singleton {
     function qt(pattern, value) {
         Quickshell.execDetached(["sh", "-c", `sed -i -E "s|$1|\\1$2|" "$HOME/.config/qt6ct/qt6ct.conf"`, "sh", pattern, sedSafe(value)]);
     }
+    // foot and kitty name their font in their own configs.
+    function terminalFont(family) {
+        Quickshell.execDetached(["sh", "-c", `sed -i -E "s|^(font=)[^:]*|\\1$1|" "$HOME/.config/foot/foot.ini"
+            sed -i -E "s|^(font_family +).*|\\1$1|" "$HOME/.config/kitty/kitty.conf"`, "sh", sedSafe(family)]);
+    }
     function sedSafe(v) {
         return String(v).replace(/[\\&|]/g, "\\$&");
     }

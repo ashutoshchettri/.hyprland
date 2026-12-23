@@ -105,7 +105,10 @@ Page {
         label: "Monospace font"
         value: root.split(root.now["monospace-font-name"]).family
         options: root.families.filter(f => /mono|code|console|term/i.test(f))
-        onPicked: v => root.font("monospace-font-name", "", "fixed", v, root.split(root.now["monospace-font-name"]).size)
+        onPicked: v => {
+            root.font("monospace-font-name", "", "fixed", v, root.split(root.now["monospace-font-name"]).size);
+            Desktop.terminalFont(v);
+        }
     }
     Group {
         Tune {
