@@ -19,7 +19,7 @@ Singleton {
     readonly property int frame: Settings.barMargin
     readonly property int barPad: 8 // around the pills, so they float inside the frame's top edge
     readonly property int barStrip: barHeight + 2 * barPad
-    readonly property int radius: Math.round(21 * Settings.radiusScale) // frame corners and fillets: window rounding (16) + gap (5), so they run parallel
+    readonly property int radius: Math.round(16 * Settings.radiusScale) // frame corners and fillets: the same as window rounding (hypr/conf/look.lua)
     readonly property int radiusPanel: Math.round(40 * Settings.radiusScale) // free corners of panels (DESIGN.md §4)
     readonly property int radiusSmall: Math.round(16 * Settings.radiusScale)
     readonly property int spacing: 8
