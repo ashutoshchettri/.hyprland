@@ -6,8 +6,13 @@ import qs.components
 
 // The drawer is the surface: no card of its own, just a title row and the notification cards.
 Card {
+    id: root
+
+    property string filter: "all"
+    readonly property var shown: Notifs.history.filter(n => filter === "all" || Notifs.kind(n) === filter)
+
     color: "transparent"
-    spacing: 16
+    spacing: 12
     RowLayout {
         Layout.fillWidth: true
         ColumnLayout {
@@ -23,28 +28,87 @@ Card {
             }
         }
         Item { Layout.fillWidth: true }
-        Rectangle {
+        PillButton {
             visible: Notifs.history.length > 0
-            implicitHeight: 35
-            implicitWidth: clearLabel.implicitWidth + 24
-            radius: Style.radius
-            color: clearMouse.containsMouse ? Colors.primary : Colors.secondaryContainer // M3 tonal button
-            Behavior on color { CAnim {} }
-            Accessible.role: Accessible.Button
-            Accessible.name: "Clear all notifications"
-            StyledText {
-                id: clearLabel
-                anchors.centerIn: parent
-                text: "Clear all"
-                font.pixelSize: Style.px(15)
-                color: clearMouse.containsMouse ? Colors.textOnPrimary : Colors.textOnSecondaryContainer
+            text: "Clear all"
+            onClicked: clearAnim.start()
+        }
+    }
+
+    // Filter chips.
+    RowLayout {
+        spacing: 8
+        Repeater {
+            model: [["all", "All"], ["messages", "Messages"], ["system", "System"], ["phone", "Phone"]]
+            delegate: Rectangle {
+                id: chip
+                required property var modelData
+                readonly property bool on: root.filter === modelData[0]
+                implicitHeight: 32
+                implicitWidth: chipRow.implicitWidth + 24
+                radius: Style.shapeS
+                color: on ? Colors.secondaryContainer : "transparent"
+                border.width: on ? 0 : 1
+                border.color: Colors.outline
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData[1]
+                Accessible.checked: on
+                RowLayout {
+                    id: chipRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Icon {
+                        visible: chip.on
+                        text: "check"
+                        font.pixelSize: Style.px(16)
+                        color: Colors.textOnSecondaryContainer
+                    }
+                    StyledText {
+                        text: chip.modelData[1]
+                        font.pixelSize: Style.px(13)
+                        font.weight: Font.Medium
+                        color: chip.on ? Colors.textOnSecondaryContainer : Colors.text
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.filter = chip.modelData[0]
+                }
             }
-            MouseArea {
-                id: clearMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: clearAnim.start()
+        }
+    }
+
+    // Do not disturb, with a time limit.
+    Tile {
+        Layout.fillWidth: true
+        Layout.fillHeight: false
+        color: Colors.primaryContainer
+        ink: Colors.textOnPrimaryContainer
+        icon: Notifs.dnd ? "do_not_disturb_on" : "do_not_disturb_off"
+        heading: !Notifs.dnd ? "Do not disturb" : Settings.dndUntil > 0 ? `Do not disturb until ${Qt.formatTime(new Date(Settings.dndUntil), "h:mm AP")}` : "Do not disturb is on"
+        RowLayout {
+            spacing: 8
+            PillButton {
+                visible: !Notifs.dnd
+                text: "1 hour"
+                onClicked: Notifs.silenceFor(3600 * 1000)
+            }
+            PillButton {
+                visible: !Notifs.dnd
+                text: "Until morning"
+                onClicked: {
+                    const end = new Date();
+                    if (end.getHours() >= 7)
+                        end.setDate(end.getDate() + 1);
+                    end.setHours(7, 0, 0, 0);
+                    Notifs.silenceFor(end.getTime() - Date.now());
+                }
+            }
+            PillButton {
+                visible: Notifs.dnd
+                text: "Turn off"
+                onClicked: Notifs.dnd = false
             }
         }
     }
@@ -57,7 +121,7 @@ Card {
         spacing: 0
 
     Item {
-        readonly property bool wanted: Notifs.history.length === 0
+        readonly property bool wanted: root.shown.length === 0
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: wanted
@@ -71,14 +135,14 @@ Card {
                 color: Colors.primaryContainer
                 Icon {
                     anchors.centerIn: parent
-                    text: "󰂚"
+                    text: "notifications"
                     color: Colors.textOnPrimaryContainer
                     font.pixelSize: Style.px(40)
                 }
             }
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: "All caught up"
+                text: root.filter === "all" ? "All caught up" : "Nothing here"
                 font.pixelSize: Style.px(20)
             }
             StyledText {
@@ -96,7 +160,7 @@ Card {
         readonly property var groups: {
             const order = [];
             const byApp = {};
-            for (const n of Notifs.history) {
+            for (const n of root.shown) {
                 const app = n?.appName || "Other";
                 if (!byApp[app]) {
                     byApp[app] = [];
@@ -129,14 +193,14 @@ Card {
             readonly property bool open: list.expanded[modelData.app] ?? false
 
             width: list.width
-            spacing: 6
+            spacing: 2
 
             RowLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 4
                 spacing: 8
                 StyledText {
-                    text: group.modelData.app
+                    text: Settings.mutedApps.includes(group.modelData.app) ? `${group.modelData.app} · muted` : group.modelData.app
                     font.pixelSize: Style.px(14)
                     color: Colors.textVariant
                 }
@@ -158,7 +222,7 @@ Card {
                 IconButton {
                     visible: group.count > 1
                     size: 28
-                    icon: group.open ? "󰅃" : "󰅀"
+                    icon: group.open ? "expand_less" : "expand_more"
                     label: group.open ? "Collapse" : `Show all ${group.count}`
                     onClicked: {
                         const e = Object.assign({}, list.expanded);
@@ -168,7 +232,7 @@ Card {
                 }
                 IconButton {
                     size: 28
-                    icon: "󰅖"
+                    icon: "close"
                     label: `Dismiss all from ${group.modelData.app}`
                     onClicked: [...group.modelData.items].forEach(n => n?.dismiss())
                 }
@@ -176,9 +240,15 @@ Card {
             Repeater {
                 model: group.open ? group.modelData.items : group.modelData.items.slice(0, 1)
                 delegate: NotifCard {
+                    required property int index
+                    readonly property int outer: Math.round(20 * Settings.radiusScale)
                     Layout.fillWidth: true
                     fill: Colors.surfaceContainerHigh
                     showApp: false
+                    snoozable: true
+                    topRadius: index === 0 ? outer : Style.shapeXS
+                    bottomRadius: index === (group.open ? group.count : 1) - 1 ? outer : Style.shapeXS
+                    onHeld: Notifs.toggleMute(group.modelData.app)
                 }
             }
             StyledText {
@@ -206,6 +276,14 @@ Card {
         }
     }
 
+    }
+
+    StyledText {
+        Layout.alignment: Qt.AlignHCenter
+        visible: root.shown.length > 0
+        text: "Hold a notification to mute or unmute its app"
+        font.pixelSize: Style.textLabel
+        color: Colors.textVariant
     }
 
     // Dismissing destroys the notifications, so there is nothing left for a

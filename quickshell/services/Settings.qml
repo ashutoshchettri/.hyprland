@@ -11,6 +11,8 @@ Singleton {
     property alias nightTemp: adapter.nightTemp
     property alias keepAwake: adapter.keepAwake
     property alias dnd: adapter.dnd
+    property alias dndUntil: adapter.dndUntil // ms since epoch; 0 = until turned off
+    property alias mutedApps: adapter.mutedApps // no popups from these
     property alias recentApps: adapter.recentApps // desktop entry ids, newest first (launcher)
 
     // Appearance, edited in Settings and read by Style and Colors.
@@ -48,6 +50,8 @@ Singleton {
             property int nightTemp: 4500
             property bool keepAwake: false
             property bool dnd: false
+            property real dndUntil: 0
+            property var mutedApps: []
             property var recentApps: []
             property string fontFamily: "Google Sans Flex"
             property real fontScale: 1

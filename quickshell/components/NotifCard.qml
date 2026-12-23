@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import qs.services
+import qs.components
 
 // One notification. Used by the popups and the dashboard history.
 // The notification object can be destroyed while a remove transition still
@@ -18,7 +19,11 @@ Rectangle {
     property color fill: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
     property bool showApp: true // off inside app groups, whose header already names the app
     property bool dismissable: true // off on the lock screen, where the card is read-only
+    property bool snoozable: false
+    property int topRadius: Math.round(20 * Settings.radiusScale)
+    property int bottomRadius: topRadius
     signal activated
+    signal held
 
     readonly property string iconSource: {
         const img = n?.image ?? "";
@@ -31,13 +36,17 @@ Rectangle {
     }
 
     implicitHeight: body.implicitHeight + Style.padding * 2
-    radius: Style.radius
+    topLeftRadius: topRadius
+    topRightRadius: topRadius
+    bottomLeftRadius: bottomRadius
+    bottomRightRadius: bottomRadius
     color: fill
     border.width: critical ? 1 : 0
     border.color: Colors.error
 
     HoverHandler { id: hover }
     TapHandler {
+        onLongPressed: root.held()
         onTapped: {
             const def = [...(root.n?.actions ?? [])].find(a => a.identifier === "default");
             if (def)
@@ -97,7 +106,7 @@ Rectangle {
             }
             StyledText {
                 Layout.fillWidth: true
-                Layout.rightMargin: root.showApp ? 0 : 32 // clear of the corner dismiss button
+                Layout.rightMargin: root.showApp ? 0 : root.snoozable ? 62 : 32 // clear of the corner buttons
                 text: root.n?.summary ?? ""
                 font.weight: Font.Medium
                 wrapMode: Text.Wrap
@@ -121,27 +130,10 @@ Rectangle {
                 Repeater {
                     id: actionRepeater
                     model: [...(root.n?.actions ?? [])].filter(a => a.identifier !== "default")
-                    delegate: Rectangle {
+                    delegate: PillButton {
                         required property NotificationAction modelData
-                        implicitHeight: 35
-                        implicitWidth: actionLabel.implicitWidth + 24
-                        radius: Style.radius
-                        color: actionMouse.containsMouse ? Colors.primary : Colors.secondaryContainer
-                        Behavior on color { CAnim {} }
-                        StyledText {
-                            id: actionLabel
-                            anchors.centerIn: parent
-                            text: parent.modelData.text
-                            font.pixelSize: Style.px(15)
-                            color: actionMouse.containsMouse ? Colors.textOnPrimary : Colors.textOnSecondaryContainer
-                        }
-                        MouseArea {
-                            id: actionMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: parent.modelData.invoke()
-                        }
+                        text: modelData.text
+                        onClicked: modelData.invoke()
                     }
                 }
             }
@@ -165,7 +157,7 @@ Rectangle {
                         id: reply
                         Layout.fillWidth: true
                         color: Colors.text
-                        font.family: Style.font
+                        font.family: Style.fontText
                         font.pixelSize: Style.px(14)
                         clip: true
                         Accessible.role: Accessible.EditableText
@@ -206,5 +198,16 @@ Rectangle {
         icon: "close"
         label: "Dismiss"
         onClicked: root.n?.dismiss()
+    }
+    IconButton {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: 10
+        anchors.rightMargin: 40
+        visible: root.snoozable
+        size: 28
+        icon: "snooze"
+        label: "Snooze for an hour"
+        onClicked: Notifs.snooze(root.n)
     }
 }
