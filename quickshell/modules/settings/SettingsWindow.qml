@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
-import Quickshell.Hyprland
 import Quickshell.Networking
 import qs.services
 import qs.components
@@ -31,16 +30,6 @@ FloatingWindow {
     implicitWidth: 960
     implicitHeight: 640
     color: Colors.alpha(Colors.surfaceContainer, Style.panelAlpha)
-
-    // A click anywhere outside the window closes it.
-    HyprlandFocusGrab {
-        windows: [win]
-        active: win.visible && Visibility.hyprland // no focus grab elsewhere: close with Escape
-        onCleared: {
-            Visibility.settingsClearedAt = Date.now();
-            Visibility.settingsOpen = false;
-        }
-    }
 
     Shortcut {
         sequence: "Escape"

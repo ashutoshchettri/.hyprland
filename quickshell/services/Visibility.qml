@@ -21,12 +21,8 @@ Singleton {
     property string dashTab: "overview" // overview | system | media: which tab the dashboard shows
 
     property bool settingsOpen: false // the Settings window, separate from the drawers
-    property double settingsClearedAt: 0 // when a click outside closed it
 
-    // The click that closes the window by landing outside it must not also reopen it from the gear.
     function toggleSettings() {
-        if (!settingsOpen && Date.now() - settingsClearedAt < 300)
-            return;
         settingsOpen = !settingsOpen;
     }
 
