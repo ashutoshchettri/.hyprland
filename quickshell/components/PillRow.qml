@@ -43,6 +43,7 @@ Rectangle {
             color: root.lit ? root.tint : Colors.alpha(root.tint, 0.12)
             Icon {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 1 // the font's line box sits glyphs 1px high
                 text: root.icon
                 color: root.lit ? Colors.textOnPrimary : root.tint
             }
