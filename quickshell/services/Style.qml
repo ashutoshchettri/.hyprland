@@ -19,7 +19,7 @@ Singleton {
     readonly property int frame: Settings.barMargin
     readonly property int barPad: 6 // above and below the bar's content
     readonly property int barStrip: barHeight + 2 * barPad
-    readonly property int radius: Math.round(24 * Settings.radiusScale) // the frame's inner corners and fillets
+    readonly property int radius: Math.round(21 * Settings.radiusScale) // frame corners and fillets: window rounding (16) + gap (5), so they run parallel
     readonly property int radiusPanel: Math.round(40 * Settings.radiusScale) // free corners of panels (DESIGN.md §4)
     readonly property int radiusSmall: Math.round(16 * Settings.radiusScale)
     readonly property int spacing: 8
