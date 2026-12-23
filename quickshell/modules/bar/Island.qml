@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs.services
+import qs.components
 
 // Center "dynamic island", ported from the old waybar island.sh: clock or the
 // playing track; flashes volume, brightness and notifications for a moment;
@@ -13,6 +14,7 @@ Seg {
     required property ShellScreen screen
     required property color ink
     property string flash: ""
+    property string flashIcon: ""
     property bool armed: false
 
     readonly property var player: Players.active
@@ -32,15 +34,16 @@ Seg {
         const n = Math.max(0, Math.min(10, Math.floor((Math.round(v * 100) + 5) / 10)));
         return "▰".repeat(n) + "▱".repeat(10 - n);
     }
-    function show(text, ms) {
+    function show(icon, text, ms) {
         if (!armed)
             return;
+        flashIcon = icon;
         flash = text;
         flashTimer.interval = ms;
         flashTimer.restart();
     }
     function showVolume() {
-        show(Audio.muted ? `󰖁  ${level(0)}  muted` : `󰕾  ${level(Audio.volume)}  ${Math.round(Audio.volume * 100)}%`, 1500);
+        show(Audio.icon, Audio.muted ? `${level(0)}  muted` : `${level(Audio.volume)}  ${Math.round(Audio.volume * 100)}%`, 1500);
     }
 
     leftPad: 18
@@ -81,37 +84,43 @@ Seg {
     Connections {
         target: Brightness
         function onAdjusted() {
-            root.show(`󰃠  ${root.level(Brightness.raw)}  ${Math.round(Brightness.raw * 100)}%`, 1500);
+            root.show("brightness_6", `${root.level(Brightness.raw)}  ${Math.round(Brightness.raw * 100)}%`, 1500);
         }
     }
     Connections {
         target: Notifs
         function onReceived(n) {
             if (!Notifs.dnd)
-                root.show("󰂚  " + root.trunc([n.summary, n.body].filter(s => s).join(" · ").replace(/\s+/g, " "), 45), 3000);
+                root.show("notifications", root.trunc([n.summary, n.body].filter(s => s).join(" · ").replace(/\s+/g, " "), 45), 3000);
         }
     }
 
+    Icon {
+        visible: root.flash !== ""
+        text: root.flashIcon
+        font.pixelSize: Style.px(16)
+        color: root.ink
+    }
     BarText {
         color: root.ink
         text: root.flash || Qt.formatDateTime(clock.date, "hh:mm AP · ddd dd")
     }
-    BarText {
+    Icon {
         visible: Idle.awake
-        text: "󰅶"
-        font.pixelSize: Style.px(12)
+        text: "coffee"
+        font.pixelSize: Style.px(16)
         color: root.ink
     }
-    BarText {
+    Icon {
         visible: root.sharing
-        text: "󰍹"
-        font.pixelSize: Style.px(12)
+        text: "screen_share"
+        font.pixelSize: Style.px(16)
         color: root.ink
     }
-    BarText {
+    Icon {
         visible: root.micInUse
-        text: "󰍬"
-        font.pixelSize: Style.px(12)
+        text: "mic"
+        font.pixelSize: Style.px(16)
         color: root.ink
     }
 }

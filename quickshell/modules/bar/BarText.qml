@@ -5,7 +5,8 @@ import qs.components
 Text {
     color: Colors.text
     font.family: Style.fontText
-    font.pixelSize: Style.px(14)
+    font.pixelSize: Style.px(13)
+    font.weight: Font.Medium
     verticalAlignment: Text.AlignVCenter
     Behavior on color { CAnim {} }
 }
