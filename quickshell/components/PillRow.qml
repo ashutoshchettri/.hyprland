@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Flat list row (DESIGN.md §6): icon in a soft octagon badge, title and supporting line,
+// Flat list row (DESIGN.md §6): icon in a soft pill badge, title and supporting line,
 // anything trailing on the right. No card behind it; hover only when it can be clicked.
 Rectangle {
     id: root
@@ -39,7 +39,7 @@ Rectangle {
         anchors.leftMargin: 4
         anchors.rightMargin: 12
         spacing: 16
-        SoftOctagon {
+        Badge {
             color: root.lit ? root.tint : Colors.alpha(root.tint, 0.12)
             Icon {
                 anchors.centerIn: parent

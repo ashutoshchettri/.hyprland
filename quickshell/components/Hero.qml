@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// The one pink card of a screen (DESIGN.md §6): a label, a big value and an octagon badge.
+// The one pink card of a screen (DESIGN.md §6): a label, a big value and an pill badge.
 Rectangle {
     id: root
 
@@ -50,9 +50,8 @@ Rectangle {
                 elide: Text.ElideRight
             }
         }
-        SoftOctagon {
-            implicitWidth: 80
-            implicitHeight: 80
+        Badge {
+            implicitHeight: 64
             color: Colors.alpha(Colors.tertiaryContainer, 0.35)
             Icon {
                 anchors.centerIn: parent

@@ -65,10 +65,9 @@ Card {
             anchors.centerIn: parent
             spacing: 14
             // Empty-state badge (DESIGN.md §4).
-            SoftOctagon {
+            Badge {
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: 112
-                implicitHeight: 112
+                implicitHeight: 80
                 color: Colors.primaryContainer
                 Icon {
                     anchors.centerIn: parent
