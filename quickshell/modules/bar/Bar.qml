@@ -25,7 +25,7 @@ Item {
         readonly property color paleTeal: Colors.secondary
 
     // One size for every bar glyph; Icon (the Propo font) keeps them centered.
-    readonly property int iconSize: Style.px(17)
+    readonly property int iconSize: Style.px(19)
 
     // network
     readonly property var devices: Networking.devices.values
@@ -120,7 +120,7 @@ Item {
             visible: Relay.pairing !== null // the dashboard shows the phone; the bar only asks to pair
             interactive: true
             spacing: 5
-            fill: Relay.pairing ? root.acc : Colors.surfaceContainerHigh
+            fill: Relay.pairing ? root.acc : Colors.surfaceContainer
             Accessible.role: Accessible.Button
             Accessible.name: "Phone"
             onClicked: Visibility.toggle("relay", root.screen)
@@ -239,7 +239,7 @@ Item {
             id: bell
             readonly property bool unread: Notifs.history.length > 0
             wide: true
-            fill: unread ? Colors.alert : Colors.surfaceContainerHigh
+            fill: unread ? Colors.alert : Colors.surfaceContainer
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Notifications"
