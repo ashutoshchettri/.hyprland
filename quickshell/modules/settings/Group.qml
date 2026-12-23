@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// A group of settings rows, flat on the page: no card behind lists (DESIGN.md §3).
+// A group of settings rows: Material grouped list, each row rounds itself by position.
 Rectangle {
     default property alias rows: column.data
 
@@ -14,6 +14,6 @@ Rectangle {
         id: column
         anchors.left: parent.left
         anchors.right: parent.right
-        spacing: 0
+        spacing: 2
     }
 }

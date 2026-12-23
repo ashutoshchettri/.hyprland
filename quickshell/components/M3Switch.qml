@@ -40,7 +40,7 @@ Rectangle {
         Icon {
             anchors.centerIn: parent
             visible: root.checked
-            text: "󰄬"
+            text: "check"
             font.pixelSize: Style.px(14)
             color: root.accent
         }

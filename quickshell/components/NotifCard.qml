@@ -68,7 +68,7 @@ Rectangle {
             Icon {
                 anchors.centerIn: parent
                 visible: root.iconSource === ""
-                text: "󰂚"
+                text: "notifications"
                 color: Colors.textOnPrimaryContainer
             }
         }
@@ -90,7 +90,7 @@ Rectangle {
                 IconButton {
                     visible: root.dismissable
                     size: 28
-                    icon: "󰅖"
+                    icon: "close"
                     label: "Dismiss"
                     onClicked: root.n?.dismiss()
                 }
@@ -187,7 +187,7 @@ Rectangle {
                     }
                     IconButton {
                         size: 30
-                        icon: "󰒊"
+                        icon: "send"
                         label: "Send reply"
                         active: reply.text !== ""
                         onClicked: reply.send()
@@ -203,7 +203,7 @@ Rectangle {
         anchors.margins: 10
         visible: !root.showApp && root.dismissable
         size: 28
-        icon: "󰅖"
+        icon: "close"
         label: "Dismiss"
         onClicked: root.n?.dismiss()
     }

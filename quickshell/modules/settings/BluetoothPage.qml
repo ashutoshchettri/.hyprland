@@ -20,14 +20,14 @@ ColumnLayout {
         .sort((a, b) => b.connected - a.connected || b.paired - a.paired || a.name.localeCompare(b.name))
 
     function icon(name) {
-        if (/headset|headphone/.test(name)) return "󰋋";
-        if (/audio|speaker/.test(name)) return "󰓃";
-        if (/mouse/.test(name)) return "󰍽";
-        if (/keyboard/.test(name)) return "󰌌";
-        if (/gaming|joystick/.test(name)) return "󰊴";
-        if (/phone/.test(name)) return "󰄜";
-        if (/computer/.test(name)) return "󰟀";
-        return "󰂯";
+        if (/headset|headphone/.test(name)) return "headphones";
+        if (/audio|speaker/.test(name)) return "speaker";
+        if (/mouse/.test(name)) return "mouse";
+        if (/keyboard/.test(name)) return "keyboard";
+        if (/gaming|joystick/.test(name)) return "sports_esports";
+        if (/phone/.test(name)) return "smartphone";
+        if (/computer/.test(name)) return "computer";
+        return "bluetooth";
     }
     function choose(d) {
         if (d.connected || d.pairing || d.state === BluetoothDeviceState.Connecting)
@@ -61,10 +61,10 @@ ColumnLayout {
     // Master switch.
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 112
-        radius: Style.radiusPanel
-        readonly property color ink: !root.on ? Colors.text : Settings.dark ? Colors.textOnTertiary : Colors.text
-        color: root.on ? (Settings.dark ? Colors.tertiary : Colors.tertiaryContainer) : Colors.surfaceContainerHigh
+        implicitHeight: 72
+        radius: height / 2
+        readonly property color ink: root.on ? Colors.textOnPrimaryContainer : Colors.text
+        color: root.on ? Colors.primaryContainer : Colors.surfaceContainerHigh
         Behavior on color { CAnim {} }
         Item {
             anchors.fill: parent
@@ -73,7 +73,7 @@ ColumnLayout {
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32
-                text: root.on ? "󰂯" : "󰂲"
+                text: root.on ? "bluetooth" : "bluetooth_disabled"
                 font.pixelSize: Style.px(26)
                 color: root.on ? parent.parent.ink : Colors.textVariant
             }
@@ -93,8 +93,6 @@ ColumnLayout {
                 }
             }
             M3Switch {
-                accent: Settings.dark ? Colors.textOnTertiary : Colors.primary
-                onAccent: Settings.dark ? Colors.tertiary : Colors.textOnPrimary
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.adapter !== null
@@ -122,7 +120,6 @@ ColumnLayout {
         ListView {
             id: list
             anchors.fill: parent
-            anchors.margins: 8
             spacing: 2
             boundsBehavior: Flickable.StopAtBounds
             model: ScriptModel {
@@ -131,18 +128,26 @@ ColumnLayout {
             delegate: Rectangle {
                 id: row
                 required property var modelData
+                required property int index
+                readonly property int outer: Math.round(20 * Settings.radiusScale)
 
                 width: list.width
                 implicitHeight: 72
-                radius: Style.radiusSmall
-                color: modelData.connected ? Colors.primaryContainer : "transparent"
+                topLeftRadius: index === 0 ? outer : Style.shapeXS
+                topRightRadius: topLeftRadius
+                bottomLeftRadius: index === list.count - 1 ? outer : Style.shapeXS
+                bottomRightRadius: bottomLeftRadius
+                color: modelData.connected ? Colors.primaryContainer : Colors.surfaceContainerHigh
                 Behavior on color { CAnim {} }
                 Accessible.role: Accessible.ListItem
                 Accessible.name: modelData.name
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: parent.radius
+                    topLeftRadius: row.topLeftRadius
+                    topRightRadius: row.topRightRadius
+                    bottomLeftRadius: row.bottomLeftRadius
+                    bottomRightRadius: row.bottomRightRadius
                     color: Colors.text
                     opacity: hover.hovered && !row.modelData.connected ? Style.stateHover : 0
                     Behavior on opacity { Anim { duration: Style.animFast } }
@@ -195,7 +200,7 @@ ColumnLayout {
                     IconButton {
                         visible: row.modelData.connected
                         size: 36
-                        icon: "󰅖"
+                        icon: "close"
                         label: "Disconnect"
                         fg: Colors.textOnPrimaryContainer
                         onClicked: row.modelData.disconnect()
@@ -225,7 +230,7 @@ ColumnLayout {
             anchors.centerIn: parent
             spacing: 10
             Icon {
-                text: "󰒓"
+                text: "settings"
                 font.pixelSize: Style.px(18)
                 color: Colors.textOnSecondaryContainer
             }

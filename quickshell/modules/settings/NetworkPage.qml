@@ -22,7 +22,7 @@ ColumnLayout {
     property string failure: ""
 
     function icon(s) {
-        return ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(s * 5))];
+        return ["signal_wifi_0_bar", "network_wifi_1_bar", "network_wifi_2_bar", "network_wifi_3_bar", "wifi"][Math.min(4, Math.floor(s * 5))];
     }
     function reason(r) {
         return r === ConnectionFailReason.NoSecrets || r === ConnectionFailReason.WifiAuthTimeout ? "Wrong password" : "Couldn't connect";
@@ -63,10 +63,10 @@ ColumnLayout {
     // Master switch.
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 112
-        radius: Style.radiusPanel
-        readonly property color ink: !Networking.wifiEnabled ? Colors.text : Settings.dark ? Colors.textOnTertiary : Colors.text
-        color: Networking.wifiEnabled ? (Settings.dark ? Colors.tertiary : Colors.tertiaryContainer) : Colors.surfaceContainerHigh
+        implicitHeight: 72
+        radius: height / 2
+        readonly property color ink: Networking.wifiEnabled ? Colors.textOnPrimaryContainer : Colors.text
+        color: Networking.wifiEnabled ? Colors.primaryContainer : Colors.surfaceContainerHigh
         Behavior on color { CAnim {} }
         Item {
             anchors.fill: parent
@@ -75,7 +75,7 @@ ColumnLayout {
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32
-                text: Networking.wifiEnabled ? "󰤨" : "󰤭"
+                text: Networking.wifiEnabled ? "wifi" : "wifi_off"
                 font.pixelSize: Style.px(26)
                 color: Networking.wifiEnabled ? parent.parent.ink : Colors.textVariant
             }
@@ -95,8 +95,6 @@ ColumnLayout {
                 }
             }
             M3Switch {
-                accent: Settings.dark ? Colors.textOnTertiary : Colors.primary
-                onAccent: Settings.dark ? Colors.tertiary : Colors.textOnPrimary
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Networking.wifiEnabled
@@ -123,7 +121,6 @@ ColumnLayout {
         ListView {
             id: list
             anchors.fill: parent
-            anchors.margins: 8
             spacing: 2
             boundsBehavior: Flickable.StopAtBounds
             model: ScriptModel {
@@ -132,18 +129,26 @@ ColumnLayout {
             delegate: Rectangle {
                 id: row
                 required property var modelData
+                required property int index
+                readonly property int outer: Math.round(20 * Settings.radiusScale)
                 readonly property bool askingHere: root.asking === modelData
                 readonly property bool busy: modelData.stateChanging || modelData.state === ConnectionState.Connecting
 
                 width: list.width
                 implicitHeight: col.implicitHeight + 24
-                radius: Style.radiusSmall
-                color: modelData.connected ? Colors.primaryContainer : "transparent"
+                topLeftRadius: index === 0 ? outer : Style.shapeXS
+                topRightRadius: topLeftRadius
+                bottomLeftRadius: index === list.count - 1 ? outer : Style.shapeXS
+                bottomRightRadius: bottomLeftRadius
+                color: modelData.connected ? Colors.primaryContainer : Colors.surfaceContainerHigh
                 Behavior on color { CAnim {} }
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: parent.radius
+                    topLeftRadius: row.topLeftRadius
+                    topRightRadius: row.topRightRadius
+                    bottomLeftRadius: row.bottomLeftRadius
+                    bottomRightRadius: row.bottomRightRadius
                     color: Colors.text
                     opacity: hover.hovered && !row.modelData.connected ? Style.stateHover : 0
                     Behavior on opacity { Anim { duration: Style.animFast } }
@@ -201,14 +206,14 @@ ColumnLayout {
                         }
                         Icon {
                             visible: row.modelData.security !== WifiSecurityType.Open
-                            text: "󰌾"
+                            text: "lock"
                             font.pixelSize: Style.px(16)
                             color: row.modelData.connected ? Colors.textOnPrimaryContainer : Colors.textVariant
                         }
                         IconButton {
                             visible: row.modelData.connected
                             size: 36
-                            icon: "󰅖"
+                            icon: "close"
                             label: "Disconnect"
                             fg: Colors.textOnPrimaryContainer
                             onClicked: row.modelData.disconnect()
@@ -257,7 +262,7 @@ ColumnLayout {
                         }
                         IconButton {
                             size: 48
-                            icon: "󰁔"
+                            icon: "arrow_forward"
                             label: "Connect"
                             active: true
                             onClicked: psk.accepted()
@@ -294,7 +299,7 @@ ColumnLayout {
             anchors.centerIn: parent
             spacing: 10
             Icon {
-                text: "󰒓"
+                text: "settings"
                 font.pixelSize: Style.px(18)
                 color: Colors.textOnSecondaryContainer
             }

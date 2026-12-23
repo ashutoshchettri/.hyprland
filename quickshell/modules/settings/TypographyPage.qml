@@ -41,7 +41,7 @@ Page {
         Icon {
             x: 16
             anchors.verticalCenter: parent.verticalCenter
-            text: "󰍉"
+            text: "search"
             font.pixelSize: Style.px(18)
             color: Colors.textVariant
         }

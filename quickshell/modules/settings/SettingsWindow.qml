@@ -14,15 +14,15 @@ FloatingWindow {
 
     property int page: 0
     readonly property var sections: [
-        { icon: "󰤨", label: "Network" },
-        { icon: "󰂯", label: "Bluetooth" },
-        { icon: "󰕾", label: "Sound" },
-        { icon: "󰃠", label: "Display" },
-        { icon: "󰏘", label: "Colors" },
-        { icon: "󰛖", label: "Typography" },
-        { icon: "󰹑", label: "Interface" },
-        { icon: "󰁹", label: "Power" },
-        { icon: "󰄜", label: "Devices" }
+        { icon: "wifi", label: "Network" },
+        { icon: "bluetooth", label: "Bluetooth" },
+        { icon: "volume_up", label: "Sound" },
+        { icon: "brightness_6", label: "Display" },
+        { icon: "palette", label: "Colors" },
+        { icon: "text_fields", label: "Typography" },
+        { icon: "dashboard", label: "Interface" },
+        { icon: "battery_full", label: "Power" },
+        { icon: "smartphone", label: "Devices" }
     ]
 
     title: "Settings"
@@ -30,7 +30,7 @@ FloatingWindow {
     onVisibleChanged: Visibility.settingsOpen = visible
     implicitWidth: 960
     implicitHeight: 640
-    color: Colors.alpha(Colors.surface, Style.panelAlpha)
+    color: Colors.alpha(Colors.surfaceContainer, Style.panelAlpha)
 
     // A click anywhere outside the window closes it.
     HyprlandFocusGrab {
@@ -55,8 +55,8 @@ FloatingWindow {
         ColumnLayout {
             Layout.fillWidth: false // nested layouts fill by default
             Layout.fillHeight: true
-            Layout.preferredWidth: 288
-            Layout.margins: 16
+            Layout.preferredWidth: 232
+            Layout.margins: 12
             spacing: 4
             StyledText {
                 Layout.leftMargin: 16
@@ -73,7 +73,7 @@ FloatingWindow {
                     required property int index
                     readonly property bool active: win.page === index
                     Layout.fillWidth: true
-                    implicitHeight: 56
+                    implicitHeight: 48
                     radius: height / 2
                     color: active ? Colors.secondaryContainer : "transparent"
                     Behavior on color { CAnim {} }
@@ -88,13 +88,13 @@ FloatingWindow {
                     }
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 20
-                        spacing: 14
+                        anchors.leftMargin: 16
+                        spacing: 12
                         Icon {
                             Layout.preferredWidth: 28
                             text: item.modelData.icon
                             font.pixelSize: Style.px(22)
-                            color: Colors.primary
+                            color: item.active ? Colors.textOnSecondaryContainer : Colors.textVariant
                         }
                         StyledText {
                             Layout.fillWidth: true
@@ -124,12 +124,12 @@ FloatingWindow {
             Layout.topMargin: 12
             Layout.bottomMargin: 12
             Layout.rightMargin: 12
-            radius: Style.radiusPanel
-            color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
+            radius: Math.round(20 * Settings.radiusScale)
+            color: Colors.surface
 
             StackLayout {
                 anchors.fill: parent
-                anchors.margins: 32
+                anchors.margins: 16
                 currentIndex: win.page
 
                 NetworkPage {
@@ -151,7 +151,7 @@ FloatingWindow {
                     Slider {
                         Layout.fillWidth: true
                         label: "Microphone"
-                        icon: Audio.micMuted ? "󰍭" : "󰍬"
+                        icon: Audio.micMuted ? "mic_off" : "mic"
                         value: Audio.micVolume
                         onMoved: v => Audio.setMicVolume(v)
                     }
@@ -218,7 +218,7 @@ FloatingWindow {
                             Slider {
                                 Layout.fillWidth: true
                                 label: `${Audio.appName(modelData)} volume`
-                                icon: modelData.audio?.muted ? "󰖁" : "󰝚"
+                                icon: modelData.audio?.muted ? "volume_off" : "music_note"
                                 value: modelData.audio?.volume ?? 0
                                 onMoved: v => {
                                     if (modelData.audio)
@@ -235,7 +235,7 @@ FloatingWindow {
                         Layout.fillWidth: true
                         visible: Brightness.available
                         label: "Brightness"
-                        icon: "󰃠"
+                        icon: "brightness_6"
                         value: Brightness.value
                         onMoved: v => Brightness.set(v)
                     }
@@ -268,7 +268,7 @@ FloatingWindow {
                         Layout.fillWidth: true
                         visible: NightLight.on
                         label: "Night light warmth"
-                        icon: "󰖔"
+                        icon: "bedtime"
                         value: (NightLight.maxTemp - NightLight.temperature) / (NightLight.maxTemp - NightLight.minTemp)
                         onMoved: v => NightLight.setFraction(v)
                     }
@@ -292,9 +292,9 @@ FloatingWindow {
                         spacing: 4
                         Repeater {
                             model: [
-                                { id: "power-saver", icon: "󰌪", label: "Saver" },
-                                { id: "balanced", icon: "󰾅", label: "Balanced" },
-                                { id: "performance", icon: "󰓅", label: "Boost" }
+                                { id: "power-saver", icon: "eco", label: "Saver" },
+                                { id: "balanced", icon: "speed", label: "Balanced" },
+                                { id: "performance", icon: "bolt", label: "Boost" }
                             ]
                             delegate: Rectangle {
                                 id: prof
@@ -361,7 +361,7 @@ FloatingWindow {
                             label: Relay.phone?.name ?? "Phone"
                             hint: !Relay.connected ? "Not connected" : Relay.battery >= 0 ? `${Relay.battery}%${Relay.charging ? "  ·  charging" : ""}` : "Connected"
                             IconButton {
-                                icon: "󰏌"
+                                icon: "open_in_new"
                                 label: "Open the phone panel"
                                 onClicked: {
                                     Visibility.settingsOpen = false;
