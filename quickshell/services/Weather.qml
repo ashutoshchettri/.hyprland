@@ -33,7 +33,7 @@ Singleton {
         if (code === 113) return night ? "bedtime" : "sunny";
         if (code === 116) return night ? "partly_cloudy_night" : "partly_cloudy_day";
         if ([119, 122].includes(code)) return "cloud";
-        if ([143, 248, 260].includes(code)) return "foggy";
+        if ([143, 149, 248, 260].includes(code)) return "foggy";
         if ([200, 386, 389, 392, 395].includes(code)) return "thunderstorm";
         if ([179, 227, 230, 323, 326, 329, 332, 335, 338, 368, 371].includes(code)) return "weather_snowy";
         if ([182, 185, 281, 284, 311, 314, 317, 320, 350, 362, 365, 374, 377].includes(code)) return "weather_mix";
@@ -59,12 +59,14 @@ Singleton {
                     root.low = Number(t.mintempC);
                     root.area = d.nearest_area[0].areaName[0].value;
                     const now = new Date().getHours() * 100;
-                    const slots = d.weather.slice(0, 2).flatMap((w, day) => w.hourly.map(h => ({ at: day * 2400 + Number(h.time), temp: Number(h.tempC), code: Number(h.weatherCode) })));
+                    // Qt's JS engine has no flatMap.
+                    const slots = d.weather.slice(0, 2).reduce((all, w, day) => all.concat(w.hourly.map(h => ({ at: day * 2400 + Number(h.time), temp: Number(h.tempC), code: Number(h.weatherCode) }))), []);
                     root.hourly = slots.filter(x => x.at > now).slice(0, 6).map(x => ({ hour: x.at % 2400 / 100, temp: x.temp, code: x.code }));
                     root.fetched = Date.now();
                     root.ready = true;
                     root.failed = false;
                 } catch (e) {
+                    console.warn(`Weather: unreadable wttr.in reply: ${e}`);
                     root.failed = true;
                 }
             }
