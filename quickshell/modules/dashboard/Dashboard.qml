@@ -34,14 +34,21 @@ DropPanel {
     ClippingRectangle {
         implicitWidth: 900
         implicitHeight: tabs.y + tabs.height + 56 + (root.system ? sys.implicitHeight : top.implicitHeight + (root.media ? strip.height : 0))
-        radius: Style.radius
+        radius: Style.radiusPanel
         color: "transparent"
 
+        // Pill tab bar (DESIGN.md §2): the open tab is the darkest step.
+        Rectangle {
+            anchors.fill: tabs
+            anchors.margins: -4
+            radius: height / 2
+            color: Colors.secondaryContainer
+        }
         Row {
             id: tabs
             x: 28
             y: 20
-            spacing: 8
+            spacing: 4
             Repeater {
                 model: [{ id: "overview", label: "Overview" }, { id: "system", label: "System" }]
                 delegate: Rectangle {
@@ -50,8 +57,8 @@ DropPanel {
                     readonly property bool on: Visibility.dashTab === modelData.id
                     implicitWidth: tabLabel.implicitWidth + 32
                     implicitHeight: 36
-                    radius: Style.radius
-                    color: on ? Colors.secondaryContainer : "transparent"
+                    radius: height / 2
+                    color: on ? Colors.surfaceContainerLowest : "transparent"
                     Behavior on color { CAnim {} }
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.label
@@ -94,12 +101,6 @@ DropPanel {
                 Layout.fillHeight: true
                 spacing: 0
 
-                StyledText {
-                    readonly property int hour: clock.date.getHours()
-                    text: hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
-                    color: Colors.textVariant
-                    font.pixelSize: Style.px(16)
-                }
                 RowLayout {
                     spacing: 10
                     StyledText {
@@ -107,85 +108,31 @@ DropPanel {
                         readonly property var parts: Qt.formatDateTime(clock.date, "hh mm AP").split(" ")
                         text: `${parts[0]}:<font color="${Colors.primary}">${parts[1]}</font>`
                         textFormat: Text.StyledText
-                        font.pixelSize: Style.px(104)
-                        font.letterSpacing: -5
+                        font.pixelSize: Style.px(72)
+                        font.letterSpacing: -2
                     }
                     StyledText {
                         Layout.alignment: Qt.AlignBottom
-                        Layout.bottomMargin: 22
+                        Layout.bottomMargin: 14
                         text: Qt.formatDateTime(clock.date, "AP")
                         color: Colors.primary
                         font.pixelSize: Style.px(22)
                     }
                 }
                 StyledText {
-                    Layout.topMargin: -8
+                    Layout.topMargin: -4
                     text: Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
                     font.pixelSize: Style.px(18)
                 }
 
                 Item { Layout.fillHeight: true; Layout.minimumHeight: 20 }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 96
-                    radius: Style.radiusSmall + 5
-                    color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 20
-                        anchors.rightMargin: 20
-                        spacing: 16
-                        visible: Weather.ready
-
-                        Icon {
-                            readonly property int hour: clock.date.getHours()
-                            text: Weather.icon(Weather.code, hour < 6 || hour >= 18)
-                            color: Colors.primary
-                            font.pixelSize: Style.px(44)
-                        }
-                        ColumnLayout {
-                            spacing: 0
-                            StyledText {
-                                text: `${Weather.temp}°`
-                                font.pixelSize: Style.px(32)
-                            }
-                            StyledText {
-                                text: Weather.desc
-                                color: Colors.textVariant
-                                font.pixelSize: Style.px(14)
-                            }
-                        }
-                        Item { Layout.fillWidth: true }
-                        ColumnLayout {
-                            spacing: 4
-                            StyledText {
-                                Layout.alignment: Qt.AlignRight
-                                text: `↑ ${Weather.high}°  ↓ ${Weather.low}°`
-                                font.pixelSize: Style.px(14)
-                            }
-                            StyledText {
-                                Layout.alignment: Qt.AlignRight
-                                text: `󰖎 ${Weather.humidity}%  󰖝 ${Weather.wind} km/h`
-                                color: Colors.textVariant
-                                font.pixelSize: Style.px(13)
-                            }
-                        }
-                    }
-                    StyledText {
-                        anchors.centerIn: parent
-                        visible: !Weather.ready
-                        text: Weather.failed ? "Weather unavailable" : "Loading weather…"
-                        color: Colors.textVariant
-                    }
+                Hero {
+                    readonly property int hour: clock.date.getHours()
+                    label: Weather.ready ? `${Weather.desc} · ↑ ${Weather.high}°  ↓ ${Weather.low}°` : "Weather"
+                    title: Weather.ready ? `${Weather.temp}°` : Weather.failed ? "Unavailable" : "Loading…"
+                    icon: Weather.ready ? Weather.icon(Weather.code, hour < 6 || hour >= 18) : "󰖐"
                 }
-            }
-
-            Rectangle {
-                Layout.fillHeight: true
-                implicitWidth: 1
-                color: Colors.alpha(Colors.outline, 0.25)
             }
 
             // ---------- calendar ----------
@@ -238,7 +185,7 @@ DropPanel {
                 ClippingRectangle {
                     implicitWidth: 132
                     implicitHeight: 132
-                    radius: Style.radiusSmall
+                    radius: Style.radius
                     color: Qt.rgba(0, 0, 0, 0.3)
                     Image {
                         anchors.fill: parent
@@ -260,7 +207,7 @@ DropPanel {
                     Layout.fillWidth: true
                     spacing: 2
                     StyledText {
-                        text: `NOW PLAYING  ·  ${root.player?.identity ?? ""}`
+                        text: `Now playing · ${root.player?.identity ?? ""}`
                         color: Qt.rgba(1, 1, 1, 0.7)
                         font.pixelSize: Style.px(12)
                     }
