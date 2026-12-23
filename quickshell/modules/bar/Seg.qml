@@ -16,7 +16,7 @@ Rectangle {
     property bool interactive: false
     property int buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton // which clicks the pill takes
     property bool wide: false // icon-only: a fixed-width long pill with the glyph centered
-    property color fill: Colors.surfaceContainer
+    property color fill: Colors.surfaceContainerHighest
     Behavior on fill { CAnim {} }
     property string tooltip: "" // shown under the pill after a short hover
     signal clicked(var mouse)

@@ -140,7 +140,7 @@ Item {
             visible: Relay.paired || Relay.pairing !== null
             interactive: true
             spacing: 5
-            fill: Relay.pairing ? root.acc : Colors.surfaceContainer
+            fill: Relay.pairing ? root.acc : Colors.surfaceContainerHighest
             Accessible.role: Accessible.Button
             Accessible.name: "Phone"
             onClicked: Visibility.toggle("relay", root.screen)
@@ -166,7 +166,7 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Brightness"
                 onClicked: Visibility.toggle("control", root.screen)
-                Row {
+                RowLayout {
                     id: brightRow
                     spacing: 5
                     Icon { font.pixelSize: root.iconSize; text: "󰃠"; color: root.paleTeal }
@@ -180,7 +180,7 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Volume"
                 onClicked: Visibility.toggle("control", root.screen)
-                Row {
+                RowLayout {
                     id: volRow
                     spacing: 5
                     Icon { font.pixelSize: root.iconSize; text: Audio.icon; color: Audio.muted ? root.muted : root.paleTeal }
@@ -195,7 +195,7 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Microphone"
                 onClicked: Visibility.toggle("control", root.screen)
-                Row {
+                RowLayout {
                     id: micRow
                     spacing: 5
                     Icon { font.pixelSize: root.iconSize; text: Audio.micMuted ? "󰍭" : "󰍬"; color: Audio.micMuted ? root.muted : root.paleTeal }
@@ -225,7 +225,7 @@ Item {
                     color: root.wired || root.wifi ? root.tealInk : root.muted
                 }
             }
-            Row {
+            RowLayout {
                 visible: root.battery?.isLaptopBattery ?? false
                 spacing: 5
                 Icon {
@@ -243,7 +243,7 @@ Item {
             id: bell
             readonly property bool unread: Notifs.history.length > 0
             wide: true
-            fill: unread ? Colors.alert : Colors.surfaceContainer
+            fill: unread ? Colors.alert : Colors.surfaceContainerHighest
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Notifications"
