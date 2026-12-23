@@ -190,6 +190,21 @@ Item {
                 root.battery?.isLaptopBattery ? root.batteryTip : ""
             ].filter(s => s).join("\n")
             spacing: 14
+            MouseArea {
+                implicitWidth: netIcon.implicitWidth
+                implicitHeight: netIcon.implicitHeight
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                Accessible.role: Accessible.Button
+                Accessible.name: "Networks"
+                onPressed: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "nmtui"]) : Visibility.toggle("network", root.screen) // on press: see Seg.qml
+                Icon {
+                    font.pixelSize: root.iconSize
+                    id: netIcon
+                    text: root.wired ? "lan" : !root.wifi ? "wifi_off" : ["signal_wifi_0_bar", "network_wifi_1_bar", "network_wifi_2_bar", "network_wifi_3_bar", "signal_wifi_4_bar"][Math.min(4, Math.floor(root.signal * 5))]
+                    color: root.wired || root.wifi ? root.tealInk : root.muted
+                }
+            }
             // Bluetooth: click opens the dialog, right click the manager.
             MouseArea {
                 implicitWidth: btIcon.implicitWidth
@@ -204,21 +219,6 @@ Item {
                     font.pixelSize: root.iconSize
                     text: !root.btOn ? "bluetooth_disabled" : root.btConnected > 0 ? "bluetooth_connected" : "bluetooth"
                     color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
-                }
-            }
-            MouseArea {
-                implicitWidth: netIcon.implicitWidth
-                implicitHeight: netIcon.implicitHeight
-                cursorShape: Qt.PointingHandCursor
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                Accessible.role: Accessible.Button
-                Accessible.name: "Networks"
-                onPressed: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "nmtui"]) : Visibility.toggle("network", root.screen) // on press: see Seg.qml
-                Icon {
-                    font.pixelSize: root.iconSize
-                    id: netIcon
-                    text: root.wired ? "lan" : !root.wifi ? "wifi_off" : ["signal_wifi_0_bar", "network_wifi_1_bar", "network_wifi_2_bar", "network_wifi_3_bar", "signal_wifi_4_bar"][Math.min(4, Math.floor(root.signal * 5))]
-                    color: root.wired || root.wifi ? root.tealInk : root.muted
                 }
             }
             RowLayout {
