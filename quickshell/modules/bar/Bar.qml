@@ -25,7 +25,7 @@ Item {
         readonly property color paleTeal: Colors.secondary
 
     // One size for every bar glyph; Icon (the Propo font) keeps them centered.
-    readonly property int iconSize: Style.px(19)
+    readonly property int iconSize: Style.px(17)
 
     // network
     readonly property var devices: Networking.devices.values
@@ -68,7 +68,7 @@ Item {
             onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "--title", "yazi", "yazi"]) : Visibility.toggleSettings()
             Icon {
                 font.pixelSize: root.iconSize
-                text: "apps"
+                text: "\uf303" // Arch logo (Nerd Font)
                 color: root.tealInk
             }
         }
@@ -258,7 +258,7 @@ Item {
             onClicked: Visibility.toggle("power", root.screen)
             Icon {
                 font.pixelSize: root.iconSize
-                text: "power_settings_new"
+                text: "⏻" // the glyph the power menu uses for Shut down
                 color: Colors.text
             }
         }
