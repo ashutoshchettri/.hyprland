@@ -24,9 +24,8 @@ Item {
     readonly property color redInk: Colors.error
         readonly property color paleTeal: Colors.secondary
 
-    // The icon-only pills share one glyph size. Icon (not BarText): the Propo font's glyph
-    // widths are true, so they sit centered.
-    readonly property int endGlyphSize: Style.px(14) // BarText's size
+    // One size for every bar glyph; Icon (the Propo font) keeps them centered.
+    readonly property int iconSize: Style.px(17)
 
     // network
     readonly property var devices: Networking.devices.values
@@ -69,8 +68,8 @@ Item {
             Accessible.name: "Settings"
             onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "--title", "yazi", "yazi"]) : Visibility.toggleSettings()
             Icon {
+                font.pixelSize: root.iconSize
                 text: ""
-                font.pixelSize: root.endGlyphSize
                 color: root.tealInk
             }
         }
@@ -103,7 +102,8 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Bluetooth"
             onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["blueman-manager"]) : Visibility.toggle("bluetooth", root.screen)
-            BarText {
+            Icon {
+                font.pixelSize: root.iconSize
                 text: !root.btOn ? "󰂲" : root.btConnected > 0 ? "󰂱" : "󰂯"
                 color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
             }
@@ -144,7 +144,8 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Phone"
             onClicked: Visibility.toggle("relay", root.screen)
-            BarText {
+            Icon {
+                font.pixelSize: root.iconSize
                 text: Relay.connected ? (Relay.charging ? "󱊥" : "󰄜") : "󱇱"
                 color: Relay.pairing ? root.ink : Relay.connected ? root.sandInk : root.muted
             }
@@ -168,7 +169,7 @@ Item {
                 Row {
                     id: brightRow
                     spacing: 5
-                    BarText { text: "󰃠"; color: root.paleTeal }
+                    Icon { font.pixelSize: root.iconSize; text: "󰃠"; color: root.paleTeal }
                     BarText { text: `${Math.round(Brightness.raw * 100)}%` }
                 }
             }
@@ -182,7 +183,7 @@ Item {
                 Row {
                     id: volRow
                     spacing: 5
-                    BarText { text: Audio.icon; color: Audio.muted ? root.muted : root.paleTeal }
+                    Icon { font.pixelSize: root.iconSize; text: Audio.icon; color: Audio.muted ? root.muted : root.paleTeal }
                     BarText { text: `${Math.round(Audio.volume * 100)}%`; color: Audio.muted ? root.muted : Colors.text }
                 }
             }
@@ -197,7 +198,7 @@ Item {
                 Row {
                     id: micRow
                     spacing: 5
-                    BarText { text: Audio.micMuted ? "󰍭" : "󰍬"; color: Audio.micMuted ? root.muted : root.paleTeal }
+                    Icon { font.pixelSize: root.iconSize; text: Audio.micMuted ? "󰍭" : "󰍬"; color: Audio.micMuted ? root.muted : root.paleTeal }
                     BarText { text: `${Math.round(Audio.micVolume * 100)}%`; color: Audio.micMuted ? root.muted : Colors.text }
                 }
             }
@@ -217,7 +218,8 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Networks"
                 onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "nmtui"]) : Visibility.toggle("network", root.screen)
-                BarText {
+                Icon {
+                    font.pixelSize: root.iconSize
                     id: netIcon
                     text: root.wired ? "󰈀" : !root.wifi ? "󰖪" : ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(root.signal * 5))]
                     color: root.wired || root.wifi ? root.tealInk : root.muted
@@ -226,7 +228,8 @@ Item {
             Row {
                 visible: root.battery?.isLaptopBattery ?? false
                 spacing: 5
-                BarText {
+                Icon {
+                    font.pixelSize: root.iconSize
                     text: root.charging ? "󰂄" : root.plugged ? "󰚥" : ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"][Math.min(5, Math.floor(root.level * 6))]
                     color: root.charging || root.plugged ? root.tealInk : root.level <= 0.15 ? root.redInk : root.level <= 0.30 ? root.sandInk : root.paleTeal
                 }
@@ -246,7 +249,7 @@ Item {
             Accessible.name: "Notifications"
             onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
             Icon {
-                font.pixelSize: root.endGlyphSize
+                font.pixelSize: root.iconSize
                 text: Notifs.dnd ? "󰂛" : "󰂚"
                 color: bell.unread ? "white" : Colors.text
             }
@@ -258,8 +261,8 @@ Item {
             Accessible.name: "Power"
             onClicked: Visibility.toggle("power", root.screen)
             Icon {
+                font.pixelSize: root.iconSize
                 text: "󰐥"
-                font.pixelSize: root.endGlyphSize
                 color: Colors.text
             }
         }
