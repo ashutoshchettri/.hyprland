@@ -10,9 +10,8 @@ import Quickshell.Services.UPower
 import qs.services
 import qs.components
 
-// One lock screen per monitor, no cards, using the corners: weather top-left,
-// status top-right, a large clock with greeting and date in the center, now
-// playing bottom-left, avatar, name and password bottom-right.
+// One lock screen per monitor: a grid of tiles (clock, date, weather, now
+// playing, login) over the blurred wallpaper, in Elara's colors.
 // Authentication is unchanged: Enter hands the text to Lock.submit (PAM).
 WlSessionLockSurface {
     id: root
@@ -26,8 +25,25 @@ WlSessionLockSurface {
     // "hh" is only 12-hour when AP is in the same format string.
     readonly property var time: Qt.formatDateTime(clock.date, "hh mm AP").split(" ")
     readonly property int hour: clock.date.getHours()
+    readonly property color dateInk: Settings.dark ? Colors.textOnTertiary : Colors.text
 
-    // Background: wallpaper, heavily blurred and dimmed
+    component Tile: Rectangle {
+        radius: Style.radiusPanel
+        color: Colors.surfaceContainer
+    }
+    component MediaButton: IconButton {
+        id: button
+        size: 60
+        implicitWidth: 80
+        Rectangle {
+            z: -1
+            anchors.fill: parent
+            radius: height / 2
+            color: button.active ? "transparent" : Colors.surfaceContainerHigh
+        }
+    }
+
+    // Background: wallpaper, heavily blurred and slightly dimmed
     Image {
         id: wall
         anchors.fill: parent
@@ -42,349 +58,345 @@ WlSessionLockSurface {
         blurEnabled: true
         blur: 1.0
         blurMax: 64
-        brightness: -0.4
+        brightness: -0.2
         saturation: 0.2
         autoPaddingEnabled: false
     }
-    // Shade the top and bottom edges so corner text reads on bright wallpapers
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.3) }
-            GradientStop { position: 0.3; color: Qt.rgba(0, 0, 0, 0.0) }
-            GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.0) }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.35) }
-        }
-    }
+    // Designed on a 1400x820 grid, shrunk to fit smaller screens.
+    Item {
+        anchors.centerIn: parent
+        width: 1400
+        height: 820
+        scale: Math.min(1, root.width / 1480, root.height / 900)
 
-    // ---------- top-left: notification count, then weather ----------
-    ColumnLayout {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.margins: 56
-        spacing: 28
+        // ---------- clock ----------
+        Tile {
+            width: 920
+            height: 520
+            color: Colors.primaryContainer
 
-        // Only that something arrived, not what it says. Hidden with Do Not Disturb.
-        Rectangle {
-            readonly property int count: Notifs.dnd ? 0 : Notifs.history.length
-            visible: count > 0
-            implicitWidth: pillRow.implicitWidth + 32
-            implicitHeight: 48
-            radius: Style.radius
-            color: Colors.alpha(Colors.surfaceContainerHigh, 0.92)
-            RowLayout {
-                id: pillRow
+            StyledText {
                 anchors.centerIn: parent
-                spacing: 10
-                Icon {
-                    text: "󰂚"
-                    font.pixelSize: Style.px(22)
-                    color: Colors.primary
+                text: `${root.time[0]}:${root.time[1]}`
+                color: Colors.textOnPrimaryContainer
+                font.pixelSize: Style.px(260)
+                font.weight: Font.Bold
+            }
+            StyledText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 40
+                text: root.time[2] ?? ""
+                color: Colors.textOnPrimaryContainer
+                font.pixelSize: Style.px(34)
+            }
+        }
+
+        // ---------- date ----------
+        Tile {
+            x: 936
+            width: 464
+            height: Weather.ready ? 252 : 520
+            color: Settings.dark ? Colors.tertiary : Colors.tertiaryContainer
+
+            ColumnLayout {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 40
+                spacing: 0
+                StyledText {
+                    text: Qt.formatDate(clock.date, "dddd")
+                    color: root.dateInk
+                    font.pixelSize: Style.px(26)
                 }
                 StyledText {
-                    text: parent.parent.count
-                    font.pixelSize: Style.px(18)
+                    text: Qt.formatDate(clock.date, "d MMM")
+                    color: root.dateInk
+                    font.pixelSize: Style.px(80)
+                    font.weight: Font.Medium
                 }
             }
         }
 
-        RowLayout {
-            spacing: 18
+        // ---------- weather ----------
+        Tile {
+            x: 936
+            y: 268
+            width: 464
+            height: 252
             visible: Weather.ready
 
-            Icon {
-                text: Weather.icon(Weather.code, root.hour < 6 || root.hour >= 18)
-                font.pixelSize: Style.px(64)
-                color: Colors.primary
-            }
             ColumnLayout {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 40
+                width: parent.width - 80
                 spacing: 0
-                StyledText {
-                    text: `${Weather.temp}°  ${Weather.desc}`
-                    font.pixelSize: Style.px(28)
-                }
-                StyledText {
-                    text: `󰍎 ${Weather.area}  ·  ↑ ${Weather.high}°  ↓ ${Weather.low}°`
-                    color: Colors.textVariant
-                    font.pixelSize: Style.px(15)
-                }
-            }
-        }
-    }
-
-    // ---------- top-right: status ----------
-    RowLayout {
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.margins: 36
-        spacing: 22
-
-        StyledText {
-            readonly property var dev: Networking.devices.values.find(d => d.connected) ?? null
-            text: !dev ? "󰖪" : dev.type === DeviceType.Wired ? "󰈀" : "󰤨"
-            color: Colors.text
-            font.pixelSize: Style.px(18)
-        }
-        StyledText {
-            visible: Bluetooth.defaultAdapter?.enabled ?? false
-            text: Bluetooth.devices.values.some(d => d.connected) ? "󰂱" : "󰂯"
-            color: Colors.text
-            font.pixelSize: Style.px(18)
-        }
-        StyledText {
-            readonly property var bat: UPower.displayDevice
-            visible: bat?.isLaptopBattery ?? false
-            text: `${bat?.state === UPowerDeviceState.Charging ? "󰂄" : "󰁹"}  ${Math.round((bat?.percentage ?? 0) * 100)}%`
-            color: Colors.text
-            font.pixelSize: Style.px(16)
-        }
-    }
-
-    // ---------- center: clock ----------
-    ColumnLayout {
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: -60
-        spacing: 0
-
-        StyledText {
-            Layout.alignment: Qt.AlignHCenter
-            text: `${root.hour < 5 ? "Good night" : root.hour < 12 ? "Good morning" : root.hour < 18 ? "Good afternoon" : "Good evening"}, ${Profile.name}`
-            color: Colors.textVariant
-            font.pixelSize: Style.px(22)
-        }
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 0
-            StyledText {
-                text: root.time[0]
-                font.pixelSize: Style.px(220)
-            }
-            StyledText {
-                text: ":"
-                font.pixelSize: Style.px(220)
-                color: Colors.alpha(Colors.text, 0.5)
-            }
-            StyledText {
-                text: root.time[1]
-                font.pixelSize: Style.px(220)
-                color: Colors.primary
-            }
-            StyledText {
-                Layout.alignment: Qt.AlignBottom
-                Layout.bottomMargin: 46
-                Layout.leftMargin: 14
-                text: root.time[2] ?? ""
-                font.pixelSize: Style.px(34)
-                color: Colors.primary
-            }
-        }
-        StyledText {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: -12
-            text: Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
-            font.pixelSize: Style.px(26)
-            color: Colors.text
-        }
-    }
-
-    // ---------- bottom-left: now playing ----------
-    RowLayout {
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: 56
-        width: 460
-        spacing: 18
-        visible: Players.active !== null
-
-        ClippingRectangle {
-            implicitWidth: 84
-            implicitHeight: 84
-            radius: Style.radiusSmall
-            color: Colors.alpha(Colors.surfaceContainer, 1)
-            Image {
-                id: art
-                anchors.fill: parent
-                source: Players.active?.trackArtUrl ?? ""
-                sourceSize.width: 168
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-            }
-            Icon {
-                anchors.centerIn: parent
-                visible: art.status !== Image.Ready
-                text: "󰝚"
-                font.pixelSize: Style.px(34)
-                color: Colors.outline
-            }
-        }
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 2
-            StyledText {
-                Layout.fillWidth: true
-                text: Players.active?.trackTitle || "Unknown title"
-                font.pixelSize: Style.px(20)
-                elide: Text.ElideRight
-            }
-            StyledText {
-                Layout.fillWidth: true
-                text: Players.active?.trackArtist ?? ""
-                visible: text !== ""
-                color: Colors.textVariant
-                elide: Text.ElideRight
-            }
-            SeekBar {
-                Layout.fillWidth: true
-                Layout.topMargin: 8
-                player: Players.active
-                fill: Colors.primary
-                dim: Colors.textVariant
-            }
-            RowLayout {
-                Layout.topMargin: 2
-                spacing: 10
-                IconButton {
-                    icon: "󰒮"
-                    label: "Previous track"
-                    enabled: Players.active?.canGoPrevious ?? false
-                    onClicked: Players.active.previous()
-                }
-                IconButton {
-                    icon: Players.active?.isPlaying ? "󰏤" : "󰐊"
-                    label: "Play or pause"
-                    active: true
-                    onClicked: Players.active.togglePlaying()
-                }
-                IconButton {
-                    icon: "󰒭"
-                    label: "Next track"
-                    enabled: Players.active?.canGoNext ?? false
-                    onClicked: Players.active.next()
-                }
-            }
-        }
-    }
-
-    // ---------- bottom-right: user and password ----------
-    ColumnLayout {
-        id: login
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: 56
-        width: 380
-        spacing: 14
-
-        RowLayout {
-            spacing: 16
-            ClippingRectangle {
-                implicitWidth: 64
-                implicitHeight: 64
-                radius: 32
-                color: Colors.primaryContainer
-                Image {
-                    id: face
-                    anchors.fill: parent
-                    source: Profile.avatar
-                    cache: false
-                    fillMode: Image.PreserveAspectCrop
-                    sourceSize.width: 128
-                    visible: status === Image.Ready
-                }
                 Icon {
-                    anchors.centerIn: parent
-                    visible: face.status !== Image.Ready
-                    text: "󰀄"
-                    font.pixelSize: Style.px(34)
-                    color: Colors.textOnPrimaryContainer
-                }
-            }
-            ColumnLayout {
-                spacing: 0
-                StyledText {
-                    text: Profile.name
-                    font.pixelSize: Style.px(22)
-                }
-                StyledText {
-                    text: "Locked"
-                    color: Colors.textVariant
-                    font.pixelSize: Style.px(14)
-                }
-            }
-        }
-
-        // Password
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: 54
-            radius: height / 2
-            color: Colors.alpha(Colors.surfaceContainer, 1)
-            border.width: 2
-            border.color: Lock.error !== "" ? Colors.error : Lock.capsLock ? Colors.tertiary : input.activeFocus ? Colors.primary : Colors.alpha(Colors.outline, 0.6)
-            Behavior on border.color { CAnim {} }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 20
-                anchors.rightMargin: 20
-                spacing: 12
-                Icon {
-                    text: Lock.busy ? "󰔟" : "󰌾"
+                    text: Weather.icon(Weather.code, root.hour < 6 || root.hour >= 18)
+                    font.pixelSize: Style.px(52)
                     color: Colors.primary
                 }
-                TextInput {
-                    id: input
+                StyledText {
+                    text: `${Weather.temp}°`
+                    font.pixelSize: Style.px(64)
+                }
+                StyledText {
                     Layout.fillWidth: true
-                    focus: true
-                    echoMode: TextInput.Password
-                    passwordCharacter: "●"
-                    color: Colors.text
-                    font.family: Style.font
+                    text: `${Weather.desc}  ·  ↑ ${Weather.high}°  ↓ ${Weather.low}°`
+                    color: Colors.textVariant
                     font.pixelSize: Style.px(18)
-                    clip: true
-                    enabled: !Lock.busy
-                    Accessible.role: Accessible.EditableText
-                    Accessible.name: "Password"
-                    Component.onCompleted: forceActiveFocus()
-                    onAccepted: {
-                        Lock.submit(text);
-                        text = "";
-                    }
-                    onTextChanged: if (text !== "")
-                        Lock.error = ""
+                    elide: Text.ElideRight
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    text: Weather.area
+                    color: Colors.textVariant
+                    font.pixelSize: Style.px(15)
+                    elide: Text.ElideRight
+                }
+            }
+        }
 
-                    StyledText {
-                        anchors.fill: parent
-                        visible: input.text === ""
-                        text: Lock.error !== "" ? `${Lock.error}${Lock.attempts > 0 ? `  ·  ${Lock.attempts} failed` : ""}` : Lock.busy ? "Checking…" : Lock.phoneWaiting ? "Approve on your phone…" : "Enter password"
-                        color: Lock.error !== "" ? Colors.error : Colors.outline
-                        font.pixelSize: Style.px(16)
+        // ---------- now playing ----------
+        Tile {
+            y: 536
+            width: 600
+            height: 284
+            visible: Players.active !== null
+
+            ColumnLayout {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 40
+                width: parent.width - 80
+                spacing: 12
+
+                RowLayout {
+                    spacing: 20
+                    ClippingRectangle {
+                        implicitWidth: 88
+                        implicitHeight: 88
+                        radius: Style.shapeL
+                        color: Colors.secondaryContainer
+                        Image {
+                            id: art
+                            anchors.fill: parent
+                            source: Players.active?.trackArtUrl ?? ""
+                            sourceSize.width: 176
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                        Icon {
+                            anchors.centerIn: parent
+                            visible: art.status !== Image.Ready
+                            text: "󰝚"
+                            font.pixelSize: Style.px(40)
+                            color: Colors.textOnSecondaryContainer
+                        }
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: Players.active?.trackTitle || "Unknown title"
+                            font.pixelSize: Style.px(26)
+                            elide: Text.ElideRight
+                        }
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: Players.active?.trackArtist ?? ""
+                            visible: text !== ""
+                            color: Colors.textVariant
+                            font.pixelSize: Style.px(18)
+                            elide: Text.ElideRight
+                        }
                     }
                 }
-                Icon {
-                    text: "󰈷"
-                    color: Lock.phoneWaiting ? Colors.primary : fingerprintArea.containsMouse ? Colors.text : Colors.outline
-                    Behavior on color { CAnim {} }
-                    Accessible.role: Accessible.Button
-                    Accessible.name: "Unlock with phone"
-
-                    MouseArea {
-                        id: fingerprintArea
-                        anchors.fill: parent
-                        anchors.margins: -8
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Lock.phoneUnlock()
+                SeekBar {
+                    Layout.fillWidth: true
+                    player: Players.active
+                    fill: Colors.primary
+                    dim: Colors.textVariant
+                }
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: 16
+                    MediaButton {
+                        icon: "󰒮"
+                        label: "Previous track"
+                        enabled: Players.active?.canGoPrevious ?? false
+                        onClicked: Players.active.previous()
+                    }
+                    MediaButton {
+                        implicitWidth: 128
+                        icon: Players.active?.isPlaying ? "󰏤" : "󰐊"
+                        label: "Play or pause"
+                        active: true
+                        onClicked: Players.active.togglePlaying()
+                    }
+                    MediaButton {
+                        icon: "󰒭"
+                        label: "Next track"
+                        enabled: Players.active?.canGoNext ?? false
+                        onClicked: Players.active.next()
                     }
                 }
             }
         }
 
-        StyledText {
-            Layout.leftMargin: 6
-            visible: Lock.capsLock
-            text: "󰘲  Caps Lock is on"
-            color: Colors.tertiary
-            font.pixelSize: Style.px(14)
+        // ---------- login and status ----------
+        Tile {
+            x: Players.active !== null ? 616 : 0
+            y: 536
+            width: 1400 - x
+            height: 284
+
+            RowLayout {
+                x: 40
+                y: 36
+                spacing: 16
+                ClippingRectangle {
+                    implicitWidth: 72
+                    implicitHeight: 56
+                    radius: height / 2
+                    color: Colors.primaryContainer
+                    Image {
+                        id: face
+                        anchors.fill: parent
+                        source: Profile.avatar
+                        cache: false
+                        fillMode: Image.PreserveAspectCrop
+                        sourceSize.width: 144
+                        visible: status === Image.Ready
+                    }
+                    Icon {
+                        anchors.centerIn: parent
+                        visible: face.status !== Image.Ready
+                        text: "󰀄"
+                        font.pixelSize: Style.px(28)
+                        color: Colors.textOnPrimaryContainer
+                    }
+                }
+                ColumnLayout {
+                    spacing: 0
+                    StyledText {
+                        text: Profile.name
+                        font.pixelSize: Style.px(28)
+                    }
+                    // Only that something arrived, not what it says. Hidden with Do Not Disturb.
+                    StyledText {
+                        readonly property int count: Notifs.dnd ? 0 : Notifs.history.length
+                        text: count === 0 ? "Locked" : count === 1 ? "1 notification" : `${count} notifications`
+                        color: count === 0 ? Colors.textVariant : Colors.tertiary
+                    }
+                }
+            }
+
+            RowLayout {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: 52
+                spacing: 22
+
+                StyledText {
+                    readonly property var dev: Networking.devices.values.find(d => d.connected) ?? null
+                    text: !dev ? "󰖪" : dev.type === DeviceType.Wired ? "󰈀" : "󰤨"
+                    color: Colors.text
+                    font.pixelSize: Style.px(18)
+                }
+                StyledText {
+                    visible: Bluetooth.defaultAdapter?.enabled ?? false
+                    text: Bluetooth.devices.values.some(d => d.connected) ? "󰂱" : "󰂯"
+                    color: Colors.text
+                    font.pixelSize: Style.px(18)
+                }
+                StyledText {
+                    readonly property var bat: UPower.displayDevice
+                    visible: bat?.isLaptopBattery ?? false
+                    text: `${bat?.state === UPowerDeviceState.Charging ? "󰂄" : "󰁹"}  ${Math.round((bat?.percentage ?? 0) * 100)}%`
+                    color: Colors.text
+                    font.pixelSize: Style.px(16)
+                }
+            }
+
+            // Password
+            Rectangle {
+                x: 40
+                width: parent.width - 80
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 36
+                height: 60
+                radius: height / 2
+                color: Colors.surfaceContainerLowest
+                border.width: 2
+                border.color: Lock.error !== "" ? Colors.error : Lock.capsLock ? Colors.tertiary : input.activeFocus ? Colors.primary : Colors.alpha(Colors.outline, 0.6)
+                Behavior on border.color { CAnim {} }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 20
+                    anchors.rightMargin: 20
+                    spacing: 12
+                    Icon {
+                        text: Lock.busy ? "󰔟" : "󰌾"
+                        color: Colors.primary
+                    }
+                    TextInput {
+                        id: input
+                        Layout.fillWidth: true
+                        focus: true
+                        echoMode: TextInput.Password
+                        passwordCharacter: "●"
+                        color: Colors.text
+                        font.family: Style.font
+                        font.pixelSize: Style.px(18)
+                        clip: true
+                        enabled: !Lock.busy
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: "Password"
+                        Component.onCompleted: forceActiveFocus()
+                        onAccepted: {
+                            Lock.submit(text);
+                            text = "";
+                        }
+                        onTextChanged: if (text !== "")
+                            Lock.error = ""
+
+                        StyledText {
+                            anchors.fill: parent
+                            visible: input.text === ""
+                            text: Lock.error !== "" ? `${Lock.error}${Lock.attempts > 0 ? `  ·  ${Lock.attempts} failed` : ""}` : Lock.busy ? "Checking…" : Lock.phoneWaiting ? "Approve on your phone…" : "Enter password"
+                            color: Lock.error !== "" ? Colors.error : Colors.outline
+                            font.pixelSize: Style.px(16)
+                        }
+                    }
+                    Icon {
+                        text: "󰈷"
+                        color: Lock.phoneWaiting ? Colors.primary : fingerprintArea.containsMouse ? Colors.text : Colors.outline
+                        Behavior on color { CAnim {} }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Unlock with phone"
+
+                        MouseArea {
+                            id: fingerprintArea
+                            anchors.fill: parent
+                            anchors.margins: -8
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: Lock.phoneUnlock()
+                        }
+                    }
+                }
+            }
+
+            StyledText {
+                x: 46
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 104
+                visible: Lock.capsLock
+                text: "󰘲  Caps Lock is on"
+                color: Colors.tertiary
+                font.pixelSize: Style.px(14)
+            }
         }
     }
 }
