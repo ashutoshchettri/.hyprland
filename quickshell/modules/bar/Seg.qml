@@ -4,17 +4,16 @@ import Quickshell
 import qs.services
 import qs.components
 
-// One item on the bar. Flat on the frame unless `pill` is set. No hover highlight.
+// One pill on the bar, floating in the frame's top edge. No hover highlight.
 Rectangle {
     id: root
 
     default property alias content: row.data
     property alias background: backdrop.data // drawn under the content, e.g. the island visualizer
-    property int leftPad: pill ? 14 : 6
-    property int rightPad: pill ? 14 : 6
+    property int leftPad: 14
+    property int rightPad: 14
     property alias spacing: row.spacing
     property bool interactive: false
-    property bool pill: false
     property int buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton // which clicks the pill takes
     property bool round: false // icon-only: a fixed-width pill with the glyph centered
     property int iconPillExtra: 0 // extra width that makes icon-only pills capsules, not circles
@@ -31,7 +30,7 @@ Rectangle {
     implicitWidth: round ? root.pillSize + root.iconPillExtra : Math.ceil(row.implicitWidth) + leftPad + rightPad
     implicitHeight: root.pillSize
     radius: height / 2
-    color: pill ? Colors.surfaceContainer : "transparent"
+    color: Colors.surfaceContainer
 
     Item {
         id: backdrop

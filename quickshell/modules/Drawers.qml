@@ -80,8 +80,8 @@ Scope {
             anchors.fill: parent
             anchors.topMargin: Style.barPad
             anchors.bottomMargin: Style.barPad
-            anchors.leftMargin: Style.frame
-            anchors.rightMargin: Style.frame
+            anchors.leftMargin: Style.frame + Style.barPad
+            anchors.rightMargin: Style.frame + Style.barPad
         }
     }
     PanelWindow {

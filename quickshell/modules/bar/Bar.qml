@@ -8,8 +8,7 @@ import Quickshell.Services.UPower
 import qs.services
 import qs.components
 
-// The frame's top edge. Only workspaces, clock and network + battery sit in pills;
-// everything else is flat on the frame.
+// The frame's top edge: every item floats in its own pill, all the same color.
 Item {
     id: root
 
@@ -75,8 +74,6 @@ Item {
             }
         }
         Seg {
-            pill: true
-            color: Colors.secondaryContainer
             interactive: true
             buttons: Qt.RightButton // left clicks go through to the workspace numbers
             onClicked: e => {
@@ -142,7 +139,7 @@ Item {
             visible: Relay.paired || Relay.pairing !== null
             interactive: true
             spacing: 5
-            color: Relay.pairing ? root.acc : "transparent"
+            color: Relay.pairing ? root.acc : Colors.surfaceContainer
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Phone"
@@ -207,7 +204,6 @@ Item {
         }
         // Network and battery share one pill; network is still clickable.
         Seg {
-            pill: true
             tooltip: [
                 root.wired ? "Wired connection" : root.wifi ? `${root.networkName} · ${Math.round(root.signal * 100)}%` : "Wi-Fi disconnected",
                 root.battery?.isLaptopBattery ? root.batteryTip : ""

@@ -30,9 +30,9 @@ Singleton {
         adapter.fontScale = 1;
         adapter.dark = true;
         adapter.radiusScale = 1;
-        adapter.barHeight = 36;
+        adapter.barHeight = 32;
         adapter.barMargin = 5;
-        adapter.barGap = 3;
+        adapter.barGap = 6;
         adapter.panelAlpha = 1;
         adapter.animScale = 1;
     }
@@ -53,9 +53,9 @@ Singleton {
             property real fontScale: 1
             property bool dark: true
             property real radiusScale: 1
-            property int barHeight: 36
+            property int barHeight: 32
             property int barMargin: 5
-            property int barGap: 3
+            property int barGap: 6
             property bool showTray: true
             property real panelAlpha: 1
             property real animScale: 1

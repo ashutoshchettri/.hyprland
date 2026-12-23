@@ -43,7 +43,6 @@ Seg {
         show(Audio.muted ? `󰖁  ${level(0)}  muted` : `󰕾  ${level(Audio.volume)}  ${Math.round(Audio.volume * 100)}%`, 1500);
     }
 
-    pill: true
     leftPad: 18
     rightPad: micInUse || sharing || Idle.awake ? 10 : 18
     interactive: true
