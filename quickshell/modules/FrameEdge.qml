@@ -10,6 +10,8 @@ PanelWindow {
     id: root
 
     property bool onRight: false
+    // mango can give the sides the whole screen height, which would put the corners under the bar and bottom strip.
+    readonly property bool fullHeight: height >= screen.height
 
     anchors.top: true
     anchors.bottom: true
@@ -30,13 +32,14 @@ PanelWindow {
     InvertedCorner {
         size: Style.radius
         x: root.onRight ? 0 : Style.frame
+        y: root.fullHeight ? Style.barStrip : 0
         color: Colors.surface
         rotation: root.onRight ? 90 : 0
     }
     InvertedCorner {
         size: Style.radius
         x: root.onRight ? 0 : Style.frame
-        y: parent.height - height
+        y: parent.height - height - (root.fullHeight ? Style.frame : 0)
         color: Colors.surface
         rotation: root.onRight ? 180 : 270
     }
