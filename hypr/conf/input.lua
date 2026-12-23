@@ -29,7 +29,7 @@ hl.config({
     },
     cursor = {
         inactive_timeout    = 20,
-        no_hardware_cursors = false,
+        no_hardware_cursors = true, -- hardware cursor flickers on DP-1 (NVIDIA, nouveau)
         no_warps            = true,
     },
     xwayland = {
