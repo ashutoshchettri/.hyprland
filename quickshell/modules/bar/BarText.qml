@@ -3,7 +3,7 @@ import qs.services
 import qs.components
 
 Text {
-    color: Colors.text
+    color: Colors.secondary
     font.family: Style.fontText
     font.pixelSize: Style.px(13)
     font.weight: Font.Medium

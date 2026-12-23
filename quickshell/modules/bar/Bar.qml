@@ -14,15 +14,13 @@ Item {
 
     required property ShellScreen screen
 
+    // Color roles as in Caelestia's bar: status in secondary, clock and logo in tertiary.
     readonly property color acc: Colors.primary
     readonly property color isl: Colors.tertiary
-    readonly property color ink: Colors.surface // text on acc / isl
-    readonly property color muted: Colors.outline
-    readonly property color subtext: Colors.textVariant
-    readonly property color tealInk: Colors.primary
-    readonly property color sandInk: Colors.tertiary
+    readonly property color ink: Colors.surface // text on acc
+    readonly property color status: Colors.secondary
     readonly property color redInk: Colors.error
-        readonly property color paleTeal: Colors.secondary
+    readonly property bool low: level <= 0.2 && !charging && !plugged
 
     // One size for every bar glyph; Icon (the Propo font) keeps them centered.
     readonly property int iconSize: Style.px(17)
@@ -85,10 +83,10 @@ Item {
             rightPad: 4
             Workspaces {
                 screen: root.screen
-                muted: root.muted
-                subtext: root.subtext
-                active: root.tealInk
-                urgent: root.sandInk
+                muted: Colors.outlineVariant
+                subtext: Colors.text
+                active: root.acc
+                urgent: root.isl
             }
         }
         Seg {
@@ -105,8 +103,8 @@ Item {
         Island {
             id: island
             screen: root.screen
-            // Same gray pill as the others; the text takes the island color while audio plays.
-            ink: island.playing ? root.isl : Colors.text
+            // Same gray pill as the others, in the clock color.
+            ink: root.isl
         }
     }
 
@@ -129,12 +127,12 @@ Item {
             Icon {
                 font.pixelSize: root.iconSize
                 text: Relay.connected ? (Relay.charging ? "mobile_charge" : "smartphone") : "mobile_off"
-                color: Relay.pairing ? root.ink : Relay.connected ? root.sandInk : root.muted
+                color: Relay.pairing ? root.ink : root.status
             }
             BarText {
                 visible: Relay.connected && Relay.battery >= 0
                 text: `${Relay.battery}%`
-                color: Relay.pairing ? root.ink : Relay.battery <= 15 ? root.redInk : Colors.text
+                color: Relay.pairing ? root.ink : Relay.battery <= 20 ? root.redInk : root.status
             }
         }
         // Brightness, volume and microphone: one pill, icon and percentage each; a click opens the control center.
@@ -151,7 +149,7 @@ Item {
                 RowLayout {
                     id: brightRow
                     spacing: 5
-                    Icon { font.pixelSize: root.iconSize; text: "brightness_6"; color: root.paleTeal }
+                    Icon { font.pixelSize: root.iconSize; text: "brightness_6"; color: root.status }
                     BarText { text: `${Math.round(Brightness.raw * 100)}%` }
                 }
             }
@@ -165,8 +163,8 @@ Item {
                 RowLayout {
                     id: volRow
                     spacing: 5
-                    Icon { font.pixelSize: root.iconSize; text: Audio.icon; color: Audio.muted ? root.muted : root.paleTeal }
-                    BarText { text: `${Math.round(Audio.volume * 100)}%`; color: Audio.muted ? root.muted : Colors.text }
+                    Icon { font.pixelSize: root.iconSize; text: Audio.icon; color: root.status }
+                    BarText { text: `${Math.round(Audio.volume * 100)}%` }
                 }
             }
             MouseArea {
@@ -180,8 +178,8 @@ Item {
                 RowLayout {
                     id: micRow
                     spacing: 5
-                    Icon { font.pixelSize: root.iconSize; text: Audio.micMuted ? "mic_off" : "mic"; color: Audio.micMuted ? root.muted : root.paleTeal }
-                    BarText { text: `${Math.round(Audio.micVolume * 100)}%`; color: Audio.micMuted ? root.muted : Colors.text }
+                    Icon { font.pixelSize: root.iconSize; text: Audio.micMuted ? "mic_off" : "mic"; color: root.status }
+                    BarText { text: `${Math.round(Audio.micVolume * 100)}%` }
                 }
             }
         }
@@ -204,7 +202,7 @@ Item {
                     font.pixelSize: root.iconSize
                     id: netIcon
                     text: root.wired ? "lan" : !root.wifi ? "wifi_off" : ["signal_wifi_0_bar", "network_wifi_1_bar", "network_wifi_2_bar", "network_wifi_3_bar", "signal_wifi_4_bar"][Math.min(4, Math.floor(root.signal * 5))]
-                    color: root.wired || root.wifi ? root.tealInk : root.muted
+                    color: root.status
                 }
             }
             // Bluetooth: click opens the dialog, right click the manager.
@@ -220,7 +218,7 @@ Item {
                     id: btIcon
                     font.pixelSize: root.iconSize
                     text: !root.btOn ? "bluetooth_disabled" : root.btConnected > 0 ? "bluetooth_connected" : "bluetooth"
-                    color: root.btConnected > 0 ? root.acc : root.btOn ? root.paleTeal : root.muted
+                    color: root.status
                 }
             }
             RowLayout {
@@ -229,11 +227,11 @@ Item {
                 Icon {
                     font.pixelSize: root.iconSize
                     text: root.charging ? "battery_charging_full" : root.plugged ? "power" : ["battery_1_bar", "battery_2_bar", "battery_3_bar", "battery_4_bar", "battery_5_bar", "battery_full"][Math.min(5, Math.floor(root.level * 6))]
-                    color: root.charging || root.plugged ? root.tealInk : root.level <= 0.15 ? root.redInk : root.level <= 0.30 ? root.sandInk : root.paleTeal
+                    color: root.low ? root.redInk : root.status
                 }
                 BarText {
                     text: `${Math.round(root.level * 100)}%`
-                    color: root.level <= 0.15 ? root.redInk : Colors.text
+                    color: root.low ? root.redInk : root.status
                 }
             }
         }
@@ -249,7 +247,7 @@ Item {
             Icon {
                 font.pixelSize: root.iconSize
                 text: Notifs.dnd ? "notifications_off" : "notifications"
-                color: bell.unread ? "white" : Colors.text
+                color: bell.unread ? "white" : root.status
             }
         }
         Seg {

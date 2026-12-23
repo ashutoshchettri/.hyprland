@@ -6,6 +6,7 @@ import qs.components
 
 // Elara's palette (~/Projects/Zenith-Space/DESIGN.md): Material 3 tonal spot from
 // the brand purple #7C4DFF, never the wallpaper. Regenerate, do not hand-pick.
+// The dark surfaces, text and accents are Caelestia's (Catppuccin Mocha, tonal spot), to match its bar.
 // The on_* roles are named text* here: a QML property called onX is parsed as a
 // signal handler whenever a property X also exists.
 Singleton {
@@ -60,23 +61,24 @@ Singleton {
         return Qt.rgba(c.r, c.g, c.b, a);
     }
 
-    property color surface: pick("#fdf7ff", "#141318")
-    property color surfaceContainerLowest: pick("#ffffff", "#0f0d13")
-    property color surfaceContainer: pick("#f2ecf4", "#201f24")
-    property color surfaceContainerHigh: pick("#ece6ee", "#2b292f")
-    property color surfaceContainerHighest: pick("#e6e1e9", "#36343a")
-    property color text: pick("#1c1b20", "#e6e1e9")
-    property color textVariant: pick("#48454e", "#cac4cf")
-    property color outline: pick("#79757f", "#938f99")
-    property color primary: pick("#63568f", "#cdbdff")
-    property color secondary: pick("#615b71", "#cbc3dc")
-    property color textOnPrimary: pick("#ffffff", "#34275e")
+    property color surface: pick("#fdf7ff", "#131317")
+    property color surfaceContainerLowest: pick("#ffffff", "#0e0e12")
+    property color surfaceContainer: pick("#f2ecf4", "#201f23")
+    property color surfaceContainerHigh: pick("#ece6ee", "#2a292e")
+    property color surfaceContainerHighest: pick("#e6e1e9", "#353438")
+    property color text: pick("#1c1b20", "#e5e1e7")
+    property color textVariant: pick("#48454e", "#c8c5d1")
+    property color outline: pick("#79757f", "#918f9a")
+    property color outlineVariant: pick("#cac4cf", "#47464f")
+    property color primary: pick("#63568f", "#c2c1ff")
+    property color secondary: pick("#615b71", "#c6c4e0")
+    property color textOnPrimary: pick("#ffffff", "#2a2a60")
     property color primaryContainer: pick("#e8deff", "#4b3e76")
     property color textOnPrimaryContainer: pick("#4b3e76", "#e8deff")
     property color secondaryContainer: pick("#e7def8", "#494458")
     property color textOnSecondaryContainer: pick("#494458", "#e7def8")
-    property color tertiary: pick("#7d5261", "#eeb8ca")
-    property color textOnTertiary: pick("#ffffff", "#492533")
+    property color tertiary: pick("#7d5261", "#f5b2e0")
+    property color textOnTertiary: pick("#ffffff", "#4e1e44")
     property color tertiaryContainer: pick("#ffd9e4", "#633b4a")
     property color error: pick("#ba1a1a", "#ffb4ab")
     property color alert: pick("#ba1a1a", "#93000a") // a solid red fill: error is pale in dark mode
@@ -91,6 +93,7 @@ Singleton {
     Behavior on text { CAnim { duration: Style.anim } }
     Behavior on textVariant { CAnim { duration: Style.anim } }
     Behavior on outline { CAnim { duration: Style.anim } }
+    Behavior on outlineVariant { CAnim { duration: Style.anim } }
     Behavior on primary { CAnim { duration: Style.anim } }
     Behavior on secondary { CAnim { duration: Style.anim } }
     Behavior on textOnPrimary { CAnim { duration: Style.anim } }
