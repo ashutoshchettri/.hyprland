@@ -165,7 +165,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: "Brightness"
-                onClicked: Visibility.toggle("control", root.screen)
+                onPressed: Visibility.toggle("control", root.screen) // on press: see Seg.qml
                 RowLayout {
                     id: brightRow
                     spacing: 5
@@ -179,7 +179,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: "Volume"
-                onClicked: Visibility.toggle("control", root.screen)
+                onPressed: Visibility.toggle("control", root.screen) // on press: see Seg.qml
                 RowLayout {
                     id: volRow
                     spacing: 5
@@ -194,7 +194,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: "Microphone"
-                onClicked: Visibility.toggle("control", root.screen)
+                onPressed: Visibility.toggle("control", root.screen) // on press: see Seg.qml
                 RowLayout {
                     id: micRow
                     spacing: 5
@@ -217,7 +217,7 @@ Item {
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 Accessible.role: Accessible.Button
                 Accessible.name: "Networks"
-                onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "nmtui"]) : Visibility.toggle("network", root.screen)
+                onPressed: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "nmtui"]) : Visibility.toggle("network", root.screen) // on press: see Seg.qml
                 Icon {
                     font.pixelSize: root.iconSize
                     id: netIcon
