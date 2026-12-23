@@ -134,10 +134,10 @@ Item {
         anchors.right: parent.right
         spacing: Style.barGap
 
-        // The paired phone (Elara Link): battery while connected, accent while it asks to pair.
+        // A phone asking to pair (Elara Link).
         Seg {
             id: phone
-            visible: Relay.paired || Relay.pairing !== null
+            visible: Relay.pairing !== null // the dashboard shows the phone; the bar only asks to pair
             interactive: true
             spacing: 5
             fill: Relay.pairing ? root.acc : Colors.surfaceContainerHighest
