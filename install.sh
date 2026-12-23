@@ -33,7 +33,7 @@ packages=(
     # compositor and shell
     hyprland niri mangowm wlr-randr hypridle hyprlock hyprsunset quickshell polkit
     # theming: wallpaper daemon, colors from the wallpaper, font, image formats
-    awww matugen ttf-jetbrains-mono-nerd qt6-imageformats
+    awww matugen ttf-jetbrains-mono-nerd ttf-cascadia-code-nerd qt6-imageformats
     # audio, media, visualizer
     pipewire pipewire-pulse wireplumber libpulse playerctl cava pavucontrol
     sound-theme-freedesktop
