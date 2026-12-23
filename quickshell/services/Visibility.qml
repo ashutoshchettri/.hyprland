@@ -18,7 +18,7 @@ Singleton {
     readonly property bool bluetooth: current === "bluetooth"
     readonly property bool relay: current === "relay"
     readonly property bool power: current === "power"
-    property string dashTab: "overview" // overview | system: which tab the dashboard shows
+    property string dashTab: "overview" // overview | system | media: which tab the dashboard shows
 
     property bool settingsOpen: false // the Settings window, separate from the drawers
     property double settingsClearedAt: 0 // when a click outside closed it

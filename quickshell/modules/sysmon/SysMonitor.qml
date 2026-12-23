@@ -5,160 +5,187 @@ import Quickshell.Services.UPower
 import qs.services
 import qs.components
 
-// The dashboard's System tab: CPU, memory, disk, network and top processes.
+// The dashboard's System tab: gauges, CPU history and threads, top processes, network.
 ColumnLayout {
     id: root
 
+    readonly property var battery: UPower.devices.values.find(d => d.isLaptopBattery) ?? null
+    property int armed: 0 // pid whose end button was clicked once
+
+    function span(n) {
+        return Math.floor((width - 11 * 8) / 12 * n + (n - 1) * 8);
+    }
     function gib(b) {
-        return (b / 1073741824).toFixed(1);
+        return (b / 1073741824).toFixed(b < 10737418240 ? 1 : 0);
+    }
+    function size(b) {
+        return b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${Math.round(b / 1048576)} MB`;
     }
     function rate(b) {
-        return b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB/s` : `${Math.round(b / 1024)} kB/s`;
+        return b >= 1048576 ? [(b / 1048576).toFixed(1), "MB/s"] : [Math.round(b / 1024), "KB/s"];
     }
-    function since(s) {
-        const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-        return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
-    }
-
-    // A flat row with its level under it.
-    component Stat: ColumnLayout {
-        id: stat
-        property string icon
-        property string label
-        property string value
-        property real fraction
-        property bool warn: fraction > 0.85
-        Layout.fillWidth: true
-        spacing: 2
-
-        PillRow {
-            icon: stat.icon
-            title: stat.label
-            supporting: stat.value
-            tint: stat.warn ? Colors.error : Colors.primary
-            interactive: false
-        }
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.leftMargin: 64
-            Layout.rightMargin: 12
-            implicitHeight: 8
-            radius: 4
-            color: Colors.secondaryContainer
-            Rectangle {
-                height: parent.height
-                radius: 4
-                width: parent.width * Math.max(0, Math.min(1, stat.fraction))
-                color: stat.warn ? Colors.error : Colors.primary
-                Behavior on width { Anim {} }
-            }
-        }
+    function terminal(command) {
+        Visibility.current = "";
+        Quickshell.execDetached(["kitty", "--hold", "sh", "-c", command]);
     }
 
-    spacing: 16
+    spacing: 8
+    onVisibleChanged: if (visible)
+        SysStats.checkUpdates()
 
-    Hero {
-        label: `System · up ${root.since(SysStats.uptime)}`
-        title: `${Math.round(SysStats.cpu * 100)}% CPU · ${Math.round(SysStats.temp)}°C`
-        icon: "󰻠"
+    Timer {
+        running: root.armed !== 0
+        interval: 3000
+        onTriggered: root.armed = 0
     }
 
-    GridLayout {
-        Layout.fillWidth: true
-        columns: 2
-        columnSpacing: 24
-        rowSpacing: 12
-        uniformCellWidths: true
-
-        Stat {
-            icon: "󰍛"
-            label: "Memory"
-            value: `${root.gib(SysStats.memUsed)} / ${root.gib(SysStats.memTotal)} GiB`
-            fraction: SysStats.memTotal > 0 ? SysStats.memUsed / SysStats.memTotal : 0
+    RowLayout {
+        spacing: 8
+        Gauge {
+            Layout.preferredWidth: root.span(3)
+            heading: "CPU"
+            value: SysStats.cpu
+            note: `${Math.round(SysStats.temp)}°C · ${SysStats.cores.length} threads`
         }
-        Stat {
-            visible: SysStats.swapTotal > 0
-            icon: "󰾴"
-            label: "Swap"
-            value: `${root.gib(SysStats.swapUsed)} / ${root.gib(SysStats.swapTotal)} GiB`
-            fraction: SysStats.swapTotal > 0 ? SysStats.swapUsed / SysStats.swapTotal : 0
+        Gauge {
+            Layout.preferredWidth: root.span(3)
+            heading: "Memory"
+            value: SysStats.memTotal > 0 ? SysStats.memUsed / SysStats.memTotal : 0
+            note: `${root.gib(SysStats.memUsed)} of ${root.gib(SysStats.memTotal)} GB`
         }
-        Stat {
-            icon: "󰋊"
-            label: "Disk /"
-            value: `${root.gib(SysStats.diskUsed)} / ${root.gib(SysStats.diskTotal)} GiB`
-            fraction: SysStats.diskTotal > 0 ? SysStats.diskUsed / SysStats.diskTotal : 0
+        Gauge {
+            Layout.preferredWidth: root.span(3)
+            heading: "Disk"
+            value: SysStats.diskTotal > 0 ? SysStats.diskUsed / SysStats.diskTotal : 0
+            note: `${root.gib(SysStats.diskUsed)} of ${root.gib(SysStats.diskTotal)} GB`
         }
-        Stat {
-            readonly property var bat: UPower.displayDevice
-            readonly property bool charging: bat?.state === UPowerDeviceState.Charging
-            visible: bat?.isLaptopBattery ?? false
-            icon: charging ? "󰂄" : "󰁹"
-            label: "Battery"
-            value: {
-                const pct = `${Math.round((bat?.percentage ?? 0) * 100)}%`;
-                const s = charging ? bat.timeToFull : bat?.timeToEmpty ?? 0;
-                const plugged = bat?.state === UPowerDeviceState.PendingCharge || bat?.state === UPowerDeviceState.FullyCharged;
-                return s > 0 ? `${pct}  ·  ${root.since(s)} ${charging ? "to full" : "left"}` : plugged ? `${pct}  ·  plugged in` : pct;
-            }
-            fraction: bat?.percentage ?? 0
-            warn: !charging && fraction <= 0.15
-        }
-        PillRow {
-            icon: "󰛳"
-            title: "Network"
-            supporting: `↓ ${root.rate(SysStats.rxRate)}   ↑ ${root.rate(SysStats.txRate)}`
-            interactive: false
+        Gauge {
+            Layout.preferredWidth: root.span(3)
+            heading: "Battery"
+            value: root.battery?.percentage ?? 0
+            note: !root.battery ? "No battery" : (root.battery.state === UPowerDeviceState.Charging ? "Charging" : root.battery.state === UPowerDeviceState.Discharging ? "On battery" : "Plugged in") + (root.battery.healthSupported ? ` · health ${Math.round(root.battery.healthPercentage)}%` : "")
         }
     }
 
     RowLayout {
-        Layout.fillWidth: true
-        SectionTitle {
-            Layout.fillWidth: true
-            text: "Top processes"
+        spacing: 8
+        Tile {
+            Layout.preferredWidth: root.span(8)
+            heading: "CPU, last 60 seconds"
+            BarGraph {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 96
+                values: SysStats.cpuHistory
+                slots: 30
+            }
         }
-        IconButton {
-            icon: "󰄨"
-            label: "Open btop"
-            onClicked: {
-                Visibility.closeAll();
-                Quickshell.execDetached(["kitty", "--title", "btop", "btop"]);
+        Tile {
+            Layout.preferredWidth: root.span(4)
+            heading: "Per thread"
+            BarGraph {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 96
+                values: SysStats.cores
             }
         }
     }
 
-    // Flat on the page: no card behind lists.
-    ColumnLayout {
-        Layout.fillWidth: true
-        Layout.leftMargin: 4
-        Layout.rightMargin: 12
-        spacing: 6
-
-        Repeater {
-            model: SysStats.procs
-            delegate: RowLayout {
-                id: proc
-                required property var modelData
-                Layout.fillWidth: true
-                StyledText {
+    RowLayout {
+        spacing: 8
+        Tile {
+            Layout.preferredWidth: root.span(7)
+            heading: "Top processes"
+            Repeater {
+                model: SysStats.procs
+                delegate: RowLayout {
+                    id: proc
+                    required property var modelData
+                    readonly property bool armed: root.armed === modelData.pid
                     Layout.fillWidth: true
-                    text: proc.modelData.name
-                    elide: Text.ElideRight
-                    font.pixelSize: Style.textBody
+                    spacing: 12
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: proc.modelData.name
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            font.pixelSize: Style.textBody
+                        }
+                        StyledText {
+                            text: proc.armed ? "Click again to end it" : root.size(proc.modelData.rss)
+                            font.pixelSize: Style.textLabel
+                            color: proc.armed ? Colors.error : Colors.textVariant
+                        }
+                    }
+                    StyledText {
+                        text: `${proc.modelData.cpu.toFixed(1)}%`
+                        font.pixelSize: Style.textBody
+                        font.weight: Font.Medium
+                    }
+                    // Two clicks, so a slip can't end a program and lose its work.
+                    IconButton {
+                        size: 32
+                        icon: "close"
+                        label: `End ${proc.modelData.name}`
+                        fg: proc.armed ? Colors.error : Colors.textVariant
+                        onClicked: {
+                            if (!proc.armed) {
+                                root.armed = proc.modelData.pid;
+                                return;
+                            }
+                            Quickshell.execDetached(["kill", String(proc.modelData.pid)]);
+                            root.armed = 0;
+                        }
+                    }
                 }
-                StyledText {
-                    Layout.preferredWidth: 90
-                    horizontalAlignment: Text.AlignRight
-                    text: `${proc.modelData.cpu.toFixed(1)}% CPU`
-                    font.pixelSize: Style.textBody
+            }
+        }
+        Tile {
+            Layout.preferredWidth: root.span(5)
+            heading: "Network"
+            RowLayout {
+                spacing: 24
+                Repeater {
+                    model: [[root.rate(SysStats.rxRate), "down"], [root.rate(SysStats.txRate), "up"]]
+                    delegate: ColumnLayout {
+                        required property var modelData
+                        spacing: 0
+                        StyledText {
+                            text: modelData[0][0]
+                            font.pixelSize: Style.px(30)
+                        }
+                        StyledText {
+                            text: `${modelData[0][1]} ${modelData[1]}`
+                            font.pixelSize: Style.textLabel
+                            color: Colors.textVariant
+                        }
+                    }
                 }
-                StyledText {
-                    Layout.preferredWidth: 100
-                    horizontalAlignment: Text.AlignRight
-                    text: `${proc.modelData.mem.toFixed(1)}% mem`
-                    font.pixelSize: Style.textBody
-                    color: Colors.textVariant
+            }
+            BarGraph {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 48
+                // Scaled to the busiest sample, with a 100 KB/s floor so idle noise stays low.
+                values: SysStats.netHistory.map(v => v / Math.max(102400, ...SysStats.netHistory))
+                slots: 30
+            }
+            Item { Layout.fillHeight: true }
+            RowLayout {
+                spacing: 8
+                PillButton {
+                    icon: "mop"
+                    text: "Clear package cache"
+                    onClicked: root.terminal("yay -Sc")
+                }
+                PillButton {
+                    icon: "system_update_alt"
+                    text: SysStats.updates < 0 ? "Update" : SysStats.updates === 0 ? "Up to date" : `${SysStats.updates} updates`
+                    onClicked: {
+                        SysStats.checked = 0;
+                        root.terminal("yay -Syu");
+                    }
                 }
             }
         }

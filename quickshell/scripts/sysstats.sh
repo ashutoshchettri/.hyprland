@@ -1,7 +1,7 @@
 #!/bin/sh
 # One sample for the system monitor; each line is "<key> <values...>".
 # Read by services/SysStats.qml every 2 s while the panel is open.
-head -1 /proc/stat
+grep '^cpu' /proc/stat
 grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo | tr -d ':'
 for h in /sys/class/hwmon/hwmon*; do
     [ "$(cat "$h/name")" = coretemp ] && echo "temp $(cat "$h/temp1_input")" && break
