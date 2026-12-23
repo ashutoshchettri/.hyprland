@@ -66,9 +66,9 @@ Page {
             onPicked: v => Settings.barHeight = Math.round(v)
         }
         Tune {
-            label: "Bar margin"
-            hint: "Gap between the frame and the bar items and drawers"
-            from: 0
+            label: "Frame thickness"
+            hint: "The border around the screen"
+            from: 4
             to: 16
             current: Settings.barMargin
             unit: " px"

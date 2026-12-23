@@ -3,17 +3,16 @@
 #   restore        re-apply last wallpaper (or a random one if none)
 #   random         pick a random wallpaper
 #   set <file>     apply a specific image (used by the Quickshell launcher)
-# Every change also regenerates colors with matugen: the Quickshell JSON plus the
-# kitty and hyprlock templates in ~/.config/matugen.
+# Every change also renders the matugen templates in ~/.config/matugen (kitty, hyprlock,
+# sddm) from Elara's brand purple: the wallpaper never sets the colors.
 
 wall_dir="$HOME/Pictures/Wallpapers"
 current="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/current_wallpaper"
-colors="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/colors.json"
 # Material standard easing (starts and ends gently); the transition type varies per change.
 params=(--transition-fps 120 --transition-duration 1.4 --transition-bezier .2,0,0,1)
 types=(grow outer wipe wave fade)
 
-mkdir -p "$(dirname "$current")" "$(dirname "$colors")"
+mkdir -p "$(dirname "$current")"
 
 if ! pgrep -x awww-daemon >/dev/null; then
     awww-daemon &>/dev/null & disown
@@ -29,13 +28,8 @@ fi
 
 apply() {
     awww img "$1" "${params[@]}" --transition-type "${types[RANDOM % ${#types[@]}]}" && ln -sf "$1" "$current" || return
-    # Write then rename so the shell never reads a half-written file.
-    if matugen image "$1" -m dark --source-color-index 0 -t scheme-fidelity --json hex >"$colors.tmp"; then
-        mv "$colors.tmp" "$colors"
-    else
-        rm -f "$colors.tmp"
-        notify-send "Wallpaper" "matugen could not read colors from $(basename "$1")"
-    fi
+    matugen color hex '#7C4DFF' -m dark -t scheme-tonal-spot ||
+        notify-send "Wallpaper" "matugen could not render the color templates"
 }
 
 case "${1:-restore}" in

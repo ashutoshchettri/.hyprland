@@ -26,7 +26,7 @@ PanelWindow {
     readonly property bool open: Visibility.current === name && Visibility.screen?.name === screenName
 
     anchors.top: !centered
-    margins.top: centered ? 0 : Style.barMargin // the same gap under the bar as around it
+    margins.top: 0 // flush with the frame
     anchors.bottom: tall
     anchors.left: alignLeft
     anchors.right: alignRight
@@ -45,7 +45,7 @@ PanelWindow {
     Region {
         id: panelBlur
         item: blurRect
-        radius: Style.radius
+        radius: Style.radiusPanel
 
         // The concave fillets (DropPanel) are blurred too, or their color differs from the panel. Each is
         // the corner square minus the circle that rounds it, so the blur follows the curve.
@@ -127,6 +127,11 @@ PanelWindow {
         target: root.panel
         property: "flushRight"
         value: root.alignRight
+    }
+    Binding {
+        target: root.panel
+        property: "flushLeft"
+        value: root.alignLeft
     }
     Binding {
         target: root.panel

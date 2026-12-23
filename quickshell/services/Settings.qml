@@ -16,11 +16,7 @@ Singleton {
     // Appearance, edited in Settings and read by Style and Colors.
     property alias fontFamily: adapter.fontFamily
     property alias fontScale: adapter.fontScale
-    property alias colorSource: adapter.colorSource // wallpaper | custom
-    property alias accent: adapter.accent // seed color for the custom palette
-    property alias scheme: adapter.scheme // matugen scheme type for the custom palette
     property alias dark: adapter.dark
-    property alias contrast: adapter.contrast // -1..1, custom palette only
     property alias radiusScale: adapter.radiusScale
     property alias barHeight: adapter.barHeight
     property alias barMargin: adapter.barMargin
@@ -32,14 +28,10 @@ Singleton {
     function resetAppearance() {
         adapter.fontFamily = "Google Sans Flex";
         adapter.fontScale = 1;
-        adapter.colorSource = "wallpaper";
-        adapter.accent = "#8fc7bb";
-        adapter.scheme = "scheme-tonal-spot";
         adapter.dark = true;
-        adapter.contrast = 0;
         adapter.radiusScale = 1;
-        adapter.barHeight = 34;
-        adapter.barMargin = 5;
+        adapter.barHeight = 36;
+        adapter.barMargin = 10;
         adapter.barGap = 3;
         adapter.panelAlpha = 1;
         adapter.animScale = 1;
@@ -59,14 +51,10 @@ Singleton {
             property var recentApps: []
             property string fontFamily: "Google Sans Flex"
             property real fontScale: 1
-            property string colorSource: "wallpaper"
-            property string accent: "#8fc7bb"
-            property string scheme: "scheme-tonal-spot"
             property bool dark: true
-            property real contrast: 0
             property real radiusScale: 1
-            property int barHeight: 34
-            property int barMargin: 5
+            property int barHeight: 36
+            property int barMargin: 10
             property int barGap: 3
             property bool showTray: true
             property real panelAlpha: 1

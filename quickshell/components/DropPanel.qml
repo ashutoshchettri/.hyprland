@@ -16,6 +16,7 @@ Item {
     property bool open: false
     property bool attached: false
     property bool flushRight: false
+    property bool flushLeft: false
     property bool side: false // full height between the frame strips; slides in from the right (needs flushRight)
     property int origin: Item.Top // Top, TopLeft, TopRight or Center (scale origin, not attached)
     property alias spacing: column.spacing
@@ -36,15 +37,15 @@ Item {
     Behavior on progress {
         // Eases in and out evenly (see Style.standard); closing is a little faster than opening.
         NumberAnimation {
-            duration: root.open ? 460 : 260
+            duration: root.open ? 350 : 220
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.open ? Style.drawerSpring : Style.standard
         }
     }
 
     // Attached panels leave room for their fillets (the window is sized from these).
-    implicitWidth: attached ? panelRect.width + fillet * (flushRight ? 1 : 2) : panelRect.width
-    implicitHeight: side ? 0 : attached && flushRight ? panelRect.height + fillet : panelRect.height
+    implicitWidth: attached ? panelRect.width + fillet * (flushRight || flushLeft ? 1 : 2) : panelRect.width
+    implicitHeight: side ? 0 : attached && (flushRight || flushLeft) ? panelRect.height + fillet : panelRect.height
 
     onOpenChanged: if (open)
         panelRect.forceActiveFocus()
@@ -52,7 +53,7 @@ Item {
     Rectangle {
         id: panelRect
 
-        x: root.attached ? root.fillet : 0
+        x: root.attached && !root.flushLeft ? root.fillet : 0
         width: column.implicitWidth + root.padding * 2
         height: root.side ? root.height : column.implicitHeight + root.padding * 2
         // Stays "visible" at opacity 0, so its content is prepared for the GPU while
@@ -68,9 +69,11 @@ Item {
             y: root.slideY
         }
         color: Colors.alpha(Colors.surface, Style.panelAlpha)
-        radius: Style.radius
-        topRightRadius: root.attached && root.flushRight ? 0 : radius // flush with the right screen edge
-        bottomLeftRadius: root.side ? 0 : radius
+        // Attached: square wherever it meets the frame, round only on its free corners.
+        radius: Style.radiusPanel
+        topLeftRadius: root.attached ? 0 : radius
+        topRightRadius: root.attached ? 0 : radius
+        bottomLeftRadius: root.side || (root.attached && root.flushLeft) ? 0 : radius
         bottomRightRadius: root.attached && root.flushRight ? 0 : radius
         border.width: root.attached ? 0 : 1
         border.color: Colors.surfaceContainerHighest
@@ -78,6 +81,25 @@ Item {
         Keys.onEscapePressed: Visibility.closeAll()
 
         // Fillets, drawn outside the panel's own bounds so they move with it.
+        InvertedCorner {
+            visible: root.attached && !root.flushLeft
+            size: root.fillet
+            x: -root.fillet
+            color: panelRect.color
+            rotation: 90 // under the bar, left of the panel
+        }
+        InvertedCorner {
+            visible: root.attached && !root.flushRight
+            size: root.fillet
+            x: panelRect.width
+            color: panelRect.color // under the bar, right of the panel
+        }
+        InvertedCorner {
+            visible: root.attached && root.flushLeft
+            size: root.fillet
+            y: panelRect.height
+            color: panelRect.color // against the panel's bottom edge and the left frame edge
+        }
         InvertedCorner {
             visible: root.attached && root.flushRight && !root.side
             size: root.fillet

@@ -43,8 +43,9 @@ Seg {
         show(Audio.muted ? `󰖁  ${level(0)}  muted` : `󰕾  ${level(Audio.volume)}  ${Math.round(Audio.volume * 100)}%`, 1500);
     }
 
-    leftPad: 12
-    rightPad: micInUse || sharing || Idle.awake ? 8 : 12
+    pill: true
+    leftPad: 18
+    rightPad: micInUse || sharing || Idle.awake ? 10 : 18
     interactive: true
     // Left: dashboard. Middle: play/pause. Scroll: previous/next track.
     onClicked: e => e.button === Qt.MiddleButton ? player?.togglePlaying() : Visibility.toggle("dashboard", screen)
@@ -94,7 +95,7 @@ Seg {
 
     BarText {
         color: root.ink
-        text: root.flash || Qt.formatDateTime(clock.date, "ddd dd · hh:mm AP")
+        text: root.flash || Qt.formatDateTime(clock.date, "hh:mm AP · ddd dd")
     }
     BarText {
         visible: Idle.awake

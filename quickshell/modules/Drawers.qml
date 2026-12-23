@@ -16,7 +16,7 @@ import qs.modules.overview
 import qs.modules.power
 import qs.modules.relay
 
-// Per screen: the bar strip, plus one small window per drawer that is only
+// Per screen: the frame (four edge windows), plus one small window per drawer that is only
 // mapped while that drawer is visible. Nothing covers the whole screen, so
 // Hyprland keeps direct scanout and doesn't composite an extra full-screen
 // layer on every frame (noticeable on DP-1, which the NVIDIA GPU drives while
@@ -56,6 +56,8 @@ Scope {
         }
     }
 
+    // The frame: bar on top, then three thin edges. Declared in this order so the side windows
+    // are arranged between the top and bottom ones, where they draw the inner corners.
     PanelWindow {
         id: barWin
         screen: root.modelData
@@ -64,13 +66,7 @@ Scope {
         anchors.right: true
         implicitHeight: Style.barStrip
         exclusiveZone: Style.barStrip
-        color: "transparent" // only the pills are drawn; the strip just reserves their room
-        // Clicks in the gaps between the pills reach the windows below.
-        mask: Region {
-            Region { item: bar.pillsLeft }
-            Region { item: bar.pillsCenter }
-            Region { item: bar.pillsRight }
-        }
+        color: Colors.surface
         WlrLayershell.namespace: "qs-bar"
 
         IdleInhibitor {
@@ -81,14 +77,29 @@ Scope {
         Bar {
             id: bar
             screen: root.modelData
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.fill: parent
             anchors.topMargin: Style.barPad
-            // Lines up with the tiled windows, which sit a gap from the edge.
-            anchors.leftMargin: Style.barMargin
-            anchors.rightMargin: Style.barMargin
+            anchors.bottomMargin: Style.barPad
+            anchors.leftMargin: Style.frame
+            anchors.rightMargin: Style.frame
         }
+    }
+    PanelWindow {
+        screen: root.modelData
+        anchors.bottom: true
+        anchors.left: true
+        anchors.right: true
+        implicitHeight: Style.frame
+        exclusiveZone: Style.frame
+        color: Colors.surface
+        WlrLayershell.namespace: "qs-frame"
+    }
+    FrameEdge {
+        screen: root.modelData
+    }
+    FrameEdge {
+        screen: root.modelData
+        onRight: true
     }
 
     // Drop-down drawers, one window each (see DrawerWindow.qml).
@@ -243,8 +254,8 @@ Scope {
     PanelWindow {
         screen: root.modelData
         anchors.right: true
-        exclusionMode: ExclusionMode.Ignore
-        implicitWidth: 70
+        exclusionMode: ExclusionMode.Normal
+        implicitWidth: 70 // hangs off the right frame edge
         implicitHeight: osd.implicitHeight
         visible: osd.shown || osd.panel.visible
         color: "transparent"

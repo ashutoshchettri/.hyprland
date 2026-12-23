@@ -33,8 +33,8 @@ layout {
         width 4
         gap 6
         corner-radius 2
-        active-color "#ffffff"
-        inactive-color "#ffffff40"
+        active-color "#cdbdff"
+        inactive-color "#cdbdff40"
     }
 }
 

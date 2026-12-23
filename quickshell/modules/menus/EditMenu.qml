@@ -16,6 +16,6 @@ ActionMenu {
         { icon: "󰯂", label: "Scripts", subtitle: "Helper scripts", run: () => edit("scripts") },
         { icon: "󰆍", label: "Kitty", subtitle: "Terminal", run: () => edit("kitty") },
         { icon: "󰕮", label: "Quickshell", subtitle: "Bar, launcher, panels", run: () => edit("quickshell") },
-        { icon: "󰏘", label: "Matugen", subtitle: "Wallpaper color templates", run: () => edit("matugen") }
+        { icon: "󰏘", label: "Matugen", subtitle: "Elara color templates", run: () => edit("matugen") }
     ]
 }

@@ -8,9 +8,8 @@ import Quickshell.Services.UPower
 import qs.services
 import qs.components
 
-// Floating bar of pills: one translucent pill per item, accent pills for the
-// logo and power ends, the island in its own color. Ported from the old
-// Tidepool waybar (see git history); palette slots map onto the matugen roles.
+// The frame's top edge. Only workspaces, clock and network + battery sit in pills;
+// everything else is flat on the frame.
 Item {
     id: root
 
@@ -24,9 +23,7 @@ Item {
     readonly property color tealInk: Colors.primary
     readonly property color sandInk: Colors.tertiary
     readonly property color redInk: Colors.error
-    readonly property color alertRed: "#d32f2f" // solid red for alert pills; the palette's error role is pale pink in dark mode
-    readonly property color alertInk: "white"
-    readonly property color paleTeal: Colors.secondary
+        readonly property color paleTeal: Colors.secondary
 
     // Both bar-end buttons use the same glyph size, so the pills match.
     readonly property int endGlyphSize: 16
@@ -78,14 +75,16 @@ Item {
             }
         }
         Seg {
+            pill: true
+            color: Colors.secondaryContainer
             interactive: true
             buttons: Qt.RightButton // left clicks go through to the workspace numbers
             onClicked: e => {
                 if (e.button === Qt.RightButton)
                     Visibility.toggle("overview", root.screen);
             }
-            leftPad: 6
-            rightPad: 6
+            leftPad: 4
+            rightPad: 4
             Workspaces {
                 screen: root.screen
                 muted: root.muted
@@ -143,14 +142,14 @@ Item {
             visible: Relay.paired || Relay.pairing !== null
             interactive: true
             spacing: 5
-            color: Relay.pairing ? root.acc : Colors.alpha(Colors.surfaceContainer, Style.panelAlpha)
+            color: Relay.pairing ? root.acc : "transparent"
             Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Phone"
             onClicked: Visibility.toggle("relay", root.screen)
             BarText {
                 text: Relay.connected ? (Relay.charging ? "󱊥" : "󰄜") : "󱇱"
-                color: Relay.pairing ? root.ink : Relay.connected ? root.paleTeal : root.muted
+                color: Relay.pairing ? root.ink : Relay.connected ? root.sandInk : root.muted
             }
             BarText {
                 visible: Relay.connected && Relay.battery >= 0
@@ -208,6 +207,7 @@ Item {
         }
         // Network and battery share one pill; network is still clickable.
         Seg {
+            pill: true
             tooltip: [
                 root.wired ? "Wired connection" : root.wifi ? `${root.networkName} · ${Math.round(root.signal * 100)}%` : "Wi-Fi disconnected",
                 root.battery?.isLaptopBattery ? root.batteryTip : ""
@@ -245,14 +245,12 @@ Item {
             readonly property bool unread: Notifs.history.length > 0
             round: true
             interactive: true
-            color: unread ? root.alertRed : Colors.alpha(Colors.surfaceContainer, Style.panelAlpha)
-            Behavior on color { CAnim {} }
             Accessible.role: Accessible.Button
             Accessible.name: "Notifications"
             onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
             BarText {
                 text: Notifs.dnd ? "󰂛" : "󰂚"
-                color: bell.unread ? root.alertInk : root.sandInk
+                color: bell.unread ? root.sandInk : Colors.text
             }
         }
         Seg {
@@ -264,7 +262,7 @@ Item {
             BarText {
                 text: "󰐥"
                 font.pixelSize: root.endGlyphSize
-                color: root.redInk
+                color: Colors.text
             }
         }
     }

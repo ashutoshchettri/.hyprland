@@ -1,10 +1,9 @@
-# Rendered by hypr/scripts/wallpaper.sh on every wallpaper change (matugen -m dark).
+# Rendered by hypr/scripts/wallpaper.sh with Elara's palette (matugen -m dark).
 # Output lives in ~/.local/state/matugen, outside git; each app keeps its own
 # fallback colors and loads the generated file on top.
 [config]
 
-# Fixed hues blended toward the wallpaper's source color (Material harmonize):
-# red stays reddish, but shifts with the wallpaper.
+# Fixed hues blended toward the brand purple (Material harmonize).
 [config.custom_colors]
 red = "#e8707f"
 green = "#a3d17f"
