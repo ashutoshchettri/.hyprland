@@ -31,7 +31,7 @@ Singleton {
         adapter.dark = true;
         adapter.radiusScale = 1;
         adapter.barHeight = 36;
-        adapter.barMargin = 10;
+        adapter.barMargin = 5;
         adapter.barGap = 3;
         adapter.panelAlpha = 1;
         adapter.animScale = 1;
@@ -54,7 +54,7 @@ Singleton {
             property bool dark: true
             property real radiusScale: 1
             property int barHeight: 36
-            property int barMargin: 10
+            property int barMargin: 5
             property int barGap: 3
             property bool showTray: true
             property real panelAlpha: 1
