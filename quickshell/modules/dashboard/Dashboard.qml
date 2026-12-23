@@ -27,12 +27,25 @@ DropPanel {
         radius: Math.round(28 * Settings.radiusScale)
         color: "transparent"
 
+        // The open tab's pill, gliding between tabs.
+        Rectangle {
+            readonly property Item target: tabRepeater.count > 0 ? tabRepeater.itemAt(["overview", "system", "media"].indexOf(root.tabId)) : null
+            x: tabs.x + (target?.x ?? 0)
+            y: tabs.y
+            width: target?.width ?? 0
+            height: tabs.height
+            radius: height / 2
+            color: Colors.secondaryContainer
+            Behavior on x { enabled: root.open; Anim { duration: Style.anim } }
+            Behavior on width { enabled: root.open; Anim { duration: Style.anim } }
+        }
         Row {
             id: tabs
             anchors.horizontalCenter: parent.horizontalCenter
             y: 12
             spacing: 4
             Repeater {
+                id: tabRepeater
                 model: [{ id: "overview", label: "Today", icon: "dashboard" }, { id: "system", label: "System", icon: "monitoring" }, { id: "media", label: "Media", icon: "music_note" }]
                 delegate: Rectangle {
                     id: tab
@@ -41,8 +54,7 @@ DropPanel {
                     implicitWidth: tabRow.implicitWidth + 48
                     implicitHeight: 40
                     radius: height / 2
-                    color: on ? Colors.secondaryContainer : "transparent"
-                    Behavior on color { CAnim {} }
+                    color: "transparent"
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.label
                     Row {
