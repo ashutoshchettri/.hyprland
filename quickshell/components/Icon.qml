@@ -9,7 +9,7 @@ Text {
     color: Colors.text
     font.family: symbol ? "Material Symbols Rounded" : Style.font
     font.pixelSize: Style.iconSize
-    font.variableAxes: symbol ? ({ FILL: filled ? 1 : 0, opsz: Math.max(20, Math.min(48, font.pixelSize)) }) : ({})
+    font.variableAxes: symbol ? ({ FILL: filled ? 1 : 0 }) : ({})
     // Qt's default renderer draws the variable font's overlapping contours as holes.
     renderType: Text.NativeRendering
     horizontalAlignment: Text.AlignHCenter
