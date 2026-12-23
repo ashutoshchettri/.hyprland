@@ -65,6 +65,7 @@ Item {
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Settings"
+            fill: "transparent"
             onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "--title", "yazi", "yazi"]) : Visibility.toggleSettings()
             Icon {
                 font.pixelSize: root.iconSize
@@ -255,6 +256,7 @@ Item {
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Power"
+            fill: "transparent"
             onClicked: Visibility.toggle("power", root.screen)
             Icon {
                 font.pixelSize: root.iconSize
