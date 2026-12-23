@@ -61,7 +61,7 @@ Item {
         anchors.left: parent.left
         spacing: Style.barGap
         Seg {
-            wide: true
+            leftPad: 0 // transparent pill: the glyph itself meets the window edge
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Settings"
@@ -252,7 +252,7 @@ Item {
             }
         }
         Seg {
-            wide: true
+            rightPad: 0 // transparent pill: the glyph itself meets the window edge
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Power"
