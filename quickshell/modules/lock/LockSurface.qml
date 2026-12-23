@@ -31,17 +31,6 @@ WlSessionLockSurface {
         radius: Style.radiusPanel
         color: Colors.surfaceContainer
     }
-    component MediaButton: IconButton {
-        id: button
-        size: 60
-        implicitWidth: 80
-        Rectangle {
-            z: -1
-            anchors.fill: parent
-            radius: height / 2
-            color: button.active ? "transparent" : Colors.surfaceContainerHigh
-        }
-    }
 
     // Background: wallpaper, heavily blurred and slightly dimmed
     Image {
