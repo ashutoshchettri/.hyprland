@@ -1,6 +1,7 @@
 local scripts = os.getenv("HOME") .. "/.config/hypr/scripts"
 
 hl.on("hyprland.start", function()
+    hl.exec_cmd("mcontrolcenter")
     hl.exec_cmd(scripts .. "/wallpaper.sh restore")
     hl.exec_cmd("qs")
     hl.exec_cmd("hypridle")
