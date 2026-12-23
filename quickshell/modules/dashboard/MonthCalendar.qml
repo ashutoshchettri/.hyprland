@@ -34,7 +34,7 @@ ColumnLayout {
             spacing: 0
             StyledText {
                 text: grid.locale.standaloneMonthName(root.month)
-                font.pixelSize: Style.px(22)
+                font.pixelSize: Style.textTitle
             }
             StyledText {
                 text: root.year
@@ -44,23 +44,23 @@ ColumnLayout {
         }
         Item { Layout.fillWidth: true }
         IconButton {
-            icon: "󰃭"
+            icon: "today"
             label: "Back to this month"
-            size: 36
+            size: 32
             visible: !root.thisMonth
             fg: Colors.primary
             onClicked: root.reset()
         }
         IconButton {
-            icon: "󰅁"
+            icon: "chevron_left"
             label: "Previous month"
-            size: 36
+            size: 32
             onClicked: root.shift(-1)
         }
         IconButton {
-            icon: "󰅂"
+            icon: "chevron_right"
             label: "Next month"
-            size: 36
+            size: 32
             onClicked: root.shift(1)
         }
     }
@@ -92,20 +92,20 @@ ColumnLayout {
             required property var model
             readonly property bool inMonth: model.month === grid.month
             readonly property bool weekend: model.date.getDay() === 0 || model.date.getDay() === 6
-            implicitWidth: 44
-            implicitHeight: 40
+            implicitWidth: 32
+            implicitHeight: 28
 
             Rectangle {
                 anchors.centerIn: parent
-                width: 36
-                height: 36
-                radius: 18
+                width: 28
+                height: 28
+                radius: 14
                 color: cell.model.today ? Colors.primary : "transparent"
             }
             StyledText {
                 anchors.centerIn: parent
                 text: cell.model.day
-                font.pixelSize: Style.px(15)
+                font.pixelSize: Style.px(13)
                 color: cell.model.today ? Colors.textOnPrimary
                     : !cell.inMonth ? Colors.alpha(Colors.outline, 0.45)
                     : cell.weekend ? Colors.textVariant : Colors.text

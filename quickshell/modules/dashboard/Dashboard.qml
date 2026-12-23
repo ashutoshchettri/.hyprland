@@ -7,66 +7,60 @@ import qs.services
 import qs.components
 import qs.modules.sysmon
 
-// Opened from the Arch logo, with two tabs: Overview and System (the monitor).
-// Overview, top left: greeting, a large clock, the date and a weather card.
-// Top right: the month calendar.
-// Bottom, only while a player exists: an edge-to-edge strip with the blurred
-// album art, the visualizer, the track, seek bar and controls. With nothing
-// playing the strip doesn't exist and the panel ends after the calendar.
+// Opened from the clock pill. Three tabs: Today (tiles), System (the monitor) and Media
+// (blurred album art, visualizer, seek bar and controls).
 DropPanel {
     id: root
 
     readonly property var player: Players.active
-    readonly property bool media: player !== null
-    readonly property bool system: Visibility.dashTab === "system"
+    readonly property string tabId: Visibility.dashTab
 
     padding: 0
     onOpenChanged: if (open) {
         Weather.refresh();
-        calendar.reset();
-    }
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
+        today.reset();
     }
 
     ClippingRectangle {
-        implicitWidth: 900
-        implicitHeight: tabs.y + tabs.height + 56 + (root.system ? sys.implicitHeight : top.implicitHeight + (root.media ? strip.height : 0))
-        radius: Style.radiusPanel
+        implicitWidth: 1000
+        implicitHeight: tabs.height + 36 + (root.tabId === "system" ? sys.implicitHeight : root.tabId === "media" ? strip.height : today.implicitHeight)
+        radius: Math.round(28 * Settings.radiusScale)
         color: "transparent"
 
-        // Pill tab bar (DESIGN.md §2): the open tab is the darkest step.
-        Rectangle {
-            anchors.fill: tabs
-            anchors.margins: -4
-            radius: height / 2
-            color: Colors.secondaryContainer
-        }
         Row {
             id: tabs
-            x: 28
-            y: 20
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 12
             spacing: 4
             Repeater {
-                model: [{ id: "overview", label: "Overview" }, { id: "system", label: "System" }]
+                model: [{ id: "overview", label: "Today", icon: "dashboard" }, { id: "system", label: "System", icon: "monitoring" }, { id: "media", label: "Media", icon: "music_note" }]
                 delegate: Rectangle {
                     id: tab
                     required property var modelData
                     readonly property bool on: Visibility.dashTab === modelData.id
-                    implicitWidth: tabLabel.implicitWidth + 32
-                    implicitHeight: 36
+                    implicitWidth: tabRow.implicitWidth + 48
+                    implicitHeight: 40
                     radius: height / 2
-                    color: on ? Colors.surfaceContainerLowest : "transparent"
+                    color: on ? Colors.secondaryContainer : "transparent"
                     Behavior on color { CAnim {} }
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.label
-                    StyledText {
-                        id: tabLabel
+                    Row {
+                        id: tabRow
                         anchors.centerIn: parent
-                        text: tab.modelData.label
-                        color: tab.on ? Colors.text : Colors.textVariant
+                        spacing: 8
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: tab.modelData.icon
+                            color: tab.on ? Colors.textOnSecondaryContainer : Colors.textVariant
+                        }
+                        StyledText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: tab.modelData.label
+                            font.pixelSize: Style.textBody
+                            font.weight: Font.Medium
+                            color: tab.on ? Colors.textOnSecondaryContainer : Colors.textVariant
+                        }
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -79,68 +73,20 @@ DropPanel {
 
         SysMonitor {
             id: sys
-            visible: root.system
+            visible: root.tabId === "system"
             anchors.top: tabs.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: 28
+            anchors.margins: 12
         }
 
-        RowLayout {
-            id: top
-            visible: !root.system
+        Today {
+            id: today
+            visible: root.tabId === "overview"
             anchors.top: tabs.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: 28
-            spacing: 28
-
-            // ---------- clock, date, weather ----------
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 0
-
-                RowLayout {
-                    spacing: 10
-                    StyledText {
-                        // "hh" is only 12-hour when AP is in the same format string.
-                        readonly property var parts: Qt.formatDateTime(clock.date, "hh mm AP").split(" ")
-                        text: `${parts[0]}:<font color="${Colors.primary}">${parts[1]}</font>`
-                        textFormat: Text.StyledText
-                        font.pixelSize: Style.px(72)
-                        font.letterSpacing: -2
-                    }
-                    StyledText {
-                        Layout.alignment: Qt.AlignBottom
-                        Layout.bottomMargin: 14
-                        text: Qt.formatDateTime(clock.date, "AP")
-                        color: Colors.primary
-                        font.pixelSize: Style.px(22)
-                    }
-                }
-                StyledText {
-                    Layout.topMargin: -4
-                    text: Qt.formatDate(clock.date, "dddd, d MMMM yyyy")
-                    font.pixelSize: Style.px(18)
-                }
-
-                Item { Layout.fillHeight: true; Layout.minimumHeight: 20 }
-
-                Hero {
-                    readonly property int hour: clock.date.getHours()
-                    label: Weather.ready ? `${Weather.desc} · ↑ ${Weather.high}°  ↓ ${Weather.low}°` : "Weather"
-                    title: Weather.ready ? `${Weather.temp}°` : Weather.failed ? "Unavailable" : "Loading…"
-                    icon: Weather.ready ? Weather.icon(Weather.code, hour < 6 || hour >= 18) : "cloud"
-                }
-            }
-
-            // ---------- calendar ----------
-            MonthCalendar {
-                id: calendar
-                Layout.preferredWidth: 330
-                Layout.alignment: Qt.AlignTop
-            }
+            anchors.margins: 12
         }
 
         // ---------- now playing strip ----------
@@ -150,7 +96,7 @@ DropPanel {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 176
-            visible: root.media && !root.system
+            visible: root.tabId === "media"
 
             Image {
                 id: art
@@ -197,7 +143,7 @@ DropPanel {
                     Icon {
                         anchors.centerIn: parent
                         visible: art.status !== Image.Ready
-                        text: "󰝚"
+                        text: "music_note"
                         font.pixelSize: Style.px(44)
                         color: Qt.rgba(1, 1, 1, 0.6)
                     }
@@ -207,13 +153,13 @@ DropPanel {
                     Layout.fillWidth: true
                     spacing: 2
                     StyledText {
-                        text: `Now playing · ${root.player?.identity ?? ""}`
+                        text: root.player ? `Now playing · ${root.player.identity}` : "Nothing playing"
                         color: Qt.rgba(1, 1, 1, 0.7)
                         font.pixelSize: Style.px(12)
                     }
                     StyledText {
                         Layout.fillWidth: true
-                        text: root.player?.trackTitle || "Unknown title"
+                        text: root.player ? root.player.trackTitle || "Unknown title" : ""
                         color: "white"
                         font.pixelSize: Style.px(22)
                         elide: Text.ElideRight
@@ -235,21 +181,21 @@ DropPanel {
                 RowLayout {
                     spacing: 10
                     IconButton {
-                        icon: "󰒮"
+                        icon: "skip_previous"
                         label: "Previous track"
                         fg: "white"
                         enabled: root.player?.canGoPrevious ?? false
                         onClicked: root.player.previous()
                     }
                     IconButton {
-                        icon: root.player?.isPlaying ? "󰏤" : "󰐊"
+                        icon: root.player?.isPlaying ? "pause" : "play_arrow"
                         label: "Play or pause"
                         size: 58
                         active: true
                         onClicked: root.player.togglePlaying()
                     }
                     IconButton {
-                        icon: "󰒭"
+                        icon: "skip_next"
                         label: "Next track"
                         fg: "white"
                         enabled: root.player?.canGoNext ?? false
