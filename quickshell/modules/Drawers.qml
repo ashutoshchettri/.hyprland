@@ -135,7 +135,7 @@ Scope {
         id: bluetoothWin
         screen: root.modelData
         name: "bluetooth"
-        alignLeft: true
+        alignRight: true
         BluetoothPanel {}
     }
     DrawerWindow {
