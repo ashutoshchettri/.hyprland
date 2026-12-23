@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// One row: name and hint on the left, control on the right, a hairline above all but the first.
+// One row: name and hint on the left, control on the right, no dividers.
 Item {
     id: line
 
@@ -12,22 +12,12 @@ Item {
     default property alias control: slot.data
 
     Layout.fillWidth: true
-    implicitHeight: 68
+    implicitHeight: 60
 
-    Rectangle {
-        visible: line.y > 0
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: 24
-        anchors.rightMargin: 24
-        height: 1
-        color: Colors.surfaceContainerHighest
-    }
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 24
-        anchors.rightMargin: 24
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
         spacing: 16
         ColumnLayout {
             Layout.fillWidth: true

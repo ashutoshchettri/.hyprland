@@ -61,9 +61,10 @@ ColumnLayout {
     // Master switch.
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 76
-        radius: Style.shapeXL
-        color: root.on ? Colors.primaryContainer : Colors.surfaceContainerHigh
+        implicitHeight: 112
+        radius: Style.radiusPanel
+        readonly property color ink: !root.on ? Colors.text : Settings.dark ? Colors.textOnTertiary : Colors.text
+        color: root.on ? (Settings.dark ? Colors.tertiary : Colors.tertiaryContainer) : Colors.surfaceContainerHigh
         Behavior on color { CAnim {} }
         Item {
             anchors.fill: parent
@@ -74,7 +75,7 @@ ColumnLayout {
                 width: 32
                 text: root.on ? "󰂯" : "󰂲"
                 font.pixelSize: Style.px(26)
-                color: root.on ? Colors.textOnPrimaryContainer : Colors.textVariant
+                color: root.on ? parent.parent.ink : Colors.textVariant
             }
             Column {
                 anchors.left: parent.left
@@ -83,15 +84,17 @@ ColumnLayout {
                 StyledText {
                     text: "Bluetooth"
                     font.pixelSize: Style.textBody + 3
-                    color: root.on ? Colors.textOnPrimaryContainer : Colors.text
+                    color: parent.parent.parent.ink
                 }
                 StyledText {
                     text: !root.adapter ? "No adapter" : !root.on ? "Off" : root.devices.filter(d => d.connected).length > 0 ? `${root.devices.filter(d => d.connected).length} connected` : "On"
                     font.pixelSize: Style.textLabel + 1
-                    color: root.on ? Colors.alpha(Colors.textOnPrimaryContainer, 0.8) : Colors.textVariant
+                    color: root.on ? parent.parent.parent.ink : Colors.textVariant
                 }
             }
             M3Switch {
+                accent: Settings.dark ? Colors.textOnTertiary : Colors.primary
+                onAccent: Settings.dark ? Colors.tertiary : Colors.textOnPrimary
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.adapter !== null
@@ -113,8 +116,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: root.on && list.count > 0
-        radius: Style.shapeXL
-        color: Colors.surfaceContainerHigh
+        color: "transparent"
         clip: true
 
         ListView {
@@ -132,7 +134,7 @@ ColumnLayout {
 
                 width: list.width
                 implicitHeight: 72
-                radius: Style.shapeXL - 8
+                radius: Style.radiusSmall
                 color: modelData.connected ? Colors.primaryContainer : "transparent"
                 Behavior on color { CAnim {} }
                 Accessible.role: Accessible.ListItem

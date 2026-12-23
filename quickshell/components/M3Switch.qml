@@ -6,12 +6,14 @@ Rectangle {
     id: root
 
     property bool checked: false
+    property color accent: Colors.primary // track when on; change on a colored card
+    property color onAccent: Colors.textOnPrimary
     signal toggled
 
     implicitWidth: 52
     implicitHeight: 32
     radius: height / 2
-    color: checked ? Colors.primary : Colors.surfaceContainerHighest
+    color: checked ? accent : Colors.surfaceContainerHighest
     border.width: checked ? 0 : 2
     border.color: Colors.outline
     Behavior on color { CAnim {} }
@@ -27,7 +29,7 @@ Rectangle {
         width: size
         height: size
         radius: size / 2
-        color: root.checked ? Colors.textOnPrimary : Colors.outline
+        color: root.checked ? root.onAccent : Colors.outline
         Behavior on size {
             NumberAnimation { duration: Style.animFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.spring }
         }
@@ -40,7 +42,7 @@ Rectangle {
             visible: root.checked
             text: "󰄬"
             font.pixelSize: Style.px(14)
-            color: Colors.primary
+            color: root.accent
         }
     }
     MouseArea {

@@ -2,14 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// A rounded group of settings rows (Material 3 Expressive grouped list).
+// A group of settings rows, flat on the page: no card behind lists (DESIGN.md §3).
 Rectangle {
     default property alias rows: column.data
 
     Layout.fillWidth: true
     implicitHeight: column.implicitHeight
-    radius: Style.shapeXL
-    color: Colors.surfaceContainerHigh
+    color: "transparent"
 
     ColumnLayout {
         id: column

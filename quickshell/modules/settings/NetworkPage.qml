@@ -63,9 +63,10 @@ ColumnLayout {
     // Master switch.
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 76
-        radius: Style.shapeXL
-        color: Networking.wifiEnabled ? Colors.primaryContainer : Colors.surfaceContainerHigh
+        implicitHeight: 112
+        radius: Style.radiusPanel
+        readonly property color ink: !Networking.wifiEnabled ? Colors.text : Settings.dark ? Colors.textOnTertiary : Colors.text
+        color: Networking.wifiEnabled ? (Settings.dark ? Colors.tertiary : Colors.tertiaryContainer) : Colors.surfaceContainerHigh
         Behavior on color { CAnim {} }
         Item {
             anchors.fill: parent
@@ -76,7 +77,7 @@ ColumnLayout {
                 width: 32
                 text: Networking.wifiEnabled ? "󰤨" : "󰤭"
                 font.pixelSize: Style.px(26)
-                color: Networking.wifiEnabled ? Colors.textOnPrimaryContainer : Colors.textVariant
+                color: Networking.wifiEnabled ? parent.parent.ink : Colors.textVariant
             }
             Column {
                 anchors.left: parent.left
@@ -85,15 +86,17 @@ ColumnLayout {
                 StyledText {
                     text: "Wi-Fi"
                     font.pixelSize: Style.textBody + 3
-                    color: Networking.wifiEnabled ? Colors.textOnPrimaryContainer : Colors.text
+                    color: parent.parent.parent.ink
                 }
                 StyledText {
                     text: !Networking.wifiEnabled ? "Off" : root.networks.find(n => n.connected)?.name ?? (root.wired ? "Wired connection active" : "Not connected")
                     font.pixelSize: Style.textLabel + 1
-                    color: Networking.wifiEnabled ? Colors.alpha(Colors.textOnPrimaryContainer, 0.8) : Colors.textVariant
+                    color: Networking.wifiEnabled ? parent.parent.parent.ink : Colors.textVariant
                 }
             }
             M3Switch {
+                accent: Settings.dark ? Colors.textOnTertiary : Colors.primary
+                onAccent: Settings.dark ? Colors.tertiary : Colors.textOnPrimary
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Networking.wifiEnabled
@@ -114,8 +117,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: Networking.wifiEnabled && list.count > 0
-        radius: Style.shapeXL
-        color: Colors.surfaceContainerHigh
+        color: "transparent"
         clip: true
 
         ListView {
@@ -135,7 +137,7 @@ ColumnLayout {
 
                 width: list.width
                 implicitHeight: col.implicitHeight + 24
-                radius: Style.shapeXL - 8
+                radius: Style.radiusSmall
                 color: modelData.connected ? Colors.primaryContainer : "transparent"
                 Behavior on color { CAnim {} }
 

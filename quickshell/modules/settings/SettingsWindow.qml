@@ -94,7 +94,7 @@ FloatingWindow {
                             Layout.preferredWidth: 28
                             text: item.modelData.icon
                             font.pixelSize: Style.px(22)
-                            color: item.active ? Colors.textOnSecondaryContainer : Colors.textVariant
+                            color: Colors.primary
                         }
                         StyledText {
                             Layout.fillWidth: true
@@ -124,7 +124,7 @@ FloatingWindow {
             Layout.topMargin: 12
             Layout.bottomMargin: 12
             Layout.rightMargin: 12
-            radius: Style.shapeXL + 8
+            radius: Style.radiusPanel
             color: Colors.alpha(Colors.surfaceContainer, Style.cardAlpha)
 
             StackLayout {

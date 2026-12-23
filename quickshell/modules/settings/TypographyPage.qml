@@ -70,8 +70,7 @@ Page {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 160
-        radius: Style.shapeXL
-        color: Colors.surfaceContainerHigh
+        color: "transparent"
         clip: true
 
         ListView {
@@ -87,7 +86,7 @@ Page {
                 readonly property bool picked: Settings.fontFamily === modelData
                 width: list.width
                 implicitHeight: 48
-                radius: Style.shapeXL - 8
+                radius: height / 2
                 color: picked ? Colors.secondaryContainer : "transparent"
                 Rectangle {
                     anchors.fill: parent
