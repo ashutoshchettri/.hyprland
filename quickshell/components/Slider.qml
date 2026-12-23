@@ -25,8 +25,9 @@ Item {
     // Active part: from the left edge to just before the handle.
     Rectangle {
         width: root.activeW
-        height: parent.height
-        radius: height / 2
+        height: parent.height - 8
+        y: 4
+        radius: Style.shapeM
         topRightRadius: Style.shapeXS
         bottomRightRadius: Style.shapeXS
         color: Colors.primary
@@ -36,7 +37,7 @@ Item {
         }
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            x: (root.height - width) / 2
+            x: 12
             text: root.icon
             color: Colors.textOnPrimary
         }
@@ -45,8 +46,9 @@ Item {
     Rectangle {
         x: root.activeW + 12
         width: Math.max(0, root.width - x)
-        height: parent.height
-        radius: height / 2
+        height: parent.height - 8
+        y: 4
+        radius: Style.shapeM
         topLeftRadius: Style.shapeXS
         bottomLeftRadius: Style.shapeXS
         color: Colors.secondaryContainer
@@ -61,7 +63,7 @@ Item {
         x: root.activeW + 4
         anchors.verticalCenter: parent.verticalCenter
         width: area.pressed ? 2 : 4
-        height: root.height + 8
+        height: root.height
         radius: width / 2
         color: Colors.primary
     }

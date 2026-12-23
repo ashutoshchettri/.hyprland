@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Material 3 Expressive toggle tile: a rounded square when off that morphs
-// into a full pill when on. Icon, title and status.
+// Material 3 Expressive toggle tile: a full pill when off that morphs
+// into a rounded square when on. Icon, title and status.
 Rectangle {
     id: root
 
@@ -16,8 +16,8 @@ Rectangle {
     signal wheel(var wheel)
 
     Layout.fillWidth: true
-    implicitHeight: 72
-    radius: on ? height / 2 : Style.shapeXL - 8
+    implicitHeight: 64
+    radius: on ? Math.round(20 * Settings.radiusScale) : height / 2
     color: on ? Colors.primary : Colors.surfaceContainerHigh
     opacity: enabled ? 1 : 0.5
     Behavior on radius {

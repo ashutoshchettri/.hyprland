@@ -36,7 +36,7 @@ Singleton {
     // device names above); refreshed on card/server events.
     property bool headphones: false
 
-    readonly property string icon: muted ? "󰝟" : volume >= 0.66 ? "󰕾" : volume >= 0.33 ? "󰖀" : volume > 0 ? "󰕿" : "󰝟"
+    readonly property string icon: muted ? "volume_off" : volume >= 0.5 ? "volume_up" : volume > 0 ? "volume_down" : "volume_mute"
 
     // 1.5 matches the `wpctl set-volume -l 1.5` limit used by the volume keys.
     function setVolume(v) {

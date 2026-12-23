@@ -15,21 +15,13 @@ Card {
 
     implicitWidth: 400
     color: "transparent" // flat on the panel
-    spacing: 12
-
-    // A row that switches something: its badge fills while on.
-    component Toggle: PillRow {
-        property bool on: false
-        lit: on
-        Accessible.role: Accessible.CheckBox
-        Accessible.checked: on
-    }
+    spacing: 8
 
     Slider {
         Layout.fillWidth: true
         visible: Brightness.available
         label: "Brightness"
-        icon: "󰃠"
+        icon: "brightness_6"
         value: Brightness.value
         onMoved: v => Brightness.set(v)
     }
@@ -43,88 +35,85 @@ Card {
     Slider {
         Layout.fillWidth: true
         label: "Microphone"
-        icon: Audio.micMuted ? "󰍭" : "󰍬"
+        icon: Audio.micMuted ? "mic_off" : "mic"
         value: Audio.micVolume
         onMoved: v => Audio.setMicVolume(v)
     }
 
-    SectionTitle {
-        text: "Switches"
-    }
     GridLayout {
         Layout.fillWidth: true
         columns: 2
-        rowSpacing: 0
-        columnSpacing: 12
+        rowSpacing: 8
+        columnSpacing: 8
         uniformCellWidths: true
 
-        Toggle {
-            icon: "󰖩"
-            title: "Wi-Fi"
-            supporting: !Networking.wifiEnabled ? "Off" : root.wifiName || "On"
+        M3Tile {
+            icon: "wifi"
+            label: "Wi-Fi"
+            status: !Networking.wifiEnabled ? "Off" : root.wifiName || "On"
             on: Networking.wifiEnabled
             onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
         }
-        Toggle {
-            icon: "󰂯"
-            title: "Bluetooth"
-            supporting: !(root.adapter?.enabled ?? false) ? "Off" : root.btConnected > 0 ? `${root.btConnected} connected` : "On"
+        M3Tile {
+            icon: "bluetooth"
+            label: "Bluetooth"
+            status: !(root.adapter?.enabled ?? false) ? "Off" : root.btConnected > 0 ? `${root.btConnected} connected` : "On"
             enabled: root.adapter !== null
             on: root.adapter?.enabled ?? false
             onClicked: root.adapter.enabled = !root.adapter.enabled
         }
-        Toggle {
+        M3Tile {
             icon: Audio.icon
-            title: "Sound"
-            supporting: Audio.muted ? "Muted" : "On"
+            label: "Sound"
+            status: Audio.muted ? "Muted" : "On"
             on: !Audio.muted
             onClicked: Audio.toggleMute()
         }
-        Toggle {
-            icon: "󰍬"
-            title: "Mic"
-            supporting: Audio.micMuted ? "Muted" : "On"
+        M3Tile {
+            icon: "mic"
+            label: "Mic"
+            status: Audio.micMuted ? "Muted" : "On"
             on: !Audio.micMuted
             onClicked: Audio.toggleMic()
         }
-        Toggle {
-            icon: "󰂛"
-            title: "Silent"
-            supporting: Notifs.dnd ? "Muted" : "Off"
+        M3Tile {
+            icon: "notifications_off"
+            label: "Silent"
+            status: Notifs.dnd ? "Muted" : "Off"
             on: Notifs.dnd
             onClicked: Notifs.dnd = !Notifs.dnd
         }
-        Toggle {
-            icon: "󰖔"
-            title: "Night light"
-            supporting: NightLight.on ? "On" : "Off"
+        M3Tile {
+            icon: "bedtime"
+            label: "Night light"
+            status: NightLight.on ? "On" : "Off"
             on: NightLight.on
             onClicked: NightLight.on = !NightLight.on
         }
-        Toggle {
-            icon: "󰻂"
-            title: "Record"
-            supporting: Recorder.recording ? Recorder.clock : "Screen"
+        M3Tile {
+            icon: "radio_button_checked"
+            label: "Record"
+            status: Recorder.recording ? Recorder.clock : "Screen"
             on: Recorder.recording
             onClicked: Recorder.toggle()
         }
-        Toggle {
-            icon: "󰅶"
-            title: "Keep awake"
-            supporting: Idle.awake ? "On" : "Off"
+        M3Tile {
+            icon: "coffee"
+            label: "Keep awake"
+            status: Idle.awake ? "On" : "Off"
             on: Idle.awake
             onClicked: Idle.awake = !Idle.awake
         }
-        Toggle {
-            icon: "󰅍"
-            title: "Clipboard"
-            supporting: "History"
+        M3Tile {
+            icon: "content_paste"
+            label: "Clipboard"
+            status: "History"
             onClicked: Visibility.toggleLauncher("clipboard")
         }
-        Toggle {
-            icon: "󰍽"
-            title: "Mouse"
-            supporting: MouseBattery.ok ? MouseBattery.percent : "Unavailable"
+        M3Tile {
+            icon: "mouse"
+            label: "Mouse"
+            status: MouseBattery.ok ? MouseBattery.percent : "Unavailable"
             interactive: false
         }
     }
@@ -222,7 +211,7 @@ Card {
                     anchors.centerIn: parent
                     spacing: 6
                     Icon {
-                        text: /bluez|bluetooth/i.test(chip.modelData.name) ? "󰋋" : "󰓃"
+                        text: /bluez|bluetooth/i.test(chip.modelData.name) ? "headphones" : "speaker"
                         font.pixelSize: Style.px(14)
                         color: chip.active ? Colors.primary : Colors.textVariant
                     }
@@ -262,7 +251,7 @@ Card {
             Slider {
                 Layout.fillWidth: true
                 label: `${Audio.appName(app.modelData)} volume`
-                icon: app.modelData.audio?.muted ? "󰖁" : "󰝚"
+                icon: app.modelData.audio?.muted ? "volume_off" : "music_note"
                 value: app.modelData.audio?.volume ?? 0
                 onMoved: v => {
                     if (app.modelData.audio)
@@ -280,7 +269,7 @@ Card {
         Layout.fillWidth: true
         visible: NightLight.on
         label: "Night light warmth"
-        icon: "󰖔"
+        icon: "bedtime"
         value: (NightLight.maxTemp - NightLight.temperature) / (NightLight.maxTemp - NightLight.minTemp)
         onMoved: v => NightLight.setFraction(v)
     }
