@@ -24,8 +24,9 @@ Item {
     readonly property color redInk: Colors.error
         readonly property color paleTeal: Colors.secondary
 
-    // Both bar-end buttons use the same glyph size, so the pills match.
-    readonly property int endGlyphSize: 16
+    // The icon-only pills share one glyph size. Icon (not BarText): the Propo font's glyph
+    // widths are true, so they sit centered.
+    readonly property int endGlyphSize: Style.px(20)
 
     // network
     readonly property var devices: Networking.devices.values
@@ -67,7 +68,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Settings"
             onClicked: e => e.button === Qt.RightButton ? Quickshell.execDetached(["kitty", "--title", "yazi", "yazi"]) : Visibility.toggleSettings()
-            BarText {
+            Icon {
                 text: ""
                 font.pixelSize: root.endGlyphSize
                 color: root.tealInk
@@ -244,7 +245,8 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Notifications"
             onClicked: e => e.button === Qt.RightButton ? Notifs.dnd = !Notifs.dnd : Visibility.toggle("notifications", root.screen)
-            BarText {
+            Icon {
+                font.pixelSize: root.endGlyphSize
                 text: Notifs.dnd ? "󰂛" : "󰂚"
                 color: bell.unread ? "white" : Colors.text
             }
@@ -255,7 +257,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Power"
             onClicked: Visibility.toggle("power", root.screen)
-            BarText {
+            Icon {
                 text: "󰐥"
                 font.pixelSize: root.endGlyphSize
                 color: Colors.text
