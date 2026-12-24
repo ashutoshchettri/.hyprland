@@ -51,6 +51,32 @@ WlSessionLockSurface {
         saturation: 0.2
         autoPaddingEnabled: false
     }
+    // Only that something arrived, not what it says. Hidden with Do Not Disturb.
+    Rectangle {
+        readonly property int count: Notifs.dnd ? 0 : Notifs.history.length
+        x: 56
+        y: 56
+        visible: count > 0
+        implicitWidth: pillRow.implicitWidth + 32
+        implicitHeight: 48
+        radius: height / 2
+        color: Colors.surfaceContainer
+        RowLayout {
+            id: pillRow
+            anchors.centerIn: parent
+            spacing: 10
+            Icon {
+                text: "󰂚"
+                font.pixelSize: Style.px(22)
+                color: Colors.tertiary
+            }
+            StyledText {
+                text: parent.parent.count
+                font.pixelSize: Style.px(18)
+            }
+        }
+    }
+
     // Designed on a 1400x820 grid, shrunk to fit smaller screens.
     Item {
         anchors.centerIn: parent
@@ -271,11 +297,9 @@ WlSessionLockSurface {
                         text: Profile.name
                         font.pixelSize: Style.px(28)
                     }
-                    // Only that something arrived, not what it says. Hidden with Do Not Disturb.
                     StyledText {
-                        readonly property int count: Notifs.dnd ? 0 : Notifs.history.length
-                        text: count === 0 ? "Locked" : count === 1 ? "1 notification" : `${count} notifications`
-                        color: count === 0 ? Colors.textVariant : Colors.tertiary
+                        text: "Locked"
+                        color: Colors.textVariant
                     }
                 }
             }
