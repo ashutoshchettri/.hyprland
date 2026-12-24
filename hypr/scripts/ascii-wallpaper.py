@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 RAMP = "+*?xoaeSAO#%&8@"  # even the thinnest is readable: black areas show as text too
 BACKGROUND = "#131317"  # Elara surface
@@ -27,10 +27,11 @@ out = source
 if style != "original":
     out = source.with_name(f"{source.name}.ascii-{style}.png")
     path = subprocess.check_output(["fc-match", "-f", "%{file}", "JetBrainsMono Nerd Font:bold"], text=True)
-    font = ImageFont.truetype(path, 7)
-    w, h = 4, 7  # one character cell: about 74,000 of them on 1920x1080
+    font = ImageFont.truetype(path, 10)
+    w, h = 6, 11  # one character cell: about 32,000 of them on 1920x1080
     cols, rows = -(-SIZE[0] // w), -(-SIZE[1] // h)
     image = ImageOps.fit(Image.open(source).convert("RGB"), SIZE)
+    image = image.filter(ImageFilter.UnsharpMask(radius=8, percent=160))  # outlines survive the glyphs
     light = ImageOps.autocontrast(image.convert("L"), cutoff=1).resize((cols, rows), Image.Resampling.BOX)
 
     glyphs = []
@@ -49,11 +50,11 @@ if style != "original":
     # the lift keeps black areas readable.
     if style == "mono":
         gray = image.convert("L")
-        back = ImageOps.colorize(gray, BACKGROUND, "#5b5a80")
+        back = ImageOps.colorize(gray, BACKGROUND, "#2a2940")
         front = ImageOps.colorize(gray, "#4a4870", "#e5e4ff")
     else:
-        back = image.point(lambda v: v * 6 // 10)
-        front = image.point(lambda v: min(v * 13 // 10 + 48, 255))
+        back = image.point(lambda v: v * 2 // 10)
+        front = image.point(lambda v: min(round(255 * (v / 255) ** 0.65) + 26, 255))
     canvas = Image.composite(front, back, mask)
     canvas.save(out)
 
