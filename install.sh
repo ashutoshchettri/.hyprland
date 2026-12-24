@@ -41,6 +41,8 @@ packages=(
     networkmanager nm-connection-editor bluez bluez-utils blueman upower
     # screenshots, recording, clipboard
     grim slurp satty gpu-screen-recorder wl-clipboard cliphist
+    # screen sharing in mango (its portal config sends ScreenCast to wlr)
+    xdg-desktop-portal-wlr
     # tools the shell and binds open
     kitty yazi btop brightnessctl libnotify curl
     # Relay, the phone link: building relayd, and the file picker behind "Send files"
