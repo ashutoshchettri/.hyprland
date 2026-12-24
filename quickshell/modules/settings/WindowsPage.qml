@@ -23,7 +23,7 @@ Page {
         Tune {
             label: "Gap to the frame"
             to: 24
-            current: Desktop.get("gap_outer_horizontal", 3)
+            current: Desktop.get("gap_outer_horizontal", 4)
             unit: " px"
             onPicked: v => Desktop.set({ gap_outer_horizontal: Math.round(v), gap_outer_vertical: Math.round(v) })
         }
