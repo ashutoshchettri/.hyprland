@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """ascii-wallpaper.py color|mono|original: redraw the current wallpaper as text and apply it."""
+import random
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageStat
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-RAMP = " .:-=+*#%@"
-BACKGROUND, PRIMARY = "#131317", "#c2c1ff"  # Elara surface and primary
+RAMP = "+*?xoaeSAO#%&8@"  # even the thinnest is readable: black areas show as text too
+BACKGROUND = "#131317"  # Elara surface
 SIZE = (1920, 1080)
 HOME = Path.home()
 
@@ -26,31 +27,34 @@ out = source
 if style != "original":
     out = source.with_name(f"{source.name}.ascii-{style}.png")
     path = subprocess.check_output(["fc-match", "-f", "%{file}", "JetBrainsMono Nerd Font:bold"], text=True)
-    font = ImageFont.truetype(path, 14)
-    w, h = round(font.getlength("M")), 16
-    cols, rows = SIZE[0] // w, SIZE[1] // h
-    image = ImageOps.fit(Image.open(source).convert("RGB"), SIZE).resize((cols, rows), Image.Resampling.BOX)
-    light = ImageOps.autocontrast(image.convert("L"), cutoff=1)
-    # A bright picture would fill the screen with "@": draw its dark parts instead.
-    if ImageStat.Stat(light).mean[0] > 127:
-        light = ImageOps.invert(light)
-    canvas = Image.new("RGB", SIZE, BACKGROUND)
-    draw = ImageDraw.Draw(canvas)
-    left, top = (SIZE[0] - cols * w) // 2, (SIZE[1] - rows * h) // 2
+    font = ImageFont.truetype(path, 7)
+    w, h = 4, 7  # one character cell: about 74,000 of them on 1920x1080
+    cols, rows = -(-SIZE[0] // w), -(-SIZE[1] // h)
+    image = ImageOps.fit(Image.open(source).convert("RGB"), SIZE)
+    light = ImageOps.autocontrast(image.convert("L"), cutoff=1).resize((cols, rows), Image.Resampling.BOX)
+
+    glyphs = []
+    for char in RAMP:
+        glyph = Image.new("L", (w, h))
+        ImageDraw.Draw(glyph).text((0, 0), char, font=font, fill=255)
+        glyphs.append(glyph)
+    mask = Image.new("L", SIZE)
+    jitter = random.Random(0)  # or flat areas repeat one character like a grid
     for y in range(rows):
         for x in range(cols):
-            value = light.getpixel((x, y))
-            char = RAMP[value * len(RAMP) // 256]
-            if char == " ":
-                continue
-            fill = PRIMARY
-            if style == "color":
-                rgb = image.getpixel((x, y))
-                # Brighten dim pixels: thin glyphs look darker than a solid block.
-                gain = min(255 / max(max(rgb), 1), 1.8)
-                # Near black would vanish on the dark background.
-                fill = tuple(int(c * gain) for c in rgb) if max(rgb) > 60 else PRIMARY
-            draw.text((left + x * w, top + y * h), char, font=font, fill=fill)
+            index = light.getpixel((x, y)) * len(RAMP) // 256 + jitter.randint(-1, 2)
+            mask.paste(glyphs[min(max(index, 0), len(RAMP) - 1)], (x * w, y * h))
+
+    # The picture itself, dimmed, lies behind the characters, which are a lifted copy of it:
+    # the lift keeps black areas readable.
+    if style == "mono":
+        gray = image.convert("L")
+        back = ImageOps.colorize(gray, BACKGROUND, "#5b5a80")
+        front = ImageOps.colorize(gray, "#4a4870", "#e5e4ff")
+    else:
+        back = image.point(lambda v: v * 6 // 10)
+        front = image.point(lambda v: min(v * 13 // 10 + 48, 255))
+    canvas = Image.composite(front, back, mask)
     canvas.save(out)
 
 subprocess.run([str(HOME / ".config/hypr/scripts/wallpaper.sh"), "set", str(out)], check=True)
