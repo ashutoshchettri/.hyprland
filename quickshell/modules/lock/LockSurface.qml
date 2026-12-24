@@ -360,7 +360,7 @@ WlSessionLockSurface {
                         echoMode: TextInput.Password
                         passwordCharacter: "●"
                         color: Colors.text
-                        font.family: Style.font
+                        font.family: Style.fontText
                         font.pixelSize: Style.px(18)
                         clip: true
                         enabled: !Lock.busy

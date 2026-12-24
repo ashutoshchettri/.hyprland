@@ -6,7 +6,7 @@ import Quickshell
 Singleton {
     // One font for text and icons: the Nerd Font build carries the glyphs.
     readonly property string font: "JetBrainsMono Nerd Font Propo"
-    // Text uses Google Sans Rounded (family "Google Sans", installed in ~/.local/share/fonts); icon glyphs fall back to the Nerd Font through fontconfig.
+    // Text uses the Settings font (Maple Mono by default); icon glyphs stay on the Nerd Font.
     readonly property string fontText: Settings.fontFamily
     // Text size in px after the user's size setting.
     function px(n) {

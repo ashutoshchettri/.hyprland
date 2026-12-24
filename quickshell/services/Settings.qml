@@ -32,7 +32,7 @@ Singleton {
     property alias monitors: adapter.monitors
 
     function resetAppearance() {
-        adapter.fontFamily = "Google Sans";
+        adapter.fontFamily = "Maple Mono";
         adapter.fontScale = 1;
         adapter.dark = true;
         adapter.radiusScale = 1;
@@ -57,7 +57,7 @@ Singleton {
             property real dndUntil: 0
             property var mutedApps: []
             property var recentApps: []
-            property string fontFamily: "Google Sans"
+            property string fontFamily: "Maple Mono"
             property real fontScale: 1
             property bool dark: true
             property real radiusScale: 1

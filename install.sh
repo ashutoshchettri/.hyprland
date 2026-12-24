@@ -60,7 +60,7 @@ fi
 say "Installing packages (pacman)"
 sudo pacman -S --needed "${packages[@]}"
 
-aur=(pyprland grimblast-git) # dropdown terminal / zoom / minimize binds; screenshots
+aur=(pyprland grimblast-git maplemono-ttf-autohint) # dropdown terminal / zoom / minimize binds; screenshots; the text font
 helper=$(command -v paru || command -v yay || true)
 if [[ -n $helper ]]; then
     say "Installing AUR packages with $(basename "$helper")"
@@ -92,7 +92,7 @@ include="include ~/.local/state/matugen/kitty.conf"
 if [[ ! -e $kitty_conf ]]; then
     say "Creating $kitty_conf"
     mkdir -p "$(dirname "$kitty_conf")"
-    printf '%s\nfont_family JetBrainsMono Nerd Font\nfont_size 10.0\nwindow_padding_width 12\n' "$include" >"$kitty_conf"
+    printf '%s\nfont_family Maple Mono\nfont_size 10.0\nwindow_padding_width 12\n' "$include" >"$kitty_conf"
 elif ! grep -qxF "$include" "$kitty_conf"; then
     say "Adding wallpaper colors to $kitty_conf"
     printf '\n%s\n' "$include" >>"$kitty_conf"

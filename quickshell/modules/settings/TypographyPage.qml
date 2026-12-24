@@ -26,8 +26,8 @@ Page {
             hint: Settings.fontFamily
             Choice {
                 text: "Reset to default"
-                selected: Settings.fontFamily === "Google Sans"
-                onClicked: Settings.fontFamily = "Google Sans"
+                selected: Settings.fontFamily === "Maple Mono"
+                onClicked: Settings.fontFamily = "Maple Mono"
             }
         }
     }
