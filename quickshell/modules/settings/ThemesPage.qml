@@ -1,8 +1,9 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.services
 
-// Settings > Themes: icons, cursor and fonts for GTK and Qt apps (and the cursor for mango).
+// Settings > Themes: icons, cursor and fonts for GTK and Qt apps (and the cursor for mango), and the ASCII wallpaper.
 Page {
     id: root
     heading: "Themes"
@@ -53,6 +54,35 @@ Page {
                 root.icons = [...icons].sort();
                 root.cursors = [...cursors].sort();
                 root.now = now;
+            }
+        }
+    }
+
+    Process {
+        id: ascii
+        property string error: ""
+        command: [`${Quickshell.env("HOME")}/.config/hypr/scripts/ascii-wallpaper.py`, "color"]
+        function make(style) {
+            error = "";
+            command = [command[0], style];
+            running = true;
+        }
+        stderr: StdioCollector {
+            onStreamFinished: ascii.error = text.trim().split("\n").pop()
+        }
+    }
+    Group {
+        Line {
+            label: "ASCII wallpaper"
+            hint: ascii.running ? "Drawing…" : ascii.error || "Redraws the current wallpaper as text"
+            Repeater {
+                model: ["color", "mono", "original"]
+                delegate: Choice {
+                    required property string modelData
+                    text: modelData[0].toUpperCase() + modelData.slice(1)
+                    enabled: !ascii.running
+                    onClicked: ascii.make(modelData)
+                }
             }
         }
     }
