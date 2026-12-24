@@ -26,8 +26,8 @@ Page {
             hint: Settings.fontFamily
             Choice {
                 text: "Reset to default"
-                selected: Settings.fontFamily === "Maple Mono"
-                onClicked: Settings.fontFamily = "Maple Mono"
+                selected: Settings.fontFamily === "Space Grotesk"
+                onClicked: Settings.fontFamily = "Space Grotesk"
             }
         }
     }

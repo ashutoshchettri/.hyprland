@@ -33,7 +33,7 @@ packages=(
     # compositor and shell
     hyprland niri mangowm wlr-randr hypridle hyprlock hyprsunset quickshell polkit
     # theming: wallpaper daemon, colors from the wallpaper, font, image formats
-    awww matugen ttf-jetbrains-mono-nerd ttf-cascadia-code-nerd qt6-imageformats
+    awww matugen ttf-jetbrains-mono-nerd ttf-space-mono-nerd qt6-imageformats
     # audio, media, visualizer
     pipewire pipewire-pulse wireplumber libpulse playerctl cava pavucontrol
     sound-theme-freedesktop
@@ -60,7 +60,7 @@ fi
 say "Installing packages (pacman)"
 sudo pacman -S --needed "${packages[@]}"
 
-aur=(pyprland grimblast-git maplemono-ttf-autohint) # dropdown terminal / zoom / minimize binds; screenshots; the text font
+aur=(pyprland grimblast-git otf-space-grotesk) # dropdown terminal / zoom / minimize binds; screenshots; the text font
 helper=$(command -v paru || command -v yay || true)
 if [[ -n $helper ]]; then
     say "Installing AUR packages with $(basename "$helper")"
@@ -92,7 +92,7 @@ include="include ~/.local/state/matugen/kitty.conf"
 if [[ ! -e $kitty_conf ]]; then
     say "Creating $kitty_conf"
     mkdir -p "$(dirname "$kitty_conf")"
-    printf '%s\nfont_family Maple Mono\nfont_size 10.0\nwindow_padding_width 12\n' "$include" >"$kitty_conf"
+    printf '%s\nfont_family Space Mono\nfont_size 10.0\nwindow_padding_width 12\n' "$include" >"$kitty_conf"
 elif ! grep -qxF "$include" "$kitty_conf"; then
     say "Adding wallpaper colors to $kitty_conf"
     printf '\n%s\n' "$include" >>"$kitty_conf"
