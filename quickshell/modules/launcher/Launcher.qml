@@ -60,12 +60,14 @@ Item {
         let xs = [];
         if (mode === "apps") {
             // Already scored and filtered by `apps`, so it skips the text filter below.
-            return apps.map(e => ({
+            const rows = apps.map(e => ({
                 image: Quickshell.iconPath(e.icon, "application-x-executable"),
                 title: e.name,
                 subtitle: e.genericName || e.comment,
                 run: () => launch(e)
             }));
+            const answer = calculate(query);
+            return answer ? [{ glyph: "󰃬", title: answer, subtitle: "Enter to copy", run: () => copyText(answer) }, ...rows] : rows;
         }
         if (mode === "windows" && Niri.active) {
             xs = Niri.windows.map(w => {
@@ -131,6 +133,21 @@ Item {
         return query ? xs.filter(x => `${x.title} ${x.subtitle ?? ""} ${x.hint ?? ""}`.toLowerCase().includes(query)) : xs;
     }
 
+    // The answer to a sum such as "45*1.13" or "2^10", or "" when q is not one.
+    // Only digits, operators and brackets reach eval, and no "//" or "/*", which would start a comment.
+    function calculate(q) {
+        const sum = q.replace(/,/g, "");
+        if (!/^[\d.\s()+*\/%^-]+$/.test(sum) || !/\d.*[+*\/%^-].*\d/.test(sum) || /\/\s*[\/*]/.test(sum))
+            return "";
+        try {
+            // Leading zeros go, or 010 would be read as octal. 12 digits hide float noise (0.1 + 0.2).
+            const n = eval(sum.replace(/(^|[^\d.])0+(?=\d)/g, "$1").replace(/\^/g, "**"));
+            return Number.isFinite(n) ? String(Number(n.toPrecision(12))) : "";
+        } catch (e) {
+            return ""; // still being typed, or not a sum
+        }
+    }
+
     function score(e, q) {
         const name = e.name.toLowerCase();
         if (name.startsWith(q))
@@ -164,7 +181,7 @@ Item {
     }
     function copyText(s) {
         Visibility.closeAll();
-        Quickshell.execDetached(["wl-copy", s]);
+        Quickshell.execDetached(["wl-copy", "--", s]);
     }
     // The cliphist line is passed as an argument, never spliced into the script.
     function copyClip(line) {
