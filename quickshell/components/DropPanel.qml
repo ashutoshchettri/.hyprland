@@ -4,7 +4,7 @@ import qs.services
 
 // Panel that drops out from under the bar. Attached (the default for drawers, set by
 // DrawerWindow): the surface color with no border; it slides down from under the bar
-// (standard easing, 350 ms in, 200 ms out). A panel flush with the right screen edge
+// while fading in (Style.drawerSpring, the same both ways). A panel flush with the right screen edge
 // (flushRight) has a square top-right corner and a fillet below it; a full-height one
 // (side) slides in from that edge instead.
 // Not attached (centered menus): a floating card that fades in while scaling from 96%.
@@ -35,13 +35,16 @@ Item {
     // 0 = hidden, 1 = shown
     property real progress: open ? 1 : 0
     Behavior on progress {
-        // Eases in and out evenly (see Style.standard); closing is a little faster than opening.
-        NumberAnimation {
-            duration: root.open ? 350 : 220
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.open ? Style.drawerSpring : Style.standard
+        Anim {
+            duration: Style.animDrawer
+            easing.bezierCurve: Style.drawerSpring
         }
     }
+
+    // Stays "visible" at opacity 0, so its content is prepared for the GPU while
+    // the window settles, not on the first animation frame (that cost ~25 ms
+    // and made the first frame jump).
+    opacity: progress
 
     // Attached panels leave room for their fillets (the window is sized from these).
     implicitWidth: attached ? panelRect.width + fillet * (flushRight || flushLeft ? 1 : 2) : panelRect.width
@@ -74,10 +77,6 @@ Item {
         x: root.attached && !root.flushLeft ? root.fillet : 0
         width: column.implicitWidth + root.padding * 2
         height: root.side ? root.height : column.implicitHeight + root.padding * 2
-        // Stays "visible" at opacity 0, so its content is prepared for the GPU while
-        // the window settles, not on the first animation frame (that cost ~25 ms
-        // and made the first frame jump).
-        opacity: root.attached ? 1 : root.progress
         scale: root.attached ? 1 : 0.96 + 0.04 * root.progress
         transformOrigin: root.origin
         // Attached: slides out from under the bar (the window clips it there). Floating

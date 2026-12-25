@@ -216,6 +216,7 @@ Item {
         search.forceActiveFocus();
     }
 
+    opacity: 1 - panelRect.hide
     implicitWidth: panelRect.width
     implicitHeight: panelRect.height
 
@@ -289,7 +290,12 @@ Item {
         // 0 = risen, 1 = sunk into the bottom strip. Only this animates for the slide: `height` follows the
         // results (animated on its own), and y is derived from it, so the bottom edge and the search box never move.
         property real hide: root.open ? 0 : 1
-        Behavior on hide { Anim {} }
+        Behavior on hide {
+            Anim {
+                duration: Style.animDrawer
+                easing.bezierCurve: Style.drawerSpring
+            }
+        }
         y: root.height - height + hide * (height + root.fillet)
         width: root.imageGrid ? 1100 : 640
         height: content.implicitHeight + Style.padding * 2
@@ -648,17 +654,26 @@ Item {
         }
     }
 
-    // Concave fillets where the panel meets the bottom strip.
+    // Fills the gap under the panel while the spring overshoots.
+    Rectangle {
+        x: panelRect.x
+        y: Math.floor(panelRect.y + panelRect.height)
+        width: panelRect.width
+        height: Math.max(0, root.height - y)
+        color: panelRect.color
+    }
+
+    // Concave fillets where the panel meets the bottom strip; the overshoot does not lift them off it.
     InvertedCorner {
         size: root.fillet
         x: panelRect.x - root.fillet
-        y: panelRect.y + panelRect.height - root.fillet
+        y: Math.max(panelRect.y + panelRect.height, root.height) - root.fillet
         rotation: 180
     }
     InvertedCorner {
         size: root.fillet
         x: panelRect.x + panelRect.width
-        y: panelRect.y + panelRect.height - root.fillet
+        y: Math.max(panelRect.y + panelRect.height, root.height) - root.fillet
         rotation: 270
     }
 }
