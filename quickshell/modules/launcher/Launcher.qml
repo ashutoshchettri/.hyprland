@@ -55,7 +55,7 @@ Item {
     }
     readonly property var walls: wallFiles.filter(f => f.slice(f.lastIndexOf("/") + 1).toLowerCase().includes(query))
 
-    // Rows for the list modes: { image | glyph | emoji, title, subtitle, hint, run }.
+    // Rows for the list modes: { image | clipImage | glyph | emoji, title, subtitle, hint, run }.
     readonly property var items: {
         let xs = [];
         if (mode === "apps") {
@@ -111,11 +111,14 @@ Item {
                 };
             });
         } else if (mode === "clipboard") {
-            xs = clipLines.map(line => ({
-                glyph: "󰅍",
-                title: line.slice(line.indexOf("\t") + 1).replace(/\s+/g, " ").slice(0, 200),
-                run: () => copyClip(line)
-            }));
+            xs = clipLines.map(line => {
+                const text = line.slice(line.indexOf("\t") + 1);
+                const run = () => copyClip(line);
+                // cliphist lists an image as "[[ binary data 285 KiB png 1214x347 ]]".
+                const img = text.match(/^\[\[ binary data (.+) (\w+) (\d+)x(\d+) \]\]$/);
+                return img ? { clipImage: line, title: "Image", subtitle: `${img[3]} × ${img[4]} · ${img[2].toUpperCase()} · ${img[1]}`, run }
+                    : { glyph: "󰅍", title: text.replace(/\s+/g, " ").slice(0, 200), run };
+            });
         } else if (mode === "emoji") {
             xs = emojiLines.map(line => {
                 const sp = line.indexOf(" ");
@@ -472,7 +475,15 @@ Item {
                         anchors.rightMargin: 16
                         spacing: 14
 
+                        Loader {
+                            active: row.modelData.clipImage !== undefined
+                            visible: active
+                            sourceComponent: ClipThumb {
+                                line: row.modelData.clipImage
+                            }
+                        }
                         Item {
+                            visible: row.modelData.clipImage === undefined
                             implicitWidth: 40
                             implicitHeight: 40
                             IconImage {
