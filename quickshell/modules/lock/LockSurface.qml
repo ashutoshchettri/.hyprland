@@ -51,6 +51,11 @@ WlSessionLockSurface {
         saturation: 0.2
         autoPaddingEnabled: false
     }
+    // Loaded by URL: if QtMultimedia is missing, only the video is lost, not the lock screen.
+    Loader {
+        anchors.fill: parent
+        source: "LockVideo.qml"
+    }
     // Only that something arrived, not what it says. Hidden with Do Not Disturb.
     Rectangle {
         readonly property int count: Notifs.dnd ? 0 : Notifs.history.length
