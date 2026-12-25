@@ -27,7 +27,7 @@ Page {
             onPicked: v => Settings.panelAlpha = Math.round(v * 20) / 20
         }
         Tune {
-            label: "Animation speed"
+            label: "Animation length"
             from: 0
             to: 2
             current: Settings.animScale
