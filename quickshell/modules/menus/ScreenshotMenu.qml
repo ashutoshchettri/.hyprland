@@ -12,6 +12,7 @@ ActionMenu {
     icon: "󰹑"
     actions: [
         { icon: "󰍹", label: "Full screen", subtitle: "Capture the whole screen", run: () => shoot("full") },
-        { icon: "󰒉", label: "Area or window", subtitle: "Drag a region, or click a window", run: () => shoot("area") }
+        { icon: "󰒉", label: "Area or window", subtitle: "Drag a region, or click a window", run: () => shoot("area") },
+        { icon: "󰊄", label: "Copy text", subtitle: "Drag a region, its text goes to the clipboard", run: () => shoot("text") }
     ]
 }

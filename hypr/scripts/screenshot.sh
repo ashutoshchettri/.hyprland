@@ -28,7 +28,34 @@ capture() {  # capture full|area FILE
     fi
 }
 
-# screenshot.sh full|area — picked from the Quickshell screenshot menu (Print).
+# Reads the text in a picked area (tesseract) into the clipboard. The picture itself is not kept.
+copy_text() {
+    local text # image stays global: the EXIT trap runs after this function returns
+    if ! command -v tesseract >/dev/null; then
+        notify-send "Copy text needs tesseract" "sudo pacman -S tesseract tesseract-data-eng"
+        return 1
+    fi
+    image=$(mktemp --suffix=.png) || return 1
+    trap 'rm -f "$image"' EXIT
+    if [[ -n $HYPRLAND_INSTANCE_SIGNATURE ]]; then
+        grimblast --freeze save area "$image" >/dev/null || return 1
+    else
+        grim -g "$(slurp)" "$image" || return 1
+    fi
+    # Screen text is small for tesseract, which expects about 300 dpi.
+    if ! text=$(magick "$image" -resize 300% png:- | tesseract - - -l eng 2>/dev/null); then
+        notify-send "Could not read the text"
+        return 1
+    fi
+    if [[ -z ${text//[[:space:]]/} ]]; then
+        notify-send "No text found"
+        return 1
+    fi
+    printf '%s' "$text" | wl-copy
+    notify-send "Text copied" "${text:0:200}"
+}
+
+# screenshot.sh full|area|text — picked from the Quickshell screenshot menu (Print).
 case "$1" in
     full)
         capture full "$temp_screenshot" && ss_sound && \
@@ -38,8 +65,12 @@ case "$1" in
         capture area "$temp_screenshot" && ss_sound && \
         satty --filename "$temp_screenshot" --output-filename "$save_dir/$save_file" --early-exit
         ;;
+    text)
+        copy_text
+        exit
+        ;;
     *)
-        echo "usage: screenshot.sh full|area" >&2
+        echo "usage: screenshot.sh full|area|text" >&2
         exit 2
         ;;
 esac

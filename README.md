@@ -11,11 +11,11 @@ Hyprland, niri or mango desktop with a hand-built [Quickshell](https://quickshel
 - **Dashboard**: three tabs: Today (tiles and calendar), System (the system monitor) and Media (player controls over the cover art).
 - **Control center**: toggles for Wi-Fi, Bluetooth, sound, mic, silent mode, night light, screen recording and keep awake, plus clipboard history. Power profiles, volume with output switching and per-app volume, and brightness.
 - **Settings**: network, Bluetooth, sound, display, the shell's look, GTK and Qt themes and fonts, an ASCII version of the wallpaper, and on mango its gaps, borders, motion, input devices and monitors.
-- **Launcher**: app icon grid and a wallpaper carousel; open windows, clipboard history, emoji and keybind help each open on their own key.
+- **Launcher**: app icon grid and a wallpaper carousel; open windows, clipboard history (with image previews), emoji and keybind help each open on their own key.
 - **Lock screen**: a grid of tiles (clock, date, weather, now playing with controls, login) over the blurred wallpaper. Password through PAM, or approve on a paired phone.
 - **Login screen** (SDDM): the Tidepool theme in `sddm/`. Install with `sddm/install.sh`; run it again after changing the wallpaper or `~/.face`.
 - **Theming**: Elara's palette, dark or light (dark surfaces and accents match Caelestia's), for the shell, GTK and Qt apps, the terminals (kitty, foot) and the fallback lock screen. The wallpaper does not change colors.
-- **Also**: notification popups with inline reply, volume and brightness OSD, polkit dialog, screenshot and edit menus, workspace overview, battery warnings.
+- **Also**: notification popups with inline reply, volume and brightness OSD, polkit dialog, screenshot menu (with copying text from the screen), edit menu, workspace overview, battery warnings.
 
 ## Screenshots
 

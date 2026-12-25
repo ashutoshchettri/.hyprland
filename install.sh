@@ -41,6 +41,7 @@ packages=(
     networkmanager nm-connection-editor bluez bluez-utils blueman upower
     # screenshots, recording, clipboard
     grim slurp satty gpu-screen-recorder wl-clipboard cliphist
+    tesseract tesseract-data-eng imagemagick # Copy text, in the screenshot menu
     # screen sharing in mango (its portal config sends ScreenCast to wlr)
     xdg-desktop-portal-wlr
     # tools the shell and binds open
