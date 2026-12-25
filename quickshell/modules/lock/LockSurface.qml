@@ -109,6 +109,13 @@ WlSessionLockSurface {
         }
     }
 
+    // The clock as drawn, without the space around its digits: the login below lines up with it.
+    TextMetrics {
+        id: timeInk
+        font: time.font
+        text: time.text
+    }
+
     // ---------- weather, clock, date, login ----------
     ColumnLayout {
         id: login
@@ -132,11 +139,13 @@ WlSessionLockSurface {
             }
         }
         StyledText {
-            Layout.leftMargin: -8 // the digits' own side space: lines them up with the text
+            id: time
+            Layout.leftMargin: -timeInk.tightBoundingRect.x // drop the first digit's own side space
             text: `${root.time[0]}:${root.time[1]}`
             color: root.ink
             font.pixelSize: Style.px(168)
             font.weight: Font.Bold
+            font.features: ({ tnum: 1 }) // equal digits: the width barely changes with the time
         }
         StyledText {
             text: Qt.formatDate(clock.date, "dddd, d MMMM")
@@ -171,7 +180,7 @@ WlSessionLockSurface {
             }
             // Password
             Rectangle {
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: timeInk.tightBoundingRect.width - 72 // ends where the clock does
                 implicitHeight: 56
                 radius: height / 2
                 color: Colors.alpha(Colors.surfaceContainerLowest, 0.8)
