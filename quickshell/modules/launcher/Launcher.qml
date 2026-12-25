@@ -445,9 +445,8 @@ Item {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 highlightMoveDuration: Style.animFast
-                model: ScriptModel {
-                    values: root.items
-                }
+                // Not a ScriptModel: its row moves, when the recent apps load, leave a stale row drawn over the first one.
+                model: root.items
                 highlight: Rectangle {
                     radius: Style.radiusSmall
                     color: Colors.alpha(Colors.text, 0.12) // a light tint: stays visible on the translucent panel
