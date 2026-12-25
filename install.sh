@@ -34,6 +34,7 @@ packages=(
     hyprland niri mangowm wlr-randr hypridle hyprlock hyprsunset quickshell polkit
     # theming: wallpaper daemon, colors from the wallpaper, font, image formats
     awww matugen ttf-jetbrains-mono-nerd qt6-imageformats python-pillow
+    ffmpeg qt6-multimedia qt6-multimedia-ffmpeg # video wallpaper: still frame, lock screen
     # audio, media, visualizer
     pipewire pipewire-pulse wireplumber libpulse playerctl cava pavucontrol
     sound-theme-freedesktop
@@ -63,7 +64,7 @@ fi
 say "Installing packages (pacman)"
 sudo pacman -S --needed "${packages[@]}"
 
-aur=(pyprland grimblast-git otf-space-grotesk) # dropdown terminal / zoom / minimize binds; screenshots; the text font
+aur=(pyprland grimblast-git otf-space-grotesk mpvpaper) # dropdown terminal / zoom / minimize binds; screenshots; the text font; video wallpaper
 helper=$(command -v paru || command -v yay || true)
 if [[ -n $helper ]]; then
     say "Installing AUR packages with $(basename "$helper")"

@@ -52,7 +52,7 @@ Running it again skips finished steps. Afterwards, log out and pick Hyprland, ni
 
 - **Monitors**: set yours in `hypr/conf/monitors.lua`. Unknown screens get their preferred mode.
 - **Apps**: `SUPER+B` opens firefox, `SUPER+E` nemo and `SUPER+C` code. Install them or change `hypr/conf/binds.lua`.
-- **Wallpapers**: put images in `~/Pictures/Wallpapers` and pick one with `SUPER+SHIFT+W`.
+- **Wallpapers**: put images in `~/Pictures/Wallpapers` and pick one with `SUPER+SHIFT+W`. For a live one: `~/.config/hypr/scripts/wallpaper.sh set <video>`; it also plays on the lock screen and returns at login.
 - **Profile picture** (lock screen): put an image at `~/.face`, or pick one with `qs ipc call launcher avatar`.
 
 ## Keybinds
