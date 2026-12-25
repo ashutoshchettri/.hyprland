@@ -35,7 +35,7 @@ apply() {
         ffmpeg -nostdin -v error -y -i "$1" -vf thumbnail -frames:v 1 "$still" || return
         apply "$still" || return
         ln -sfn "$1" "$video"
-        mpvpaper -f -p -o "no-audio loop hwdec=vaapi" ALL "$1"
+        mpvpaper -f -p -o "no-audio loop hwdec=vaapi load-scripts=no" ALL "$1"
         return
     fi
     pkill -x mpvpaper
