@@ -92,6 +92,7 @@ Scope {
         anchors.bottom: true
         anchors.left: true
         anchors.right: true
+        visible: Style.frame > 0
         implicitHeight: Style.frame
         exclusiveZone: Style.frame
         color: Colors.surface

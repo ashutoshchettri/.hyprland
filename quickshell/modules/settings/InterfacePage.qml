@@ -48,8 +48,8 @@ Page {
         }
         Tune {
             label: "Frame thickness"
-            hint: "The border around the screen"
-            from: 4
+            hint: "The border around the screen; 0 leaves only the rounded corners"
+            from: 0
             to: 16
             current: Settings.barMargin
             unit: " px"
