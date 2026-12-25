@@ -37,7 +37,11 @@ apply() {
         ln -sfn "$1" "$video"
         "$HOME/.local/bin/livewall" "$1" &>/dev/null & disown
         sleep 1
-        kill -0 $! 2>/dev/null || notify-send "Wallpaper" "livewall could not play $(basename "$1"); showing a still frame"
+        if kill -0 $! 2>/dev/null; then
+            awww kill # on a replugged monitor its still frame could land on top of the video
+        else
+            notify-send "Wallpaper" "livewall could not play $(basename "$1"); showing a still frame"
+        fi
         return
     fi
     pkill -x livewall
