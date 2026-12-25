@@ -60,9 +60,9 @@ Scope {
     // are arranged between the top and bottom ones, where they draw the inner corners.
     PanelWindow {
         id: barWin
-        // Bar ends line up with the window edges. mango places the sides first, so there
-        // this window already starts inside the frame.
-        readonly property int inset: Style.gap + (width < root.modelData.width ? 0 : Style.frame)
+        // Room before the first and after the last item; at least barPad, as above and below them.
+        // mango places the sides first, so there this window already starts inside the frame.
+        readonly property int inset: Style.gap + Math.max(Style.barPad, width < root.modelData.width ? 0 : Style.frame)
         screen: root.modelData
         anchors.top: true
         anchors.left: true
