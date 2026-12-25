@@ -11,6 +11,7 @@
 #   3. makes kitty load the wallpaper colors
 #   4. puts starter wallpapers in ~/Pictures/Wallpapers if it is empty
 #   5. enables the NetworkManager, bluetooth and power-profile services
+#      builds livewall (video wallpaper) from ~/Projects/livewall (or $LIVEWALL_DIR)
 #   6. builds and starts relayd (the phone link) if the Relay repo is checked
 #      out at ~/Projects/relay (or $RELAY_DIR)
 #   7. optionally: closing the lid locks instead of suspending
@@ -35,6 +36,7 @@ packages=(
     # theming: wallpaper daemon, colors from the wallpaper, font, image formats
     awww matugen ttf-jetbrains-mono-nerd qt6-imageformats python-pillow
     ffmpeg qt6-multimedia qt6-multimedia-ffmpeg # video wallpaper: still frame, lock screen
+    base-devel libva intel-media-driver wayland wayland-protocols # building and running livewall
     # audio, media, visualizer
     pipewire pipewire-pulse wireplumber libpulse playerctl cava pavucontrol
     sound-theme-freedesktop
@@ -64,7 +66,7 @@ fi
 say "Installing packages (pacman)"
 sudo pacman -S --needed "${packages[@]}"
 
-aur=(pyprland grimblast-git otf-space-grotesk mpvpaper) # dropdown terminal / zoom / minimize binds; screenshots; the text font; video wallpaper
+aur=(pyprland grimblast-git otf-space-grotesk) # dropdown terminal / zoom / minimize binds; screenshots; the text font
 helper=$(command -v paru || command -v yay || true)
 if [[ -n $helper ]]; then
     say "Installing AUR packages with $(basename "$helper")"
@@ -131,6 +133,15 @@ elif (( ${#others[@]} == 0 )); then
 else
     warn "not enabling NetworkManager because ${others[*]} manages your network;"
     warn "the Wi-Fi panel needs NetworkManager (switch over yourself if you want it)"
+fi
+
+# ---------- livewall ----------
+livewall_dir="${LIVEWALL_DIR:-$HOME/Projects/livewall}"
+if [[ -f $livewall_dir/Makefile ]]; then
+    say "Building livewall (video wallpaper) from $livewall_dir"
+    make -C "$livewall_dir" install
+else
+    warn "livewall not found at $livewall_dir: video wallpapers show a still frame"
 fi
 
 # ---------- 6. relayd ----------

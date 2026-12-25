@@ -1,7 +1,7 @@
-// The wallpaper (awww, mpvpaper for a video) lives in the overview backdrop: stationary, and it does not zoom with the workspaces.
+// The wallpaper (awww, livewall for a video) lives in the overview backdrop: stationary, and it does not zoom with the workspaces.
 layer-rule {
     match namespace="^awww-daemon$"
-    match namespace="^mpvpaper$"
+    match namespace="^livewall$"
     place-within-backdrop true
 }
 

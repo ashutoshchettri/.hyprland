@@ -1,5 +1,5 @@
 #!/bin/bash
-# wallpaper.sh — set wallpaper with awww, or mpvpaper for a video.
+# wallpaper.sh — set wallpaper with awww, or livewall (~/Projects/livewall) for a video.
 #   restore        re-apply last wallpaper (or a random one if none)
 #   random         pick a random wallpaper
 #   set <file>     apply a specific image or video (used by the Quickshell launcher)
@@ -35,10 +35,12 @@ apply() {
         ffmpeg -nostdin -v error -y -i "$1" -vf thumbnail -frames:v 1 "$still" || return
         apply "$still" || return
         ln -sfn "$1" "$video"
-        mpvpaper -f -p -o "no-audio loop hwdec=vaapi load-scripts=no" ALL "$1"
+        "$HOME/.local/bin/livewall" "$1" &>/dev/null & disown
+        sleep 1
+        kill -0 $! 2>/dev/null || notify-send "Wallpaper" "livewall could not play $(basename "$1"); showing a still frame"
         return
     fi
-    pkill -x mpvpaper
+    pkill -x livewall
     rm -f "$video"
     awww img "$1" "${params[@]}" --transition-type "${types[RANDOM % ${#types[@]}]}" && ln -sf "$1" "$current" || return
     matugen color hex '#7C4DFF' -m dark -t scheme-tonal-spot ||
