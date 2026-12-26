@@ -31,7 +31,7 @@ Scope {
 
     // Clicks on the bar or an open drawer keep it open; anything else closes it.
     HyprlandFocusGrab {
-        windows: [barWin, dashWin, notifWin, controlWin, networkWin, bluetoothWin, relayWin, powerWin, screenshotWin, editWin, overviewWin, launcherWin]
+        windows: [barWin, dashWin, notifWin, controlWin, networkWin, bluetoothWin, relayWin, terminalWin, powerWin, screenshotWin, editWin, overviewWin, launcherWin]
         active: root.drawerOpen && Visibility.hyprland // elsewhere there is no focus grab: the backdrop below catches the click
         onCleared: Visibility.closeAll()
     }
@@ -148,6 +148,13 @@ Scope {
         name: "relay"
         alignRight: true
         RelayPanel {}
+    }
+    DrawerWindow {
+        id: terminalWin
+        screen: root.modelData
+        name: "terminal"
+        alignRight: true
+        TerminalMenu {}
     }
     PowerMenu {
         id: powerWin

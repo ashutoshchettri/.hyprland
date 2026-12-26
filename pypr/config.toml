@@ -10,3 +10,11 @@ animation = "fromTop"
 command = "foot --app-id foot-dropterm"
 class = "foot-dropterm"
 size = "60% 55%"
+excludes = ["term2"]
+
+[scratchpads.term2]
+animation = "fromTop"
+command = "foot --app-id dropterm2"
+class = "dropterm2"
+size = "60% 55%"
+excludes = ["term"]
