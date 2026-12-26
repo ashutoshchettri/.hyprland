@@ -106,6 +106,10 @@ Scope {
         onRight: true
     }
 
+    TerminalCorners {
+        monitor: root.modelData
+    }
+
     // Drop-down drawers, one window each (see DrawerWindow.qml).
     DrawerWindow {
         id: dashWin
