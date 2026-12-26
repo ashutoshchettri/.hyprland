@@ -36,8 +36,8 @@ Item {
     // bluetooth
     readonly property bool btOn: Bluetooth.defaultAdapter?.enabled ?? false
     readonly property int btConnected: Bluetooth.devices.values.filter(d => d.connected).length
-    // dropdown terminal: the scratchpad SUPER+A toggles; hiding it keeps its programs running
-    readonly property bool termOpen: Mango.active ? Mango.windows.some(w => w.appid === "dropdown" && w.is_visible) : Hyprland.toplevels.values.some(t => t.wayland?.appId === "foot-dropterm" && t.workspace && !t.workspace.name.startsWith("special"))
+    // dropdown terminal: the scratchpad SUPER+A toggles. Hiding only minimizes it, so this stays true until it exits.
+    readonly property bool termOpen: Mango.active ? Mango.windows.some(w => w.appid === "dropdown") : Hyprland.toplevels.values.some(t => t.wayland?.appId === "foot-dropterm")
     function toggleTerm() {
         if (Mango.active)
             Mango.dispatch("toggle_named_scratchpad,dropdown,none,foot --app-id dropdown");
