@@ -4,8 +4,8 @@ import Quickshell.Widgets
 import qs.services
 import qs.components
 
-// mango: a pill per minimized window (SUPER+N) and per app that only pops over a workspace (named scratchpads in
-// mango/conf/rules.conf; the dropdown terminal has its own pill). Left click shows or hides, right click closes.
+// mango: a pill per hidden window, of any app (SUPER+N hides, SUPER+SHIFT+N brings the last one back; the dropdown
+// terminal has its own pill). Left click brings it back to the current workspace, right click closes it.
 Row {
     id: root
 
@@ -14,7 +14,7 @@ Row {
     Repeater {
         // Ids, not the window objects: those are new on every title change, which would rebuild the pills.
         model: ScriptModel {
-            values: Mango.windows.filter(w => w.appid !== Terminal.appId && (w.is_minimized || w.is_namedscratchpad)).map(w => w.id).sort((a, b) => a - b)
+            values: Mango.hidden.map(w => w.id).sort((a, b) => a - b)
         }
         delegate: Seg {
             id: pill
@@ -29,14 +29,7 @@ Row {
             Accessible.role: Accessible.Button
             Accessible.name: tooltip
             onClicked: e => {
-                if (!win)
-                    return;
-                if (e.button === Qt.RightButton)
-                    Mango.dispatch(`killclient client,${win.id}`);
-                else if (win.is_namedscratchpad)
-                    Mango.dispatch(`toggle_named_scratchpad,${win.appid},none,true`); // it runs already: nothing to start
-                else
-                    Mango.dispatch(`restore_minimized client,${win.id}`);
+                e.button === Qt.RightButton ? Mango.dispatch(`killclient client,${modelData}`) : Mango.restore(modelData);
             }
             IconImage {
                 implicitSize: Style.px(18)

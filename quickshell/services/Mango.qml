@@ -12,9 +12,15 @@ Singleton {
     property var tags: [] // [{monitor, tags: [{index, is_active, is_urgent, client_count}]}]
     property var windows: [] // {id, title, appid, monitor, tags: [n], is_focused, ...}
     property string focusedOutput: ""
+    // Hidden windows, the last hidden first; the dropdown terminal has its own pill (Terminal.qml).
+    readonly property var hidden: windows.filter(w => w.is_minimized && w.appid !== "dropdown")
 
     function dispatch(command) {
         Quickshell.execDetached(["mmsg", "dispatch", command]);
+    }
+    // restore_minimized ignores a client id and takes the focused scratchpad, else the last hidden one: focus it first.
+    function restore(id) {
+        Quickshell.execDetached(["sh", "-c", 'mmsg dispatch "focusid client,$1" && mmsg dispatch restore_minimized', "sh", String(id)]);
     }
     function read(line, use) {
         try {
@@ -24,6 +30,13 @@ Singleton {
         }
     }
 
+    IpcHandler {
+        target: "hidden"
+        function restore(): void {
+            if (root.hidden.length)
+                root.restore(root.hidden[0].id);
+        }
+    }
     Process {
         running: root.active
         command: ["mmsg", "watch", "all-tags"]
