@@ -174,7 +174,7 @@ say "Done. Log out and pick Hyprland, niri or mango at your login screen (or run
 cat <<EOF
 
     Your monitors: edit $repo/hypr/conf/monitors.lua (unknown screens get their preferred mode).
-    Apps on keys: SUPER+B firefox, SUPER+E nemo, SUPER+C code; install them or change
+    Apps on keys: SUPER+B floorp, SUPER+E nemo, SUPER+C code; install them or change
                   $repo/hypr/conf/binds.lua.
     Profile picture: put an image at ~/.face (or pick one from the dashboard).
     Keybinds: SUPER+SHIFT+H once you're in.

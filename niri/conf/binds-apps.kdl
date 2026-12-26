@@ -4,8 +4,8 @@ binds {
     Mod+Shift+Return hotkey-overlay-title="Terminal (floating)" { spawn "foot" "--title" "floating"; }
     Mod+E hotkey-overlay-title="File manager" { spawn "nemo"; }
     Mod+Shift+E hotkey-overlay-title="Yazi" { spawn "foot" "--title" "yazi" "yazi"; }
-    Mod+B hotkey-overlay-title="Browser" { spawn "firefox"; }
-    Mod+Shift+B hotkey-overlay-title="Browser (private)" { spawn "firefox" "--private-window"; }
+    Mod+B hotkey-overlay-title="Browser" { spawn "floorp"; }
+    Mod+Shift+B hotkey-overlay-title="Browser (private)" { spawn "floorp" "--private-window"; }
     Mod+C hotkey-overlay-title="VS Code" { spawn "code"; }
 
     // Menus
