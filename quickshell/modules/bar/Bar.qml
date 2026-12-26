@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Hyprland
 import Quickshell.Networking
 import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
@@ -35,6 +36,14 @@ Item {
     // bluetooth
     readonly property bool btOn: Bluetooth.defaultAdapter?.enabled ?? false
     readonly property int btConnected: Bluetooth.devices.values.filter(d => d.connected).length
+    // dropdown terminal: the scratchpad SUPER+A toggles; hiding it keeps its programs running
+    readonly property bool termOpen: Mango.active ? Mango.windows.some(w => w.appid === "dropdown" && w.is_visible) : Hyprland.toplevels.values.some(t => t.wayland?.appId === "foot-dropterm" && t.workspace && !t.workspace.name.startsWith("special"))
+    function toggleTerm() {
+        if (Mango.active)
+            Mango.dispatch("toggle_named_scratchpad,dropdown,none,foot --app-id dropdown");
+        else
+            Quickshell.execDetached(["pypr", "toggle", "term"]);
+    }
     // battery
     readonly property var battery: UPower.displayDevice
     readonly property real level: battery?.percentage ?? 0
@@ -108,7 +117,7 @@ Item {
         }
     }
 
-    // ---------- right: phone, levels, bluetooth + network + battery, notifications, power ----------
+    // ---------- right: phone, levels, bluetooth + network + battery, terminal, notifications, power ----------
     Row {
         id: rightRow
         anchors.right: parent.right
@@ -233,6 +242,22 @@ Item {
                     text: `${Math.round(root.level * 100)}%`
                     color: root.low ? root.redInk : root.status
                 }
+            }
+        }
+        Seg {
+            visible: !Niri.active // niri has no scratchpads
+            wide: true
+            fill: root.termOpen ? Colors.alert : Colors.surfaceContainer
+            interactive: true
+            buttons: Qt.LeftButton
+            tooltip: "Terminal"
+            Accessible.role: Accessible.Button
+            Accessible.name: "Terminal"
+            onClicked: root.toggleTerm()
+            Icon {
+                font.pixelSize: root.iconSize
+                text: "terminal"
+                color: root.termOpen ? "white" : root.status
             }
         }
         Seg {
