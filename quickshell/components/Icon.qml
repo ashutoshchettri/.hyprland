@@ -9,6 +9,8 @@ Text {
     color: Colors.text
     font.family: symbol ? "Material Symbols Rounded" : Style.font
     font.pixelSize: Style.iconSize
+    // Hinting snaps each glyph's edges on its own, which stretches the wide ones and moves them off center.
+    font.hintingPreference: Font.PreferNoHinting
     // Animated between outline and filled; one decimal, so only ten glyph variants get rasterized.
     property real fill: filled ? 1 : 0
     Behavior on fill { Anim { duration: Style.animFast; easing.bezierCurve: Style.effects } }

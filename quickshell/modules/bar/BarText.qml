@@ -8,5 +8,7 @@ Text {
     font.pixelSize: Style.px(13)
     font.weight: Font.Medium
     verticalAlignment: Text.AlignVCenter
+    // As in Icon.qml; the default renderer can put colored fringes on the text.
+    renderType: Text.NativeRendering
     Behavior on color { CAnim {} }
 }

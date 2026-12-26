@@ -39,7 +39,6 @@ Rectangle {
     RowLayout {
         id: row
         x: root.wide ? Math.floor((root.width - width) / 2) : root.leftPad // floor: whole pixels
-        anchors.verticalCenterOffset: 1 // the font's line box sits glyphs and digits 1px high
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
     }
