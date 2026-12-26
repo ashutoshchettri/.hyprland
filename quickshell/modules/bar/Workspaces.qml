@@ -26,7 +26,7 @@ RowLayout {
     readonly property var mangoTags: Mango.tags.find(t => t.monitor === screen.name)?.tags ?? [] // per monitor
     readonly property var niriShown: Niri.workspaces.find(w => w.output === screen.name && w.is_active)
     // Tags are shared by both monitors: odd on the laptop, even on the external one (mango/scripts/workspaces.py).
-    readonly property var mangoUsed: Mango.tags.reduce((all, m) => all.concat(m.tags), []).filter(t => t.client_count > 0)
+    readonly property var mangoUsed: Mango.tags.reduce((all, m) => all.concat(m.tags), []).filter(t => t.client_count > 0 || t.is_active) // has windows or is on a screen
     readonly property int activeId: Mango.active ? (mangoTags.find(t => t.is_active)?.index ?? 0) : Niri.active ? (niriShown?.name?.startsWith("ws") ? Number(niriShown.name.slice(2)) : 0) : (monitor?.activeWorkspace?.id ?? 1)
     readonly property int count: Mango.active ? Math.max(5, activeId, ...mangoUsed.map(t => t.index)) : Niri.active ? 5 : Math.max(5, ...Hyprland.workspaces.values.filter(w => w.id > 0).map(w => w.id))
 
