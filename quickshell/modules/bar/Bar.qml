@@ -53,7 +53,7 @@ Item {
     readonly property Item pillsCenter: centerRow
     readonly property Item pillsRight: rightRow
 
-    // ---------- left: logo, workspaces, tray ----------
+    // ---------- left: logo, workspaces, tray, minimized windows ----------
     Row {
         id: leftRow
         anchors.left: parent.left
@@ -92,6 +92,9 @@ Item {
         Seg {
             visible: Settings.showTray && SystemTray.items.values.length > 0
             Tray {}
+        }
+        Minimized {
+            visible: children.length > 1 // the Repeater itself is one: no gap while there are none
         }
     }
 
