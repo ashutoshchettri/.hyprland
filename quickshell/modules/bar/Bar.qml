@@ -236,17 +236,17 @@ Item {
             }
         }
         Seg {
-            visible: Terminals.available
+            visible: Terminal.available
             wide: true
-            fill: Terminals.running ? Colors.alert : Colors.surfaceContainer
+            fill: Terminal.running ? Colors.alert : Colors.surfaceContainer
             interactive: true
             Accessible.role: Accessible.Button
             Accessible.name: "Terminal"
-            onClicked: e => e.button === Qt.RightButton ? Visibility.toggle("terminal", root.screen) : Terminals.toggleLast()
+            onClicked: e => e.button === Qt.RightButton && Terminal.running ? Visibility.toggle("terminal", root.screen) : Terminal.toggle()
             Icon {
                 font.pixelSize: root.iconSize
                 text: "terminal"
-                color: Terminals.running ? "white" : root.status
+                color: Terminal.running ? "white" : root.status
             }
         }
         Seg {
