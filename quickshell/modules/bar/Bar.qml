@@ -108,7 +108,7 @@ Item {
         }
     }
 
-    // ---------- right: phone, levels, bluetooth + network + battery, terminal, notifications, power ----------
+    // ---------- right: phone, terminal, bluetooth + network + battery, control center, notifications, power ----------
     Row {
         id: rightRow
         anchors.right: parent.right
@@ -135,52 +135,18 @@ Item {
                 color: Relay.pairing ? root.ink : Relay.battery <= 20 ? root.redInk : root.status
             }
         }
-        // Brightness, volume and microphone: one pill, icon and percentage each; a click opens the control center.
         Seg {
-            spacing: 14
-            MouseArea {
-                visible: Brightness.available
-                implicitWidth: brightRow.implicitWidth
-                implicitHeight: brightRow.implicitHeight
-                cursorShape: Qt.PointingHandCursor
-                Accessible.role: Accessible.Button
-                Accessible.name: "Brightness"
-                onPressed: Visibility.toggle("control", root.screen) // on press: see Seg.qml
-                RowLayout {
-                    id: brightRow
-                    spacing: 5
-                    Icon { font.pixelSize: root.iconSize; text: "brightness_6"; color: root.status }
-                    BarText { text: `${Math.round(Brightness.raw * 100)}%` }
-                }
-            }
-            MouseArea {
-                implicitWidth: volRow.implicitWidth
-                implicitHeight: volRow.implicitHeight
-                cursorShape: Qt.PointingHandCursor
-                Accessible.role: Accessible.Button
-                Accessible.name: "Volume"
-                onPressed: Visibility.toggle("control", root.screen) // on press: see Seg.qml
-                RowLayout {
-                    id: volRow
-                    spacing: 5
-                    Icon { font.pixelSize: root.iconSize; text: Audio.icon; color: root.status }
-                    BarText { text: `${Math.round(Audio.volume * 100)}%` }
-                }
-            }
-            MouseArea {
-                visible: Audio.source !== null
-                implicitWidth: micRow.implicitWidth
-                implicitHeight: micRow.implicitHeight
-                cursorShape: Qt.PointingHandCursor
-                Accessible.role: Accessible.Button
-                Accessible.name: "Microphone"
-                onPressed: Visibility.toggle("control", root.screen) // on press: see Seg.qml
-                RowLayout {
-                    id: micRow
-                    spacing: 5
-                    Icon { font.pixelSize: root.iconSize; text: Audio.micMuted ? "mic_off" : "mic"; color: root.status }
-                    BarText { text: `${Math.round(Audio.micVolume * 100)}%` }
-                }
+            visible: Terminal.available
+            wide: true
+            fill: Terminal.running ? Colors.alert : Colors.surfaceContainer
+            interactive: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Terminal"
+            onClicked: e => e.button === Qt.RightButton && Terminal.running ? Visibility.toggle("terminal", root.screen) : Terminal.toggle()
+            Icon {
+                font.pixelSize: root.iconSize
+                text: "terminal"
+                color: Terminal.running ? "white" : root.status
             }
         }
         // Network and battery share one pill; network is still clickable.
@@ -235,18 +201,17 @@ Item {
                 }
             }
         }
+        // Brightness, volume and microphone live in the control center.
         Seg {
-            visible: Terminal.available
             wide: true
-            fill: Terminal.running ? Colors.alert : Colors.surfaceContainer
             interactive: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Terminal"
-            onClicked: e => e.button === Qt.RightButton && Terminal.running ? Visibility.toggle("terminal", root.screen) : Terminal.toggle()
+            Accessible.name: "Control center"
+            onClicked: Visibility.toggle("control", root.screen)
             Icon {
                 font.pixelSize: root.iconSize
-                text: "terminal"
-                color: Terminal.running ? "white" : root.status
+                text: "tune"
+                color: root.status
             }
         }
         Seg {
