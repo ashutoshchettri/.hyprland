@@ -210,7 +210,7 @@ Item {
             onClicked: Visibility.toggle("control", root.screen)
             Icon {
                 font.pixelSize: root.iconSize
-                text: "tune"
+                text: "widgets"
                 color: root.status
             }
         }
