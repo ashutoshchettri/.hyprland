@@ -15,6 +15,18 @@ Singleton {
     readonly property bool running: window !== null
     readonly property bool shown: Mango.active ? Mango.windows.some(w => w.appid === appId && w.is_visible) : Hyprland.toplevels.values.some(t => t.wayland?.appId === appId && t.workspace && !t.workspace.name.startsWith("special"))
 
+    // Called on another monitor, mango moves it there but centers it: hang it from the bar again.
+    readonly property var centered: Mango.windows.find(w => {
+        const s = Quickshell.screens.find(s => s.name === w.monitor);
+        return w.appid === appId && w.is_visible && s && Math.abs(w.x + w.width / 2 - s.x - s.width / 2) <= 1;
+    }) ?? null
+    onCenteredChanged: {
+        if (!centered)
+            return;
+        const s = Quickshell.screens.find(s => s.name === centered.monitor);
+        Mango.dispatch(`movewin,${s.x + s.width - centered.width},${s.y + Style.barStrip - 1} client,${centered.id}`);
+    }
+
     function toggle() {
         if (Mango.active)
             Mango.dispatch(`toggle_named_scratchpad,${appId},none,foot --app-id ${appId}`);
