@@ -25,14 +25,16 @@ RowLayout {
     // The pill of the workspace this monitor shows; none while it shows an unnamed one.
     readonly property var mangoTags: Mango.tags.find(t => t.monitor === screen.name)?.tags ?? [] // per monitor
     readonly property var niriShown: Niri.workspaces.find(w => w.output === screen.name && w.is_active)
+    // Tags are shared by both monitors: odd on the laptop, even on the external one (mango/scripts/workspaces.py).
+    readonly property var mangoUsed: Mango.tags.flatMap(m => m.tags).filter(t => t.client_count > 0)
     readonly property int activeId: Mango.active ? (mangoTags.find(t => t.is_active)?.index ?? 0) : Niri.active ? (niriShown?.name?.startsWith("ws") ? Number(niriShown.name.slice(2)) : 0) : (monitor?.activeWorkspace?.id ?? 1)
-    readonly property int count: Mango.active ? Math.max(5, ...mangoTags.filter(t => t.client_count > 0 || t.is_active).map(t => t.index)) : Niri.active ? 5 : Math.max(5, ...Hyprland.workspaces.values.filter(w => w.id > 0).map(w => w.id))
+    readonly property int count: Mango.active ? Math.max(5, activeId, ...mangoUsed.map(t => t.index)) : Niri.active ? 5 : Math.max(5, ...Hyprland.workspaces.values.filter(w => w.id > 0).map(w => w.id))
 
     // The workspace's state ({urgent}) if it has windows, else null.
     function info(id) {
         if (Mango.active) {
-            const t = mangoTags.find(x => x.index === id);
-            return t?.client_count > 0 ? { urgent: t.is_urgent } : null;
+            const used = mangoUsed.filter(t => t.index === id);
+            return used.length ? { urgent: used.some(t => t.is_urgent) } : null;
         }
         if (!Niri.active)
             return Hyprland.workspaces.values.find(w => w.id === id) ?? null;
@@ -73,7 +75,7 @@ RowLayout {
             }
             TapHandler {
                 // Hyprland runs the Lua config, so dispatches are Lua expressions.
-                onTapped: Mango.active ? Mango.dispatch(`viewcrossmon,${cell.wsId},${root.screen.name}`) : Niri.active ? Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", `ws${cell.wsId}`]) : Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
+                onTapped: Mango.active ? Mango.dispatch(`viewcrossmon,${cell.wsId},${cell.wsId % 2 ? "eDP-1" : "DP-1"}`) : Niri.active ? Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", `ws${cell.wsId}`]) : Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
             }
         }
     }
