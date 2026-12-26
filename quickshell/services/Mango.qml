@@ -12,6 +12,7 @@ Singleton {
     property var tags: [] // [{monitor, tags: [{index, is_active, is_urgent, client_count}]}]
     property var windows: [] // {id, title, appid, monitor, tags: [n], is_focused, ...}
     property string focusedOutput: ""
+    property int focusedTag: 1 // the one focusedOutput shows
     // Hidden windows, the last hidden first; the dropdown terminal has its own pill (Terminal.qml).
     readonly property var hidden: windows.filter(w => w.is_minimized && w.appid !== "dropdown")
 
@@ -30,6 +31,34 @@ Singleton {
         }
     }
 
+    // Focus follows the mouse across monitors. mango makes the monitor under the pointer the active one, but can keep
+    // the keyboard on the other monitor's window: when the pointer was already resting here (SUPER+1-9, then moving the
+    // mouse) or when this monitor is empty. mango does not announce every focus change, so the windows are read afresh.
+    property string refocused: "" // the last mismatch acted on: a window that refuses focus is not asked again and again
+    function refocus(clients) {
+        const focused = clients.find(w => w.is_focused);
+        const stale = focused ? focused.monitor !== focusedOutput : clients.some(w => w.is_visible && w.monitor === focusedOutput);
+        const mismatch = stale ? `${focused?.id} ${focusedOutput}` : "";
+        if (mismatch === refocused || Lock.locked || Visibility.current !== "")
+            return;
+        refocused = mismatch;
+        // Viewing the tag it already shows focuses its top window, or none, and moves nothing. (focusmon does nothing
+        // for the monitor that is already active.)
+        if (mismatch)
+            dispatch(`viewcrossmon,${focusedTag},${focusedOutput}`);
+    }
+    Timer {
+        id: settle
+        interval: 30
+        onTriggered: clientsProc.running = true
+    }
+    Process {
+        id: clientsProc
+        command: ["mmsg", "get", "all-clients"]
+        stdout: StdioCollector {
+            onStreamFinished: root.read(text, d => root.refocus(d.clients))
+        }
+    }
     IpcHandler {
         target: "hidden"
         function restore(): void {
@@ -55,7 +84,13 @@ Singleton {
         running: root.active
         command: ["mmsg", "watch", "all-monitors"]
         stdout: SplitParser {
-            onRead: line => root.read(line, d => root.focusedOutput = d.monitors.find(m => m.active)?.name ?? root.focusedOutput)
+            onRead: line => root.read(line, d => {
+                const m = d.monitors.find(m => m.active);
+                root.focusedOutput = m?.name ?? root.focusedOutput;
+                root.focusedTag = m?.tags.find(t => t.is_active)?.index ?? root.focusedTag;
+                if (d.monitors.length > 1)
+                    settle.restart();
+            })
         }
     }
 }
